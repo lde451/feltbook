@@ -75,3 +75,58 @@ drop policy if exists "users delete own photos" on storage.objects;
 create policy "users delete own photos" on storage.objects
   for delete to authenticated
   using (bucket_id = 'photos' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- Templates: ready-made pages (layout, background, stickers, labels; no photos).
+-- Everyone can read them, including logged-out visitors. Only people listed in
+-- template_admins can add, change or delete them.
+create table if not exists public.templates (
+  id uuid primary key default gen_random_uuid(),
+  theme text not null,
+  name text not null default '',
+  page jsonb not null,
+  created_by uuid default auth.uid() references auth.users (id) on delete set null,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.template_admins (
+  user_id uuid primary key references auth.users (id) on delete cascade
+);
+
+alter table public.templates enable row level security;
+alter table public.template_admins enable row level security;
+
+grant select on public.templates to anon, authenticated;
+grant insert, update, delete on public.templates to authenticated;
+grant select on public.template_admins to authenticated;
+
+create or replace function public.is_template_admin() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.template_admins where user_id = auth.uid());
+$$;
+
+grant execute on function public.is_template_admin() to authenticated;
+
+drop policy if exists "everyone reads templates" on public.templates;
+create policy "everyone reads templates" on public.templates
+  for select to anon, authenticated using (true);
+
+drop policy if exists "admins insert templates" on public.templates;
+create policy "admins insert templates" on public.templates
+  for insert to authenticated with check (public.is_template_admin());
+
+drop policy if exists "admins update templates" on public.templates;
+create policy "admins update templates" on public.templates
+  for update to authenticated using (public.is_template_admin()) with check (public.is_template_admin());
+
+drop policy if exists "admins delete templates" on public.templates;
+create policy "admins delete templates" on public.templates
+  for delete to authenticated using (public.is_template_admin());
+
+drop policy if exists "users see own admin row" on public.template_admins;
+create policy "users see own admin row" on public.template_admins
+  for select to authenticated using (user_id = auth.uid());
+
+-- Make yourself a template admin (replace the email with the one you log in with):
+-- insert into public.template_admins (user_id)
+--   select id from auth.users where email = 'you@example.com'
+-- on conflict do nothing;

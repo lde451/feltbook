@@ -60,3 +60,22 @@ export async function uploadPhoto(blob) {
 export function shareUrl(shareId) {
   return `${window.location.origin}/b/${shareId}`
 }
+
+// Ready-made pages. Everyone can read them; only template admins can write.
+// A row is { id, theme, name, page: { layout, bg, items }, created_at }.
+export async function listTemplates() {
+  return check(await supabase.from('templates').select('id, theme, name, page, created_at').order('created_at'))
+}
+
+export async function isTemplateAdmin() {
+  return Boolean(check(await supabase.rpc('is_template_admin')))
+}
+
+// rows: [{ theme, name, page }]. Returns the stored rows.
+export async function saveTemplates(rows) {
+  return check(await supabase.from('templates').insert(rows).select('id, theme, name, page, created_at'))
+}
+
+export async function deleteTemplate(id) {
+  check(await supabase.from('templates').delete().eq('id', id))
+}

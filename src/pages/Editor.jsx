@@ -4,19 +4,19 @@ import Page from '../components/Page.jsx'
 import { DEFAULT_CROP, MAX_ZOOM } from '../components/Slot.jsx'
 import Sticker, { BUTTON_PATTERNS, STICKER_GROUPS, STICKERS, STICKER_KEYS, stickerGroup } from '../components/Sticker.jsx'
 import { LAYOUTS, LAYOUT_KEYS } from '../lib/layouts.js'
-import { COLOR_THEMES, PATTERNS } from '../lib/colors.js'
+import { FELT_COLORS, PATTERNS } from '../lib/colors.js'
+import { pageToTemplate, templateToPage, useTemplates } from '../lib/templates.js'
 import { labelWidth, newLabel, newPage, newSticker } from '../lib/book.js'
-import { getBook, saveBook, shareUrl, uploadPhoto } from '../lib/api.js'
+import { getBook, saveBook, saveTemplates, shareUrl, uploadPhoto } from '../lib/api.js'
 import { fileToJpegBlob } from '../lib/image.js'
 
 const TABS = [
+  { key: 'template', name: '템플릿' },
   { key: 'layout', name: '틀' },
   { key: 'bg', name: '배경' },
   { key: 'sticker', name: '스티커' },
   { key: 'text', name: '글씨' },
 ]
-
-const THEME_STORAGE_KEY = 'feltbook.colorTheme'
 
 export default function Editor() {
   const { id } = useParams()
@@ -26,14 +26,12 @@ export default function Editor() {
   const [copied, setCopied] = useState(false)
   const [pageIdx, setPageIdx] = useState(0)
   const [sel, setSel] = useState(null)
-  const [tab, setTab] = useState('layout')
+  const [tab, setTab] = useState('template')
   const [saveState, setSaveState] = useState('saved')
   const [stickerColor, setStickerColor] = useState(null)
   const [stickerTab, setStickerTab] = useState(STICKER_GROUPS[0].key)
   const [labelText, setLabelText] = useState('1월 3일 롯데월드!')
   const [labelColor, setLabelColor] = useState('#fffdf8')
-  const [themeKey, setThemeKey] = useState(() => localStorage.getItem(THEME_STORAGE_KEY) ?? COLOR_THEMES[0].key)
-  const theme = COLOR_THEMES.find((t) => t.key === themeKey) ?? COLOR_THEMES[0]
   const fileRef = useRef(null)
   const pendingSlot = useRef(null)
   const loaded = useRef(false)
@@ -186,6 +184,24 @@ export default function Editor() {
     goToPage(pageIdx + 1)
   }
 
+  // Dresses the current page in a ready-made template. Photos stay where they are.
+  function applyTemplate(t) {
+    if (page.items.length && !confirm('지금 페이지의 스티커와 글씨가 템플릿 것으로 바뀝니다. 바꿀까요?')) return
+    const tp = templateToPage(t)
+    updatePage((p) => ({ ...p, layout: tp.layout, bg: tp.bg, items: tp.items, template: tp.template }))
+    setSel(null)
+  }
+
+  function addTemplatePage(t) {
+    const p = templateToPage(t)
+    setBook((b) => {
+      const pages = [...b.pages]
+      pages.splice(pageIdx + 1, 0, p)
+      return { ...b, pages }
+    })
+    goToPage(pageIdx + 1)
+  }
+
   function deletePage() {
     if (book.pages.length <= 1) return
     if (!confirm('이 페이지를 지울까요?')) return
@@ -271,30 +287,6 @@ export default function Editor() {
         </section>
 
         <aside className="editor__panel">
-          <div className="panel-box">
-            <h3>색 테마</h3>
-            <div className="theme-chips">
-              {COLOR_THEMES.map((t) => (
-                <button
-                  key={t.key}
-                  type="button"
-                  className={`theme-chip${t.key === theme.key ? ' is-active' : ''}`}
-                  onClick={() => {
-                    setThemeKey(t.key)
-                    localStorage.setItem(THEME_STORAGE_KEY, t.key)
-                  }}
-                >
-                  <span className="theme-chip__dots" aria-hidden="true">
-                    {t.colors.slice(0, 4).map((c) => (
-                      <span key={c} style={{ background: c }} />
-                    ))}
-                  </span>
-                  {t.name}
-                </button>
-              ))}
-            </div>
-          </div>
-
           {sel && (
             <div className="panel-box panel-box--selected">
               {sel.kind === 'slot' && (
@@ -328,7 +320,7 @@ export default function Editor() {
                     />
                   )}
                   <ColorPicker
-                    colors={theme.colors}
+                    colors={FELT_COLORS}
                     value={selItem.color}
                     onChange={(color) => updateItem(selItem.id, { color })}
                   />
@@ -336,7 +328,7 @@ export default function Editor() {
                     <>
                       <h3>실 색</h3>
                       <ColorPicker
-                        colors={theme.colors}
+                        colors={FELT_COLORS}
                         value={selItem.thread ?? STICKERS[selItem.kind].thread}
                         onChange={(thread) => updateItem(selItem.id, { thread })}
                       />
@@ -400,6 +392,16 @@ export default function Editor() {
           </nav>
 
           <div className="panel-box">
+            {tab === 'template' && (
+              <TemplatePicker
+                page={page}
+                pages={book.pages}
+                defaultTheme={book.title}
+                onApply={applyTemplate}
+                onAdd={addTemplatePage}
+              />
+            )}
+
             {tab === 'layout' && (
               <div className="layout-grid">
                 {LAYOUT_KEYS.map((key) => (
@@ -429,7 +431,7 @@ export default function Editor() {
               <>
                 <h3>배경 색</h3>
                 <ColorPicker
-                  colors={theme.colors}
+                  colors={FELT_COLORS}
                   value={page.bg.color}
                   onChange={(color) => updatePage((p) => ({ ...p, bg: { ...p.bg, color } }))}
                 />
@@ -452,7 +454,7 @@ export default function Editor() {
             {tab === 'sticker' && (
               <>
                 <h3>스티커 색 (고르지 않으면 기본 색)</h3>
-                <ColorPicker colors={theme.colors} value={stickerColor} onChange={setStickerColor} allowNone />
+                <ColorPicker colors={FELT_COLORS} value={stickerColor} onChange={setStickerColor} allowNone />
                 <div className="sticker-groups">
                   {STICKER_GROUPS.map((g) => (
                     <button
@@ -490,7 +492,7 @@ export default function Editor() {
                   onChange={(e) => setLabelText(e.target.value)}
                 />
                 <h3>라벨 색</h3>
-                <ColorPicker colors={theme.colors} value={labelColor} onChange={setLabelColor} />
+                <ColorPicker colors={FELT_COLORS} value={labelColor} onChange={setLabelColor} />
                 <button
                   type="button"
                   className="felt-button stitched add-label"
@@ -527,6 +529,149 @@ export default function Editor() {
   )
 }
 
+// Ready-made pages: pick a theme, then one of its pages. It either dresses
+// the current page or is added as a new page after it. Template admins also
+// get a box to save pages of this book as templates, and can delete them.
+function TemplatePicker({ page, pages, defaultTheme, onApply, onAdd }) {
+  const { groups, admin, error, added, remove } = useTemplates()
+  const [chosen, setChosen] = useState(page.template ?? null)
+  const [asNewPage, setAsNewPage] = useState(false)
+  const group = groups?.find((g) => g.theme === chosen) ?? groups?.[0]
+
+  async function onDelete(t) {
+    if (!confirm('이 템플릿을 지울까요? 이미 이 템플릿으로 꾸민 페이지는 그대로 남습니다.')) return
+    try {
+      await remove(t.id)
+    } catch {
+      alert('템플릿을 지우지 못했습니다.')
+    }
+  }
+
+  return (
+    <>
+      {admin && (
+        <TemplateSaver
+          page={page}
+          pages={pages}
+          themes={groups?.map((g) => g.theme) ?? []}
+          defaultTheme={group?.theme ?? defaultTheme}
+          onSaved={(rows) => {
+            added(rows)
+            setChosen(rows[0].theme)
+          }}
+        />
+      )}
+      {error && <p className="template-hint">템플릿을 불러오지 못했습니다.</p>}
+      {!groups && !error && <p className="template-hint">불러오는 중…</p>}
+      {groups?.length === 0 && <p className="template-hint">아직 준비된 템플릿이 없습니다.</p>}
+      {group && (
+        <>
+          <p className="template-hint">꾸미기가 끝난 페이지입니다. 골라서 사진만 넣으면 됩니다.</p>
+          <div className="theme-chips">
+            {groups.map((g) => (
+              <button
+                key={g.theme}
+                type="button"
+                className={`theme-chip${g === group ? ' is-active' : ''}`}
+                onClick={() => setChosen(g.theme)}
+              >
+                <span className="theme-chip__dots" aria-hidden="true">
+                  {g.colors.map((c) => (
+                    <span key={c} style={{ background: c }} />
+                  ))}
+                </span>
+                {g.theme}
+              </button>
+            ))}
+          </div>
+          <div className="template-mode" role="group" aria-label="템플릿 쓰는 방법">
+            <button type="button" className={asNewPage ? '' : 'is-active'} onClick={() => setAsNewPage(false)}>
+              지금 페이지에 입히기
+            </button>
+            <button type="button" className={asNewPage ? 'is-active' : ''} onClick={() => setAsNewPage(true)}>
+              새 페이지로 추가
+            </button>
+          </div>
+          <div className="template-grid">
+            {group.templates.map((t) => (
+              <div key={t.id} className="template-card">
+                <button
+                  type="button"
+                  className="template-card__pick"
+                  onClick={() => (asNewPage ? onAdd(t) : onApply(t))}
+                  title={t.name}
+                >
+                  <span className="template-card__page">
+                    <Page page={{ ...t.page, photos: [] }} />
+                  </span>
+                  <span className="template-card__name">{t.name}</span>
+                </button>
+                {admin && (
+                  <button type="button" className="template-card__delete" onClick={() => onDelete(t)} aria-label="템플릿 지우기">
+                    ✕
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+    </>
+  )
+}
+
+// Saves this page, or every page of the book, under a theme name.
+function TemplateSaver({ page, pages, themes, defaultTheme, onSaved }) {
+  const [theme, setTheme] = useState(defaultTheme ?? '')
+  const [state, setState] = useState('')
+
+  async function save(list) {
+    const name = theme.trim()
+    if (!name) return
+    setState('saving')
+    try {
+      const rows = await saveTemplates(
+        list.map((p) => ({ theme: name, name: LAYOUTS[p.layout]?.name ?? '', page: pageToTemplate(p) })),
+      )
+      onSaved(rows)
+      setState('saved')
+      setTimeout(() => setState(''), 2000)
+    } catch {
+      setState('error')
+    }
+  }
+
+  return (
+    <div className="template-save">
+      <h3>템플릿으로 저장 (관리자만 보임)</h3>
+      <input
+        className="text-input"
+        list="template-themes"
+        value={theme}
+        maxLength={30}
+        placeholder="테마 이름 (예: 빈티지 크리스마스)"
+        onChange={(e) => setTheme(e.target.value)}
+      />
+      <datalist id="template-themes">
+        {themes.map((t) => (
+          <option key={t} value={t} />
+        ))}
+      </datalist>
+      <div className="row">
+        <button type="button" disabled={!theme.trim() || state === 'saving'} onClick={() => save([page])}>
+          이 페이지 저장
+        </button>
+        <button type="button" disabled={!theme.trim() || state === 'saving'} onClick={() => save(pages)}>
+          모든 페이지 저장 ({pages.length}쪽)
+        </button>
+      </div>
+      {state === 'saving' && <p className="template-hint">저장 중…</p>}
+      {state === 'saved' && <p className="template-hint">저장했습니다.</p>}
+      {state === 'error' && <p className="template-hint">저장하지 못했습니다.</p>}
+    </div>
+  )
+}
+
 // Crops are stored per slot index, next to photos. Old books have no crops (= centred).
 function withCrop(crops, i, crop) {
   const next = [...(crops ?? [])]
@@ -559,8 +704,8 @@ function CropControls({ crop, onChange }) {
   )
 }
 
-// Shows the chosen theme's colours. A colour already in use that the theme
-// lacks is shown first, so the current choice stays visible.
+// Shows the felt palette. A colour already in use that the palette lacks
+// (e.g. from an older book) is shown first, so the current choice stays visible.
 function ColorPicker({ colors, value, onChange, allowNone = false }) {
   const shown = value && !colors.includes(value) ? [value, ...colors] : colors
   return (
