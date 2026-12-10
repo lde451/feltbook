@@ -24,6 +24,7 @@ Plan: (1) repo + React/Vite + Supabase + Vercel free, felt design tokens; (2) ed
 - Step 4 code written (uncommitted, untested against a real Supabase): supabase/schema.sql (books table with RLS, get_shared_book RPC, public 'photos' bucket with per-user folder policies); src/lib/supabase.js, api.js, auth.jsx; pages Login (email+password), Books (list/create/delete/copy link/import local IndexedDB book), Editor now /edit/:id with server autosave (1s debounce) and photo upload to Storage; Viewer handles /view/:id and public /b/:shareId. Env vars VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY in .env.local (gitignored).
 - Supabase project https://oqxjkdudropljeabasls.supabase.co is set up (schema run, confirm email off, grant to authenticated run). .env.local holds URL + publishable key.
 - Tested end to end with test account feltbook-test@example.com (password in .scratch/test-account.txt, gitignored): signup, list, import local book with photo upload, autosave + reload, editor upload, logged-out /b/:shareId view, delete book. Test books deleted; 3 test photos remain in Storage until the new "users read own photos" policy is run (storage delete needs a select policy). User should delete the test user afterwards.
+- Photo pan/zoom inside frames (branch claude/project-thread-q9a9nt): optional `page.crops[i] = { x, y, z }` next to `page.photos[i]` (x/y like object-position 0–100, z zoom 1–4). Missing = centred. Drag / pinch / wheel / slider in the editor; Slot.jsx renders it everywhere (editor, thumbnails, viewer). Replacing/removing a photo resets its crop.
 - Known gaps: removing/replacing a photo in a slot leaves the old file in Storage; password reset emails will not arrive (built-in SMTP).
 
 - Step 4 committed as b5cd23a. Deployed by user on Vercel: https://feltbook.vercel.app (env vars set there). Verified live 2026-12-10: deep links, login, create, photo upload, autosave, logged-out share link, cleanup. Test data deleted; user to delete the test auth user.
@@ -32,4 +33,4 @@ Plan: (1) repo + React/Vite + Supabase + Vercel free, felt design tokens; (2) ed
 
 ## Next
 - User should delete the test auth user feltbook-test@example.com in Supabase, then .scratch/test-account.txt can go.
-- Known: photo always center-cropped unless the pan/zoom thread's PR lands; replaced photos stay in Storage; no Google/Kakao login yet.
+- Known: replaced photos stay in Storage; no Google/Kakao login yet.
