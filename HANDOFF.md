@@ -18,6 +18,14 @@ Plan: (1) repo + React/Vite + Supabase + Vercel free, felt design tokens; (2) ed
 - Editor committed as ce48561 and pushed.
 - Step 3 viewer at /view (uncommitted, awaiting approval): components/FlipBook.jsx, no dependency. Desktop shows two-page spreads (leaf = front+back page, CSS 3D rotateY around the spine, book shifts to centre the closed cover/back); phones (<=760px) show one page at a time. Tap halves, swipe, arrow keys, buttons. Editor has a 미리보기 link. Tested in browser pane desktop + mobile.
 
+- Viewer committed as 96a621a and pushed. Waiting for user to sign up for Supabase (then Vercel).
+- Coordination: a separate thread works on in-frame photo pan/zoom on its own branch + PR. When changing the book data shape for Supabase, keep page.photos compatible and expect merge overlap in Slot.jsx / book.js. That thread adds optional `page.crops` (per-slot photo position/scale); server save must persist it too.
+
+- Step 4 code written (uncommitted, untested against a real Supabase): supabase/schema.sql (books table with RLS, get_shared_book RPC, public 'photos' bucket with per-user folder policies); src/lib/supabase.js, api.js, auth.jsx; pages Login (email+password), Books (list/create/delete/copy link/import local IndexedDB book), Editor now /edit/:id with server autosave (1s debounce) and photo upload to Storage; Viewer handles /view/:id and public /b/:shareId. Env vars VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY in .env.local (gitignored).
+- Supabase project https://oqxjkdudropljeabasls.supabase.co is set up (schema run, confirm email off, grant to authenticated run). .env.local holds URL + publishable key.
+- Tested end to end with test account feltbook-test@example.com (password in .scratch/test-account.txt, gitignored): signup, list, import local book with photo upload, autosave + reload, editor upload, logged-out /b/:shareId view, delete book. Test books deleted; 3 test photos remain in Storage until the new "users read own photos" policy is run (storage delete needs a select policy). User should delete the test user afterwards.
+- Known gaps: removing/replacing a photo in a slot leaves the old file in Storage; password reset emails will not arrive (built-in SMTP).
+
 ## Next
 - Step 4: Supabase auth/storage replaces IndexedDB; photos move from data URLs to Storage. Vercel deploy (vercel.json has SPA rewrite).
 - Known: photo always center-cropped (no pan/zoom inside frame yet).

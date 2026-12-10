@@ -1,0 +1,29 @@
+import { createContext, useContext, useEffect, useState } from 'react'
+import { Navigate, useLocation } from 'react-router-dom'
+import { supabase } from './supabase.js'
+
+const AuthContext = createContext({ session: undefined })
+
+export function AuthProvider({ children }) {
+  // undefined = still checking, null = signed out
+  const [session, setSession] = useState(supabase ? undefined : null)
+
+  useEffect(() => {
+    if (!supabase) return
+    supabase.auth.getSession().then(({ data }) => setSession(data.session))
+    const { data } = supabase.auth.onAuthStateChange((_event, s) => setSession(s))
+    return () => data.subscription.unsubscribe()
+  }, [])
+
+  return <AuthContext.Provider value={{ session }}>{children}</AuthContext.Provider>
+}
+
+export const useAuth = () => useContext(AuthContext)
+
+export function RequireAuth({ children }) {
+  const { session } = useAuth()
+  const location = useLocation()
+  if (session === undefined) return <div className="editor-loading felt-bg felt-bg--green">불러오는 중…</div>
+  if (!session) return <Navigate to="/login" replace state={{ from: location.pathname }} />
+  return children
+}

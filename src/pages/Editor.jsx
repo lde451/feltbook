@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import Page from '../components/Page.jsx'
 import Sticker, { STICKERS, STICKER_KEYS } from '../components/Sticker.jsx'
 import { LAYOUTS, LAYOUT_KEYS } from '../lib/layouts.js'
 import { FELT_COLORS, PATTERNS } from '../lib/colors.js'
-import { labelWidth, newBook, newLabel, newPage, newSticker } from '../lib/book.js'
-import { loadBook, saveBook } from '../lib/storage.js'
-import { fileToDataUrl } from '../lib/image.js'
+import { labelWidth, newLabel, newPage, newSticker } from '../lib/book.js'
+import { getBook, saveBook, shareUrl, uploadPhoto } from '../lib/api.js'
+import { fileToJpegBlob } from '../lib/image.js'
 
 const TABS = [
   { key: 'layout', name: '틀' },
@@ -16,7 +16,11 @@ const TABS = [
 ]
 
 export default function Editor() {
+  const { id } = useParams()
   const [book, setBook] = useState(null)
+  const [loadError, setLoadError] = useState(false)
+  const [uploading, setUploading] = useState(0)
+  const [copied, setCopied] = useState(false)
   const [pageIdx, setPageIdx] = useState(0)
   const [sel, setSel] = useState(null)
   const [tab, setTab] = useState('layout')
@@ -29,12 +33,13 @@ export default function Editor() {
   const loaded = useRef(false)
 
   useEffect(() => {
-    loadBook('local')
-      .then((b) => setBook(b ?? newBook()))
-      .catch(() => setBook(newBook()))
-  }, [])
+    loaded.current = false
+    getBook(id)
+      .then(setBook)
+      .catch(() => setLoadError(true))
+  }, [id])
 
-  // Autosave shortly after each change.
+  // Autosave to the server shortly after each change.
   useEffect(() => {
     if (!book) return
     if (!loaded.current) {
@@ -46,9 +51,17 @@ export default function Editor() {
       saveBook(book)
         .then(() => setSaveState('saved'))
         .catch(() => setSaveState('error'))
-    }, 600)
+    }, 1000)
     return () => clearTimeout(t)
   }, [book])
+
+  // Warn before leaving while a change has not reached the server yet.
+  useEffect(() => {
+    if (saveState === 'saved' && !uploading) return
+    const onBeforeUnload = (e) => e.preventDefault()
+    window.addEventListener('beforeunload', onBeforeUnload)
+    return () => window.removeEventListener('beforeunload', onBeforeUnload)
+  }, [saveState, uploading])
 
   const updatePage = useCallback(
     (fn) => setBook((b) => ({ ...b, pages: b.pages.map((p, i) => (i === pageIdx ? fn(p) : p)) })),
@@ -80,6 +93,14 @@ export default function Editor() {
     return () => window.removeEventListener('keydown', onKey)
   }, [sel, removeItem])
 
+  if (loadError)
+    return (
+      <div className="editor-loading felt-bg felt-bg--green">
+        <p>
+          펠트북을 열 수 없습니다. <Link to="/books">내 펠트북으로</Link>
+        </p>
+      </div>
+    )
   if (!book) return <div className="editor-loading felt-bg felt-bg--green">불러오는 중…</div>
 
   const page = book.pages[pageIdx]
@@ -105,15 +126,35 @@ export default function Editor() {
     const file = e.target.files?.[0]
     const i = pendingSlot.current
     if (!file || i == null) return
+    const pageId = page.id
+    setUploading((n) => n + 1)
     try {
-      const url = await fileToDataUrl(file)
-      updatePage((p) => {
-        const photos = [...p.photos]
-        photos[i] = url
-        return { ...p, photos }
-      })
+      const url = await uploadPhoto(await fileToJpegBlob(file))
+      // The user may have switched pages during the upload, so target the page by id.
+      setBook((b) => ({
+        ...b,
+        pages: b.pages.map((p) => {
+          if (p.id !== pageId) return p
+          const photos = [...p.photos]
+          photos[i] = url
+          return { ...p, photos }
+        }),
+      }))
     } catch {
-      alert('이 사진은 불러올 수 없습니다. 다른 사진을 골라 주세요.')
+      alert('사진을 올리지 못했습니다. 다른 사진을 고르거나 잠시 뒤 다시 해 주세요.')
+    } finally {
+      setUploading((n) => n - 1)
+    }
+  }
+
+  async function copyShareLink() {
+    const url = shareUrl(book.shareId)
+    try {
+      await navigator.clipboard.writeText(url)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch {
+      prompt('아래 링크를 복사해 주세요', url)
     }
   }
 
@@ -174,7 +215,7 @@ export default function Editor() {
   return (
     <div className="editor">
       <header className="editor__bar felt-bg felt-bg--green">
-        <Link to="/" className="editor__home">펠트북</Link>
+        <Link to="/books" className="editor__home" title="내 펠트북">펠트북</Link>
         <input
           className="editor__title"
           value={book.title}
@@ -182,9 +223,18 @@ export default function Editor() {
           aria-label="펠트북 제목"
         />
         <span className={`editor__save editor__save--${saveState}`}>
-          {saveState === 'saving' ? '저장 중…' : saveState === 'error' ? '저장 실패' : '저장됨'}
+          {uploading
+            ? '사진 올리는 중…'
+            : saveState === 'saving'
+              ? '저장 중…'
+              : saveState === 'error'
+                ? '저장 실패'
+                : '저장됨'}
         </span>
-        <Link to="/view" className="editor__preview">미리보기</Link>
+        <button type="button" className="editor__share" onClick={copyShareLink}>
+          {copied ? '복사됨!' : '공유 링크'}
+        </button>
+        <Link to={`/view/${book.id}`} className="editor__preview">미리보기</Link>
       </header>
 
       <div className="editor__body">

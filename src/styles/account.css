@@ -1,0 +1,100 @@
+/* Login */
+.auth { display: flex; flex-direction: column; gap: 10px; }
+.auth .home__lead { margin-bottom: 8px; }
+.auth__input {
+  font: inherit;
+  padding: 12px 14px;
+  border: 1.5px solid #d8c7ae;
+  border-radius: 12px;
+  background: #fff;
+}
+.auth__submit { margin-top: 6px; }
+.auth__submit:disabled { opacity: 0.6; cursor: default; }
+.auth__switch {
+  font: inherit;
+  font-size: 0.9rem;
+  background: none;
+  border: none;
+  color: var(--felt-green);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.auth__error { margin: 0; color: var(--felt-red); font-size: 0.9rem; }
+
+/* My books */
+.books { min-height: 100dvh; padding: 0 16px 32px; color: #fff; }
+.books__bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 0;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.books__bar h1 { margin: 0; flex: 1; font-family: 'Jua', sans-serif; font-weight: normal; }
+.books__who { font-size: 0.85rem; opacity: 0.8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.books__logout {
+  font: inherit;
+  font-size: 0.85rem;
+  color: #fff;
+  background: none;
+  border: 2px dashed rgba(255, 255, 255, 0.6);
+  border-radius: 10px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+.books__error, .books__msg { max-width: 1100px; margin: 8px auto; font-family: 'Jua', sans-serif; }
+.books__error { color: #ffd2cc; }
+
+.books__grid {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 18px;
+}
+.books__new {
+  min-height: 220px;
+  font: inherit;
+  font-family: 'Jua', sans-serif;
+  font-size: 1.1rem;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+  border: none;
+  cursor: pointer;
+}
+.books__new:disabled { opacity: 0.6; cursor: default; }
+.books__new--import { background: rgba(233, 185, 73, 0.35); }
+
+.book-card { padding: 12px; border-radius: 18px; color: var(--felt-ink); }
+.book-card__cover { display: block; border-radius: 8px; overflow: hidden; }
+.book-card h2 {
+  font-family: 'Jua', sans-serif;
+  font-weight: normal;
+  font-size: 1.1rem;
+  margin: 10px 2px 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.book-card__actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.book-card__actions a, .book-card__actions button {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 5px 9px;
+  border-radius: 9px;
+  border: 1.5px solid #d8c7ae;
+  background: #fff;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.book-card__actions .danger { color: var(--felt-red); }
+
+/* Editor share button */
+.editor .editor__share {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.15);
+  border: 2px dashed rgba(255, 255, 255, 0.6);
+  white-space: nowrap;
+}

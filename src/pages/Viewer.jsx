@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import FlipBook from '../components/FlipBook.jsx'
-import { loadBook } from '../lib/storage.js'
+import { getBook, getSharedBook } from '../lib/api.js'
 
 const PHONE = '(max-width: 760px)'
 
@@ -16,28 +16,39 @@ function useMode() {
   return phone ? 'single' : 'spread'
 }
 
-// Shows the locally saved book. Shared links (/b/:id) come with the accounts step.
+// /view/:id shows the owner's own book (with a way back to editing).
+// /b/:shareId is the public link that anyone can open without logging in.
 export default function Viewer() {
+  const { id, shareId } = useParams()
   const [book, setBook] = useState(undefined)
   const mode = useMode()
 
   useEffect(() => {
-    loadBook('local')
-      .then(setBook)
-      .catch(() => setBook(null))
-  }, [])
+    const load = shareId ? getSharedBook(shareId) : getBook(id)
+    load.then(setBook).catch(() => setBook(null))
+  }, [id, shareId])
+
+  useEffect(() => {
+    if (book?.title) document.title = `${book.title} · 펠트북`
+  }, [book])
 
   return (
     <main className="viewer felt-bg felt-bg--green">
       <header className="viewer__bar">
         <h1>{book?.title ?? '펠트북'}</h1>
-        <Link to="/edit" className="viewer__edit">
-          편집으로
-        </Link>
+        {id ? (
+          <Link to={`/edit/${id}`} className="viewer__edit">
+            편집으로
+          </Link>
+        ) : (
+          <Link to="/" className="viewer__edit">
+            나도 만들기
+          </Link>
+        )}
       </header>
       {book === undefined && <p className="viewer__msg">불러오는 중…</p>}
-      {book === null && <p className="viewer__msg">아직 만든 펠트북이 없습니다.</p>}
-      {book && <FlipBook pages={book.pages} mode={mode} />}
+      {book === null && <p className="viewer__msg">펠트북을 찾을 수 없습니다. 링크를 다시 확인해 주세요.</p>}
+      {book && book.pages.length > 0 && <FlipBook pages={book.pages} mode={mode} />}
       {book && <p className="viewer__hint">책장을 누르거나 옆으로 밀어서 넘겨 보세요</p>}
     </main>
   )

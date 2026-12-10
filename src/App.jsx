@@ -1,15 +1,19 @@
-import { BrowserRouter, Link, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom'
 import FeltDefs from './components/FeltDefs.jsx'
 import Editor from './pages/Editor.jsx'
 import Viewer from './pages/Viewer.jsx'
+import Login from './pages/Login.jsx'
+import Books from './pages/Books.jsx'
+import { AuthProvider, RequireAuth, useAuth } from './lib/auth.jsx'
 
 function Home() {
+  const { session } = useAuth()
   return (
     <main className="felt-bg felt-bg--green home">
       <section className="felt-card stitched home__card">
         <h1 className="home__title">펠트북</h1>
         <p className="home__lead">한 땀 한 땀 꾸미는 우리만의 포토북</p>
-        <Link className="felt-button stitched" to="/edit">
+        <Link className="felt-button stitched" to={session ? '/books' : '/login'}>
           펠트북 만들기
         </Link>
       </section>
@@ -20,12 +24,18 @@ function Home() {
 export default function App() {
   return (
     <BrowserRouter>
-      <FeltDefs />
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/edit" element={<Editor />} />
-        <Route path="/view" element={<Viewer />} />
-      </Routes>
+      <AuthProvider>
+        <FeltDefs />
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/b/:shareId" element={<Viewer />} />
+          <Route path="/books" element={<RequireAuth><Books /></RequireAuth>} />
+          <Route path="/edit/:id" element={<RequireAuth><Editor /></RequireAuth>} />
+          <Route path="/view/:id" element={<RequireAuth><Viewer /></RequireAuth>} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </AuthProvider>
     </BrowserRouter>
   )
 }
