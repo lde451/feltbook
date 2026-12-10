@@ -1173,7 +1173,7 @@ function FeltLetter({ ch, c, uid, border }) {
       {/* Keeps the felt filter's box at the full sticker, so the thick edge is not cut. */}
       <rect width="100" height="100" fill="none" />
       {/* Optional thin white felt edge behind the letter. */}
-      {border && glyph({ fill: '#fffdf8', stroke: '#fffdf8', strokeWidth: LETTER_FATTEN + 6, strokeLinejoin: 'round' })}
+      {border && glyph({ fill: '#fffdf8', stroke: '#fffdf8', strokeWidth: LETTER_FATTEN + 10, strokeLinejoin: 'round' })}
       {glyph({ fill: c, stroke: c, strokeWidth: LETTER_FATTEN, strokeLinejoin: 'round' })}
       {glyph({ ...STITCH, stroke: stitchOn(c), strokeWidth: 1.5, strokeDasharray: '3.5 2.6', mask: `url(#edge${uid})` })}
     </>
