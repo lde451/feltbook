@@ -756,14 +756,16 @@ const EXTRA_STICKERS = {
     group: 'nature',
     color: '#f4b6c2',
     draw: (c) => {
-      const ps = petals(5, 23, 51)
+      // Five clearly separate round petals with deep notches between them.
+      const ps = petals(5, 29, 51)
       return (
         <>
           {ps.map((q, i) => (
-            <circle key={i} cx={q.x} cy={q.y} r="23" fill={c} />
+            <circle key={i} cx={q.x} cy={q.y} r="18" fill={c} />
           ))}
+          <circle cx="50" cy="51" r="19" fill={c} />
           {ps.map((q, i) => (
-            <path key={`s${i}`} d={petalArc(q, 16, 1.15)} {...stitch(c)} />
+            <path key={`s${i}`} d={petalArc(q, 12, 1.55)} {...stitch(c)} />
           ))}
         </>
       )
@@ -944,27 +946,38 @@ const EXTRA_STICKERS = {
         <path d="M2 92 Q14 84 22 82" {...STITCH} stroke="#e9b949" strokeWidth="2" />
         <path d={starPath(8, 76, 4.5, 2)} fill="#e9b949" />
         <path d={starPath(24, 92, 3.5, 1.6)} fill="#e9b949" />
-        <g transform="translate(-3 2) rotate(-14 50 55)">
-          {/* Reindeer, leaping ahead */}
-          <g stroke="#8a6248" strokeWidth="3.6" strokeLinecap="round" fill="none">
-            <path d="M74 54 L68 62 L64 60" />
-            <path d="M78 55 L74 64 L70 63" />
-            <path d="M88 54 L94 61 L98 58" />
-            <path d="M85 55 L88 64 L92 63" />
+        <g transform="translate(50 54) scale(0.86) translate(-50 -50) rotate(-15 50 55)">
+          {/* Reindeer, leaping ahead: front legs reach forward, back legs stretch out behind */}
+          <g transform="translate(9 -7)">
+          <g stroke="#8f6a50" strokeWidth="4" strokeLinecap="round" fill="none">
+            <path d="M83 55 Q88 61 94 62" />
+            <path d="M77 55 Q71 61 65 62" />
           </g>
-          <ellipse cx="82" cy="50" rx="13" ry="7" fill="#a47e5f" />
-          <path d="M90 47 L94 36" stroke="#a47e5f" strokeWidth="6" strokeLinecap="round" />
+          <ellipse cx="80" cy="50" rx="14" ry="8" fill="#a47e5f" />
+          <g stroke="#a47e5f" strokeWidth="4.4" strokeLinecap="round" fill="none">
+            <path d="M87 54 Q93 57 99 55" />
+            <path d="M73 54 Q67 57 61 55" />
+          </g>
+          <g fill="#6b4a3a">
+            <circle cx="99.5" cy="55" r="2.4" />
+            <circle cx="94.5" cy="62" r="2.2" />
+            <circle cx="60.5" cy="55" r="2.4" />
+            <circle cx="64.5" cy="62" r="2.2" />
+          </g>
+          <path d="M88 47 L92 37" stroke="#a47e5f" strokeWidth="7" strokeLinecap="round" />
           <g stroke="#6b4a3a" strokeWidth="2.2" strokeLinecap="round" fill="none">
-            <path d="M93 30 L90 20 M91 24 L86 21 M96 30 L99 21" />
+            <path d="M91 30 L88 20 M89 24 L84 21 M94 29 L97 20 M96 24 L100 22" />
           </g>
-          <ellipse cx="96" cy="33" rx="6.5" ry="5" fill="#a47e5f" />
-          <ellipse cx="90" cy="30" rx="3.4" ry="2" transform="rotate(-30 90 30)" fill="#a47e5f" />
-          <circle cx="101.5" cy="34" r="2.6" fill="#d9474b" />
-          <circle cx="96" cy="31.5" r="1.3" fill={INK} />
-          <path d="M70 50 Q78 46 92 44" fill="none" stroke="#c8403f" strokeWidth="2.4" strokeLinecap="round" />
-          <circle cx="86" cy="45" r="1.8" fill="#e9b949" />
+          <ellipse cx="94" cy="33" rx="7" ry="5.5" fill="#a47e5f" />
+          <ellipse cx="99" cy="35" rx="4.5" ry="3.6" fill="#a47e5f" />
+          <ellipse cx="88" cy="30" rx="3.6" ry="2" transform="rotate(-30 88 30)" fill="#a47e5f" />
+          <circle cx="102.5" cy="34.5" r="2.6" fill="#d9474b" />
+          <circle cx="94.5" cy="31.5" r="1.3" fill={INK} />
+          <path d="M70 50 Q78 46 90 44" fill="none" stroke="#c8403f" strokeWidth="2.4" strokeLinecap="round" />
+          <circle cx="85" cy="45" r="1.8" fill="#e9b949" />
+          </g>
           {/* Reins from the sleigh */}
-          <path d="M40 44 Q56 40 70 50" fill="none" stroke="#e9b949" strokeWidth="1.4" />
+          <path d="M40 44 Q62 34 79 43" fill="none" stroke="#e9b949" strokeWidth="1.4" />
           {/* Gift sack and Santa */}
           <ellipse cx="14" cy="44" rx="9" ry="11" fill="#c4a283" />
           <path d="M10 34 Q14 30 18 34" fill="none" stroke="#8b5a3c" strokeWidth="2" strokeLinecap="round" />
@@ -976,9 +989,11 @@ const EXTRA_STICKERS = {
             <circle cx="39" cy="34" r="4" />
           </g>
           <circle cx="37" cy="28" r="1.4" fill={INK} />
-          <path d="M27 27 Q30 15 40 16 Q46 17 46 22 L42 24 Q40 20 37 21 L40 25 H27 Z" fill={c} />
-          <rect x="25" y="23" width="17" height="5" rx="2.5" fill={CREAM} />
-          <circle cx="45" cy="24" r="3" fill={CREAM} />
+          <g transform="translate(0 -2.5)">
+          <path d="M26.5 26 C27 17 33 12 40 12.5 C45.5 13 48.5 17.5 49.5 23 L45.5 24 C44.5 21 43 19.5 41 19.5 C41.8 21.5 42.2 23.5 42 26 Z" fill={c} />
+          <circle cx="49" cy="24" r="3.2" fill={CREAM} />
+          <rect x="24.5" y="23" width="20" height="5.5" rx="2.75" fill={CREAM} />
+          </g>
           <path d="M38 44 Q44 42 46 38" stroke={c} strokeWidth="5" strokeLinecap="round" fill="none" />
           <circle cx="46.5" cy="38" r="2.6" fill={CREAM} />
           {/* Sleigh: tall back on the left, low curled front */}
