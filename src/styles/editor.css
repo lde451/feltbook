@@ -52,7 +52,7 @@
 }
 .page.pattern-stripe {
   background-image:
-    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.2) 0 3%, transparent 3% 6%),
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0 3%, transparent 3% 6%),
     var(--felt-noise);
 }
 

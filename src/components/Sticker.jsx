@@ -1234,16 +1234,25 @@ export const STICKERS = {
   bow: {
     name: '리본',
     color: '#c8403f',
+    // Puffy felt bow: two loops that swell outward and pinch into the knot,
+    // a shaded fold inside each loop, and tails with a V cut.
     draw: (c) => (
       <>
-        <path d="M46 48 L30 90 L40 85 L47 93 L52 52 Z" fill={c} />
-        <path d="M54 48 L70 90 L60 85 L53 93 L48 52 Z" fill={c} />
-        <ellipse cx="30" cy="38" rx="24" ry="16" transform="rotate(-15 30 38)" fill={c} />
-        <ellipse cx="70" cy="38" rx="24" ry="16" transform="rotate(15 70 38)" fill={c} />
-        <ellipse cx="30" cy="38" rx="17" ry="10" transform="rotate(-15 30 38)" {...STITCH} />
-        <ellipse cx="70" cy="38" rx="17" ry="10" transform="rotate(15 70 38)" {...STITCH} />
-        <circle cx="50" cy="42" r="11" fill={c} />
-        <circle cx="50" cy="42" r="11" fill="#000" opacity="0.15" />
+        {[1, -1].map((m) => (
+          <g key={`t${m}`} transform={m === 1 ? undefined : 'translate(100 0) scale(-1 1)'}>
+            <path d="M44 50 C38 62 30 74 21 88 L30 87 L34 96 C44 82 50 68 53 54 Z" fill={c} />
+            <path d="M44 50 C38 62 30 74 21 88 L30 87 L34 96 C44 82 50 68 53 54 Z" fill="#000" opacity="0.06" />
+          </g>
+        ))}
+        {[1, -1].map((m) => (
+          <g key={`l${m}`} transform={m === 1 ? undefined : 'translate(100 0) scale(-1 1)'}>
+            <path d="M48 41 C42 26 27 13 14 16 C3 19 1 34 5 46 C9 59 26 61 37 56 C43 53 46 49 48 45 Z" fill={c} />
+            <path d="M47 42 C42 35 33 31 26 34 C29 42 38 46 47 45 Z" fill="#000" opacity="0.1" />
+            <path d="M42 35 C37 26 26 20 16 22 C8 25 7 36 10 45 C13 53 24 56 33 53" {...stitch(c)} />
+          </g>
+        ))}
+        <rect x="40" y="33" width="20" height="24" rx="8" fill={c} />
+        <path d="M45 38 Q49 45 45 52 M55 38 Q51 45 55 52" fill="none" stroke="#000" strokeOpacity="0.13" strokeWidth="1.6" strokeLinecap="round" />
       </>
     ),
   },
