@@ -1138,19 +1138,22 @@ const EXTRA_STICKERS = {
 }
 
 // ---- Felt letters and numbers ----
-// Capital letters and digits cut from felt in a round font (Fredoka, loaded in
+// Capital letters and digits cut from felt in a round, plump font (Bagel Fat One, loaded in
 // index.html). The glyph is drawn with a thick round stroke of its own colour
 // so it comes out plump, and its original outline, now a few units inside the
 // edge, becomes the running stitch.
 const LETTER_COLORS = ['#c8403f', '#f4b6c2', '#e9b949', '#a9cfea', '#a8dcc5', '#cdb8e8']
-const LETTER_FONT = { fontFamily: "'Fredoka', 'Jua', sans-serif", fontWeight: 700, fontSize: 82 }
+const LETTER_FONT = { fontFamily: "'Bagel Fat One', 'Jua', sans-serif", fontWeight: 400, fontSize: 80 }
+// How much the round stroke fattens the glyph; the font is already plump, so a
+// light touch keeps the holes in B, R and 0 open.
+const LETTER_FATTEN = 5
 
 // The font builds letters like A, H, R and X from overlapping strokes, so its
 // outline also runs through the inside of the letter. The stitch is masked by
 // the letter's own fill, shrunk a little, which hides those inner lines and
 // keeps only the stitch along the real edges (outside and around the holes).
 function FeltLetter({ ch, c, uid, border }) {
-  const t = { x: 50, y: 53, textAnchor: 'middle', dominantBaseline: 'central', ...LETTER_FONT }
+  const t = { x: 50, y: 55, textAnchor: 'middle', dominantBaseline: 'central', ...LETTER_FONT }
   return (
     <>
       <defs>
@@ -1168,11 +1171,11 @@ function FeltLetter({ ch, c, uid, border }) {
       <rect width="100" height="100" fill="none" />
       {/* Optional thin white felt edge behind the letter. */}
       {border && (
-        <text {...t} fill="#fffdf8" stroke="#fffdf8" strokeWidth="15" strokeLinejoin="round">
+        <text {...t} fill="#fffdf8" stroke="#fffdf8" strokeWidth={LETTER_FATTEN + 6} strokeLinejoin="round">
           {ch}
         </text>
       )}
-      <text {...t} fill={c} stroke={c} strokeWidth="9" strokeLinejoin="round">
+      <text {...t} fill={c} stroke={c} strokeWidth={LETTER_FATTEN} strokeLinejoin="round">
         {ch}
       </text>
       <text {...t} {...STITCH} stroke={stitchOn(c)} strokeWidth="1.5" strokeDasharray="3.5 2.6" mask={`url(#edge${uid})`}>
