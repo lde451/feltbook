@@ -362,6 +362,8 @@
   container-type: inline-size;
 }
 .editor .sticker-grid button { padding: 6px; aspect-ratio: 1; }
+.sticker-grid--letters { grid-template-columns: repeat(6, 1fr); }
+.editor .sticker-grid--letters button { padding: 3px; }
 
 .editor__pages {
   display: flex;

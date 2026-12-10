@@ -1137,6 +1137,37 @@ const EXTRA_STICKERS = {
   },
 }
 
+// ---- Felt letters and numbers ----
+// Capital letters and digits cut from felt in a round font (Fredoka, loaded in
+// index.html). The glyph is drawn with a thick round stroke of its own colour
+// so it comes out plump, and its original outline, now a few units inside the
+// edge, becomes the running stitch.
+const LETTER_COLORS = ['#c8403f', '#f4b6c2', '#e9b949', '#a9cfea', '#a8dcc5', '#cdb8e8']
+const LETTER_FONT = { fontFamily: "'Fredoka', 'Jua', sans-serif", fontWeight: 700, fontSize: 82 }
+
+function FeltLetter({ ch, c }) {
+  const t = { x: 50, y: 53, textAnchor: 'middle', dominantBaseline: 'central', ...LETTER_FONT }
+  return (
+    <>
+      {/* Keeps the felt filter's box at the full sticker, so the thick edge is not cut. */}
+      <rect width="100" height="100" fill="none" />
+      <text {...t} fill={c} stroke={c} strokeWidth="9" strokeLinejoin="round">
+        {ch}
+      </text>
+      <text {...t} {...STITCH} stroke={stitchOn(c)} strokeWidth="1.5" strokeDasharray="3.5 2.6">
+        {ch}
+      </text>
+    </>
+  )
+}
+
+const LETTER_STICKERS = Object.fromEntries(
+  [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'].map((ch, i) => [
+    `letter${ch}`,
+    { name: ch, group: 'letters', color: LETTER_COLORS[i % LETTER_COLORS.length], draw: (c) => <FeltLetter ch={ch} c={c} /> },
+  ]),
+)
+
 export const STICKERS = {
   tree: {
     name: '트리',
@@ -1538,6 +1569,7 @@ export const STICKERS = {
     ),
   },
   ...EXTRA_STICKERS,
+  ...LETTER_STICKERS,
 }
 
 export const STICKER_KEYS = Object.keys(STICKERS)
@@ -1550,6 +1582,7 @@ export const STICKER_GROUPS = [
   { key: 'nature', name: '자연' },
   { key: 'deco', name: '소품' },
   { key: 'friends', name: '동물' },
+  { key: 'letters', name: '글자' },
   { key: 'button', name: '단추' },
 ]
 export const stickerGroup = (kind) => STICKERS[kind].group ?? (STICKERS[kind].felt === false ? 'button' : 'christmas')

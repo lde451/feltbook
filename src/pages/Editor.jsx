@@ -445,7 +445,7 @@ export default function Editor() {
                     </button>
                   ))}
                 </div>
-                <div className="sticker-grid">
+                <div className={`sticker-grid${stickerTab === 'letters' ? ' sticker-grid--letters' : ''}`}>
                   {STICKER_KEYS.filter((k) => stickerGroup(k) === stickerTab).map((k) => (
                     <button
                       key={k}
