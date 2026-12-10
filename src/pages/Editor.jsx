@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import Page from '../components/Page.jsx'
 import { DEFAULT_CROP, MAX_ZOOM } from '../components/Slot.jsx'
-import Sticker, { BUTTON_PATTERNS, STICKERS, STICKER_KEYS } from '../components/Sticker.jsx'
+import Sticker, { BUTTON_PATTERNS, STICKER_GROUPS, STICKERS, STICKER_KEYS, stickerGroup } from '../components/Sticker.jsx'
 import { LAYOUTS, LAYOUT_KEYS } from '../lib/layouts.js'
 import { COLOR_THEMES, PATTERNS } from '../lib/colors.js'
 import { labelWidth, newLabel, newPage, newSticker } from '../lib/book.js'
@@ -29,6 +29,7 @@ export default function Editor() {
   const [tab, setTab] = useState('layout')
   const [saveState, setSaveState] = useState('saved')
   const [stickerColor, setStickerColor] = useState(null)
+  const [stickerTab, setStickerTab] = useState(STICKER_GROUPS[0].key)
   const [labelText, setLabelText] = useState('1월 3일 롯데월드!')
   const [labelColor, setLabelColor] = useState('#fffdf8')
   const [themeKey, setThemeKey] = useState(() => localStorage.getItem(THEME_STORAGE_KEY) ?? COLOR_THEMES[0].key)
@@ -354,6 +355,26 @@ export default function Editor() {
                       </div>
                     </>
                   )}
+                  {STICKERS[selItem.kind]?.group === 'letters' && (
+                    <>
+                      <h3>흰 테두리</h3>
+                      <div className="row">
+                        {[
+                          [false, '없음'],
+                          [true, '있음'],
+                        ].map(([on, name]) => (
+                          <button
+                            key={name}
+                            type="button"
+                            className={Boolean(selItem.border) === on ? 'is-active' : ''}
+                            onClick={() => updateItem(selItem.id, { border: on })}
+                          >
+                            {name}
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  )}
                   <div className="row">
                     <button type="button" onClick={() => reorderItem(selItem.id, true)}>맨 앞으로</button>
                     <button type="button" onClick={() => reorderItem(selItem.id, false)}>맨 뒤로</button>
@@ -432,8 +453,20 @@ export default function Editor() {
               <>
                 <h3>스티커 색 (고르지 않으면 기본 색)</h3>
                 <ColorPicker colors={theme.colors} value={stickerColor} onChange={setStickerColor} allowNone />
-                <div className="sticker-grid">
-                  {STICKER_KEYS.map((k) => (
+                <div className="sticker-groups">
+                  {STICKER_GROUPS.map((g) => (
+                    <button
+                      key={g.key}
+                      type="button"
+                      className={`theme-chip${g.key === stickerTab ? ' is-active' : ''}`}
+                      onClick={() => setStickerTab(g.key)}
+                    >
+                      {g.name}
+                    </button>
+                  ))}
+                </div>
+                <div className={`sticker-grid${stickerTab === 'letters' ? ' sticker-grid--letters' : ''}`}>
+                  {STICKER_KEYS.filter((k) => stickerGroup(k) === stickerTab).map((k) => (
                     <button
                       key={k}
                       type="button"

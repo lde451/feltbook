@@ -52,7 +52,7 @@
 }
 .page.pattern-stripe {
   background-image:
-    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.2) 0 3%, transparent 3% 6%),
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0 3%, transparent 3% 6%),
     var(--felt-noise);
 }
 
@@ -351,6 +351,9 @@
 .layout-thumb__slot--heart { border-radius: 40% 40% 50% 50% / 30% 30% 70% 70%; }
 .layout-thumb__name { font-size: 0.72rem; line-height: 1.2; }
 
+.sticker-groups { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.editor .sticker-groups .theme-chip { padding: 5px 10px; }
+
 .sticker-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -359,6 +362,8 @@
   container-type: inline-size;
 }
 .editor .sticker-grid button { padding: 6px; aspect-ratio: 1; }
+.sticker-grid--letters { grid-template-columns: repeat(6, 1fr); }
+.editor .sticker-grid--letters button { padding: 3px; }
 
 .editor__pages {
   display: flex;
