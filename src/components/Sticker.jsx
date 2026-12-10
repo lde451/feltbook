@@ -152,6 +152,66 @@ function ButtonPattern({ id, kind, c }) {
   )
 }
 
+// Clear resin over a printed pattern (the gingham): the print is a touch soft
+// under the coat, the shading is gentler, and the coat adds a crisp white
+// gloss on the lit rim plus a reflection crescent inside the dish.
+function ResinCoat({ uid, outer, dish }) {
+  const box = { filterUnits: 'userSpaceOnUse', x: -10, y: -10, width: 120, height: 120 }
+  return (
+    <>
+      <defs>
+        <filter id={`resinRim${uid}`} {...box}>
+          <Inset d={2.6} result="top" />
+          <feOffset in="top" dx="0.9" dy="0.9" result="topShift" />
+          <feComposite in="top" in2="topShift" operator="out" result="band" />
+          <feGaussianBlur in="band" stdDeviation="0.25" result="bandSoft" />
+          <feComposite in="bandSoft" in2="bandSoft" operator="arithmetic" k2="1.6" result="bandDense" />
+          <feFlood floodColor="#fff" />
+          <feComposite in2="bandDense" operator="in" />
+        </filter>
+        <filter id={`resinShine${uid}`} {...box}>
+          <feOffset in="SourceAlpha" dx="4" dy="4" result="shift" />
+          <feComposite in="SourceAlpha" in2="shift" operator="out" result="band" />
+          <feGaussianBlur in="band" stdDeviation="0.6" result="bandSoft" />
+          <feFlood floodColor="#fff" />
+          <feComposite in2="bandSoft" operator="in" />
+        </filter>
+        {/* Clear edge: light comes through the resin all round the outline. */}
+        <filter id={`resinEdge${uid}`} {...box}>
+          <Inset d={3.2} result="inner" />
+          <feComposite in="SourceAlpha" in2="inner" operator="out" result="band" />
+          <feGaussianBlur in="band" stdDeviation="0.8" result="bandSoft" />
+          <feComposite in="bandSoft" in2="SourceAlpha" operator="in" result="edge" />
+          <feFlood floodColor="#fff" />
+          <feComposite in2="edge" operator="in" />
+        </filter>
+        <radialGradient id={`resinGrad${uid}`} gradientUnits="userSpaceOnUse" cx="22" cy="24" r="46">
+          <stop offset="0" stopColor="#fff" />
+          <stop offset="0.5" stopColor="#fff" stopOpacity="0.7" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </radialGradient>
+        <mask id={`resinFade${uid}`}>
+          <rect x="-10" y="-10" width="120" height="120" fill={`url(#resinGrad${uid})`} />
+        </mask>
+      </defs>
+      <g opacity="0.35" filter={`url(#resinEdge${uid})`}>{outer('#fff')}</g>
+      <g mask={`url(#resinFade${uid})`}>
+        <g opacity="0.9" filter={`url(#resinRim${uid})`}>{outer('#fff')}</g>
+        <g opacity="0.8" filter={`url(#resinShine${uid})`}>{dish('#fff')}</g>
+      </g>
+    </>
+  )
+}
+
+function PatternSoften({ uid }) {
+  return (
+    <filter id={`patSoft${uid}`} filterUnits="userSpaceOnUse" x="-10" y="-10" width="120" height="120">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="0.45" result="b" />
+      <feComposite in="b" in2="SourceAlpha" operator="in" />
+    </filter>
+  )
+}
+
 // ---- Shaped plastic buttons ----
 // Same plastic as the round button, but the height map is built from the
 // shape itself inside a filter: a blurred outline gives the rounded outer
@@ -325,11 +385,13 @@ function ShapedButton({ def, c, uid, thread, pattern }) {
   const wallGlow = glowTone(c, 0.65, 0.93)
   const patterned = Boolean(pattern && pattern !== 'none')
   const fill = patterned ? `url(#pat${uid})` : c
+  const resin = pattern === 'gingham'
   const box = { filterUnits: 'userSpaceOnUse', x: -10, y: -10, width: 120, height: 120 }
   return (
     <>
       <defs>
         {patterned && <ButtonPattern id={`pat${uid}`} kind={pattern} c={c} />}
+        {resin && <PatternSoften uid={uid} />}
         <mask id={`holes${uid}`}>
           <rect x="-10" y="-10" width="120" height="120" fill="#fff" />
           {holes.map(([x, y]) => (
@@ -362,7 +424,7 @@ function ShapedButton({ def, c, uid, thread, pattern }) {
           </feDiffuseLighting>
           {patterned ? (
             // Shading only (grey); it multiplies over the patterned fill below.
-            <feComposite in="diffuse" in2="diffuse" operator="arithmetic" k2="0.5" k4="0.5" result="soft" />
+            <feComposite in="diffuse" in2="diffuse" operator="arithmetic" k2={resin ? 0.38 : 0.5} k4={resin ? 0.62 : 0.5} result="soft" />
           ) : (
             <>
               <feFlood floodColor={c} />
@@ -426,7 +488,7 @@ function ShapedButton({ def, c, uid, thread, pattern }) {
         <g transform="translate(0.6 1)" opacity="0.35" filter={`url(#contact${uid})`}>
           {shape('#000')}
         </g>
-        {patterned && shape(fill)}
+        {patterned && <g filter={resin ? `url(#patSoft${uid})` : undefined}>{shape(fill)}</g>}
         <g filter={`url(#plastic${uid})`} style={patterned ? { mixBlendMode: 'multiply' } : undefined}>
           {shape('#fff')}
           {dish('#000')}
@@ -439,6 +501,7 @@ function ShapedButton({ def, c, uid, thread, pattern }) {
           {shape('#fff')}
           {dish('#000')}
         </g>
+        {resin && <ResinCoat uid={uid} outer={shape} dish={dish} />}
       </g>
       <g mask={`url(#wall${uid})`}>
         <rect width="100" height="100" fill={fill} />
@@ -584,6 +647,7 @@ export const STICKERS = {
     draw: (c, uid, thread, pattern) => {
       const patterned = Boolean(pattern && pattern !== 'none')
       const fill = patterned ? `url(#pat${uid})` : c
+      const resin = pattern === 'gingham'
       const glow = glowTone(c)
       const gloss = glowTone(c, 0.8, 0.96)
       const wallGlow = glowTone(c, 0.65, 0.93)
@@ -592,6 +656,7 @@ export const STICKERS = {
         <>
           <defs>
             {patterned && <ButtonPattern id={`pat${uid}`} kind={pattern} c={c} />}
+            {resin && <PatternSoften uid={uid} />}
             <mask id={`holes${uid}`}>
               <rect width="100" height="100" fill="#fff" />
               <g fill="#000">{holes}</g>
@@ -650,7 +715,7 @@ export const STICKERS = {
                 <feDistantLight azimuth="225" elevation="60" />
               </feDiffuseLighting>
               {patterned ? (
-                <feComposite in="diffuse" in2="diffuse" operator="arithmetic" k2="0.4" k4="0.6" result="soft" />
+                <feComposite in="diffuse" in2="diffuse" operator="arithmetic" k2={resin ? 0.32 : 0.4} k4={resin ? 0.68 : 0.6} result="soft" />
               ) : (
                 <>
                   <feFlood floodColor={c} />
@@ -666,7 +731,11 @@ export const STICKERS = {
             <circle cx="52.2" cy="53.6" r="44" fill="#000" opacity="0.2" filter={`url(#soft${uid})`} />
             <circle cx="50.6" cy="51" r="44" fill="#000" opacity="0.35" filter={`url(#contact${uid})`} />
           </g>
-          {patterned && <circle cx="50" cy="50" r="44" fill={fill} mask={`url(#holes${uid})`} />}
+          {patterned && (
+            <g mask={`url(#holes${uid})`}>
+              <circle cx="50" cy="50" r="44" fill={fill} filter={resin ? `url(#patSoft${uid})` : undefined} />
+            </g>
+          )}
           <g filter={`url(#plastic${uid})`} style={patterned ? { mixBlendMode: 'multiply' } : undefined}>
             <circle cx="50" cy="50" r="44" fill={`url(#height${uid})`} mask={`url(#holes${uid})`} />
           </g>
@@ -703,6 +772,15 @@ export const STICKERS = {
               strokeWidth="0.9"
             />
           ))}
+          {resin && (
+            <g mask={`url(#holes${uid})`}>
+              <ResinCoat
+                uid={uid}
+                outer={(f) => <circle cx="50" cy="50" r="44" fill={f} />}
+                dish={(f) => <circle cx="50" cy="50" r="31.5" fill={f} />}
+              />
+            </g>
+          )}
           <Thread color={thread} uid={uid} />
         </>
       )
