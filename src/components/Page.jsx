@@ -42,7 +42,7 @@ export default function Page({ page, editable = false, selection, onSelect, onSl
             onSelect={() => onSelect({ kind: 'item', id: item.id })}
             onChange={(patch) => onItemChange(item.id, patch)}
           >
-            {item.type === 'label' ? <FeltLabel item={item} /> : <Sticker kind={item.kind} color={item.color} thread={item.thread} />}
+            {item.type === 'label' ? <FeltLabel item={item} /> : <Sticker kind={item.kind} color={item.color} thread={item.thread} pattern={item.pattern} />}
           </Transformable>
         ))}
       </div>

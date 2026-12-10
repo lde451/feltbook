@@ -5,7 +5,7 @@ export const DEFAULT_CROP = { x: 50, y: 50, z: 1 }
 export const MAX_ZOOM = 4
 const PAD = 40 // photo box inset inside the slot, in slot units
 
-// A photo frame: cream felt patch with stitching, coloured felt frame, photo inside.
+// A photo frame: white felt border with stitching, photo inside.
 // Drawn in units where the page is 1000 wide so stroke sizes match across slots.
 // crop = { x, y, z }: x/y are like CSS object-position (0–100, 50 = centred) and
 // z is the zoom on top of "fill the frame". Missing crop means centred, no zoom.
@@ -38,10 +38,7 @@ export default function Slot({ slot, photo, crop, editable, selected, onClick, o
             <path d={insetPath(shape, W, H, PAD)} />
           </clipPath>
         </defs>
-        <g filter="url(#felt)">
-          <path d={shapePath(shape, W, H)} fill="#f7f0e1" />
-          <path d={insetPath(shape, W, H, 22)} fill={slot.frame} />
-        </g>
+        <path d={shapePath(shape, W, H)} fill="#fffdf8" filter="url(#felt)" />
         <path
           d={insetPath(shape, W, H, 10)}
           fill="none"
@@ -82,15 +79,6 @@ export default function Slot({ slot, photo, crop, editable, selected, onClick, o
             )}
           </>
         )}
-        <path
-          d={insetPath(shape, W, H, 31)}
-          fill="none"
-          stroke="#fff"
-          strokeOpacity="0.85"
-          strokeWidth="3"
-          strokeDasharray="10 7"
-          strokeLinecap="round"
-        />
       </svg>
     </div>
   )

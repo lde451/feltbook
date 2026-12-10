@@ -294,6 +294,26 @@
 .tabs { display: flex; gap: 6px; }
 .tabs button { flex: 1; font-family: 'Jua', sans-serif; font-size: 1rem; }
 
+.theme-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.editor .theme-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px 5px 6px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+}
+.editor .theme-chip.is-active { background: #fff6dc; }
+.theme-chip__dots { display: inline-flex; }
+.theme-chip__dots span {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid #fff;
+  margin-left: -5px;
+}
+.theme-chip__dots span:first-child { margin-left: 0; }
+
 .colors { display: flex; flex-wrap: wrap; gap: 6px; }
 .editor .color {
   width: 28px;

@@ -2,9 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import Page from '../components/Page.jsx'
 import { DEFAULT_CROP, MAX_ZOOM } from '../components/Slot.jsx'
-import Sticker, { STICKERS, STICKER_KEYS } from '../components/Sticker.jsx'
+import Sticker, { BUTTON_PATTERNS, STICKERS, STICKER_KEYS } from '../components/Sticker.jsx'
 import { LAYOUTS, LAYOUT_KEYS } from '../lib/layouts.js'
-import { FELT_COLORS, PATTERNS } from '../lib/colors.js'
+import { COLOR_THEMES, PATTERNS } from '../lib/colors.js'
 import { labelWidth, newLabel, newPage, newSticker } from '../lib/book.js'
 import { getBook, saveBook, shareUrl, uploadPhoto } from '../lib/api.js'
 import { fileToJpegBlob } from '../lib/image.js'
@@ -15,6 +15,8 @@ const TABS = [
   { key: 'sticker', name: '스티커' },
   { key: 'text', name: '글씨' },
 ]
+
+const THEME_STORAGE_KEY = 'feltbook.colorTheme'
 
 export default function Editor() {
   const { id } = useParams()
@@ -29,6 +31,8 @@ export default function Editor() {
   const [stickerColor, setStickerColor] = useState(null)
   const [labelText, setLabelText] = useState('1월 3일 롯데월드!')
   const [labelColor, setLabelColor] = useState('#fffdf8')
+  const [themeKey, setThemeKey] = useState(() => localStorage.getItem(THEME_STORAGE_KEY) ?? COLOR_THEMES[0].key)
+  const theme = COLOR_THEMES.find((t) => t.key === themeKey) ?? COLOR_THEMES[0]
   const fileRef = useRef(null)
   const pendingSlot = useRef(null)
   const loaded = useRef(false)
@@ -266,6 +270,30 @@ export default function Editor() {
         </section>
 
         <aside className="editor__panel">
+          <div className="panel-box">
+            <h3>색 테마</h3>
+            <div className="theme-chips">
+              {COLOR_THEMES.map((t) => (
+                <button
+                  key={t.key}
+                  type="button"
+                  className={`theme-chip${t.key === theme.key ? ' is-active' : ''}`}
+                  onClick={() => {
+                    setThemeKey(t.key)
+                    localStorage.setItem(THEME_STORAGE_KEY, t.key)
+                  }}
+                >
+                  <span className="theme-chip__dots" aria-hidden="true">
+                    {t.colors.slice(0, 4).map((c) => (
+                      <span key={c} style={{ background: c }} />
+                    ))}
+                  </span>
+                  {t.name}
+                </button>
+              ))}
+            </div>
+          </div>
+
           {sel && (
             <div className="panel-box panel-box--selected">
               {sel.kind === 'slot' && (
@@ -298,14 +326,32 @@ export default function Editor() {
                       onChange={(e) => setLabelTextFor(selItem, e.target.value)}
                     />
                   )}
-                  <ColorPicker value={selItem.color} onChange={(color) => updateItem(selItem.id, { color })} />
+                  <ColorPicker
+                    colors={theme.colors}
+                    value={selItem.color}
+                    onChange={(color) => updateItem(selItem.id, { color })}
+                  />
                   {STICKERS[selItem.kind]?.thread && (
                     <>
                       <h3>실 색</h3>
                       <ColorPicker
+                        colors={theme.colors}
                         value={selItem.thread ?? STICKERS[selItem.kind].thread}
                         onChange={(thread) => updateItem(selItem.id, { thread })}
                       />
+                      <h3>무늬</h3>
+                      <div className="row">
+                        {BUTTON_PATTERNS.map((pt) => (
+                          <button
+                            key={pt.key}
+                            type="button"
+                            className={(selItem.pattern ?? 'none') === pt.key ? 'is-active' : ''}
+                            onClick={() => updateItem(selItem.id, { pattern: pt.key })}
+                          >
+                            {pt.name}
+                          </button>
+                        ))}
+                      </div>
                     </>
                   )}
                   <div className="row">
@@ -362,6 +408,7 @@ export default function Editor() {
               <>
                 <h3>배경 색</h3>
                 <ColorPicker
+                  colors={theme.colors}
                   value={page.bg.color}
                   onChange={(color) => updatePage((p) => ({ ...p, bg: { ...p.bg, color } }))}
                 />
@@ -384,7 +431,7 @@ export default function Editor() {
             {tab === 'sticker' && (
               <>
                 <h3>스티커 색 (고르지 않으면 기본 색)</h3>
-                <ColorPicker value={stickerColor} onChange={setStickerColor} allowNone />
+                <ColorPicker colors={theme.colors} value={stickerColor} onChange={setStickerColor} allowNone />
                 <div className="sticker-grid">
                   {STICKER_KEYS.map((k) => (
                     <button
@@ -410,7 +457,7 @@ export default function Editor() {
                   onChange={(e) => setLabelText(e.target.value)}
                 />
                 <h3>라벨 색</h3>
-                <ColorPicker value={labelColor} onChange={setLabelColor} />
+                <ColorPicker colors={theme.colors} value={labelColor} onChange={setLabelColor} />
                 <button
                   type="button"
                   className="felt-button stitched add-label"
@@ -479,7 +526,10 @@ function CropControls({ crop, onChange }) {
   )
 }
 
-function ColorPicker({ value, onChange, allowNone = false }) {
+// Shows the chosen theme's colours. A colour already in use that the theme
+// lacks is shown first, so the current choice stays visible.
+function ColorPicker({ colors, value, onChange, allowNone = false }) {
+  const shown = value && !colors.includes(value) ? [value, ...colors] : colors
   return (
     <div className="colors">
       {allowNone && (
@@ -490,7 +540,7 @@ function ColorPicker({ value, onChange, allowNone = false }) {
           title="기본 색"
         />
       )}
-      {FELT_COLORS.map((c) => (
+      {shown.map((c) => (
         <button
           key={c}
           type="button"
