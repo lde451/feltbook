@@ -1149,7 +1149,7 @@ const LETTER_FONT = { fontFamily: "'Fredoka', 'Jua', sans-serif", fontWeight: 70
 // outline also runs through the inside of the letter. The stitch is masked by
 // the letter's own fill, shrunk a little, which hides those inner lines and
 // keeps only the stitch along the real edges (outside and around the holes).
-function FeltLetter({ ch, c, uid }) {
+function FeltLetter({ ch, c, uid, border }) {
   const t = { x: 50, y: 53, textAnchor: 'middle', dominantBaseline: 'central', ...LETTER_FONT }
   return (
     <>
@@ -1166,6 +1166,12 @@ function FeltLetter({ ch, c, uid }) {
       </defs>
       {/* Keeps the felt filter's box at the full sticker, so the thick edge is not cut. */}
       <rect width="100" height="100" fill="none" />
+      {/* Optional thin white felt edge behind the letter. */}
+      {border && (
+        <text {...t} fill="#fffdf8" stroke="#fffdf8" strokeWidth="15" strokeLinejoin="round">
+          {ch}
+        </text>
+      )}
       <text {...t} fill={c} stroke={c} strokeWidth="9" strokeLinejoin="round">
         {ch}
       </text>
@@ -1179,7 +1185,7 @@ function FeltLetter({ ch, c, uid }) {
 const LETTER_STICKERS = Object.fromEntries(
   [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'].map((ch, i) => [
     `letter${ch}`,
-    { name: ch, group: 'letters', color: LETTER_COLORS[i % LETTER_COLORS.length], draw: (c, uid) => <FeltLetter ch={ch} c={c} uid={uid} /> },
+    { name: ch, group: 'letters', color: LETTER_COLORS[i % LETTER_COLORS.length], draw: (c, uid, thread, pattern, opts) => <FeltLetter ch={ch} c={c} uid={uid} border={opts?.border} /> },
   ]),
 )
 
@@ -1602,12 +1608,12 @@ export const STICKER_GROUPS = [
 ]
 export const stickerGroup = (kind) => STICKERS[kind].group ?? (STICKERS[kind].felt === false ? 'button' : 'christmas')
 
-export default function Sticker({ kind, color, thread, pattern }) {
+export default function Sticker({ kind, color, thread, pattern, border }) {
   // Unique suffix for gradient/pattern ids, since many stickers share a page.
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
   const def = STICKERS[kind]
   if (!def) return null
-  const body = def.draw(color ?? def.color, uid, thread ?? def.thread, pattern)
+  const body = def.draw(color ?? def.color, uid, thread ?? def.thread, pattern, { border })
   return (
     <svg className={def.ownShadow ? 'sticker sticker--own-shadow' : 'sticker'} viewBox="0 0 100 100" aria-label={def.name}>
       {def.felt === false ? body : <g filter="url(#felt)">{body}</g>}
