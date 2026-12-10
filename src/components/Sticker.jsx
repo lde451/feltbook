@@ -142,31 +142,57 @@ function scallopedSquare() {
   )
 }
 
+// Each shape also has a dish: the same outline shrunk toward its middle
+// (or, for the bear and the biscuit, a matching simpler inner shape), so the
+// raised rim keeps the outline's character and stays thick all round.
+const scaled = (shape, k, cx, cy) => (fill) => (
+  <g transform={`translate(${cx} ${cy}) scale(${k}) translate(${-cx} ${-cy})`}>{shape(fill)}</g>
+)
+
+const flowerShape = (fill) => (
+  <>
+    {[0, 1, 2, 3, 4].map((i) => {
+      const a = (Math.PI * 2 * i) / 5 - Math.PI / 2
+      return <circle key={i} cx={50 + 25 * Math.cos(a)} cy={51 + 25 * Math.sin(a)} r="20" fill={fill} />
+    })}
+    <circle cx="50" cy="51" r="27" fill={fill} />
+  </>
+)
+const starShape = (fill) => (
+  <path d={starPath(50, 54, 40, 21)} fill={fill} stroke={fill} strokeWidth="10" strokeLinejoin="round" />
+)
+const heartShape = (fill) => <path d={HEART} fill={fill} />
+const cloverShape = (fill) => (
+  <>
+    {[
+      [33, 33],
+      [67, 33],
+      [33, 67],
+      [67, 67],
+    ].map(([x, y]) => (
+      <circle key={`${x}${y}`} cx={x} cy={y} r="20" fill={fill} />
+    ))}
+    <circle cx="50" cy="50" r="18" fill={fill} />
+  </>
+)
+
 const BUTTON_SHAPES = {
   btnHeart: {
     name: '하트 단추',
     color: '#f4b6c2',
-    shape: (fill) => <path d={HEART} fill={fill} />,
-    rim: 9,
+    shape: heartShape,
+    dish: scaled(heartShape, 0.72, 50, 49),
     holes: [
-      [43, 45],
-      [57, 45],
+      [43, 47],
+      [57, 47],
     ],
     holeR: 4.2,
   },
   btnFlower: {
     name: '꽃 단추',
     color: '#f8e08e',
-    shape: (fill) => (
-      <>
-        {[0, 1, 2, 3, 4].map((i) => {
-          const a = (Math.PI * 2 * i) / 5 - Math.PI / 2
-          return <circle key={i} cx={50 + 25 * Math.cos(a)} cy={51 + 25 * Math.sin(a)} r="20" fill={fill} />
-        })}
-        <circle cx="50" cy="51" r="27" fill={fill} />
-      </>
-    ),
-    rim: 10,
+    shape: flowerShape,
+    dish: scaled(flowerShape, 0.7, 50, 51),
     holes: [
       [44, 45],
       [56, 45],
@@ -178,21 +204,19 @@ const BUTTON_SHAPES = {
   btnStar: {
     name: '별 단추',
     color: '#a9cfea',
-    shape: (fill) => (
-      <path d={roundStar(50, 54, 40, 21)} fill={fill} stroke={fill} strokeWidth="10" strokeLinejoin="round" />
-    ),
-    rim: 7,
+    shape: starShape,
+    dish: scaled(starShape, 0.68, 50, 54),
     holes: [
       [44.5, 54],
       [55.5, 54],
     ],
-    holeR: 3.6,
+    holeR: 3.4,
   },
   btnSquare: {
     name: '네모 단추',
     color: '#f9c9a4',
     shape: scallopedSquare(),
-    rim: 10,
+    dish: (fill) => <rect x="23" y="23" width="54" height="54" rx="7" fill={fill} />,
     holes: BUTTON_HOLES,
     holeR: 4.4,
   },
@@ -206,7 +230,13 @@ const BUTTON_SHAPES = {
         <circle cx="50" cy="56" r="36" fill={fill} />
       </>
     ),
-    rim: 9,
+    dish: (fill) => (
+      <>
+        <circle cx="23" cy="26" r="5" fill={fill} />
+        <circle cx="77" cy="26" r="5" fill={fill} />
+        <circle cx="50" cy="57" r="24" fill={fill} />
+      </>
+    ),
     holes: [
       [43, 58],
       [57, 58],
@@ -216,20 +246,8 @@ const BUTTON_SHAPES = {
   btnClover: {
     name: '클로버 단추',
     color: '#8fc98a',
-    shape: (fill) => (
-      <>
-        {[
-          [33, 33],
-          [67, 33],
-          [33, 67],
-          [67, 67],
-        ].map(([x, y]) => (
-          <circle key={`${x}${y}`} cx={x} cy={y} r="20" fill={fill} />
-        ))}
-        <circle cx="50" cy="50" r="18" fill={fill} />
-      </>
-    ),
-    rim: 8,
+    shape: cloverShape,
+    dish: scaled(cloverShape, 0.7, 50, 50),
     holes: [
       [45, 45],
       [55, 45],
@@ -265,9 +283,9 @@ function Inset({ d, result }) {
 }
 
 function ShapedButton({ def, c, uid, thread }) {
-  const { shape, rim, holes, holeR } = def
+  const { shape, dish, holes, holeR } = def
   const glow = glowTone(c)
-  const gloss = glowTone(c, 0.8, 0.96)
+  const gloss = glowTone(c, 0.95, 0.985)
   const wallGlow = glowTone(c, 0.65, 0.93)
   const box = { filterUnits: 'userSpaceOnUse', x: -10, y: -10, width: 120, height: 120 }
   return (
@@ -295,7 +313,8 @@ function ShapedButton({ def, c, uid, thread }) {
         </filter>
         <filter id={`plastic${uid}`} {...box} colorInterpolationFilters="sRGB">
           <feGaussianBlur in="SourceAlpha" stdDeviation="2.2" result="outer" />
-          <Inset d={rim} result="dishRaw" />
+          {/* Dish = the black part of the source (outer shape white, dish black). */}
+          <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1 0 0 1 0" result="dishRaw" />
           <feGaussianBlur in="dishRaw" stdDeviation="0.9" result="dish" />
           <feComposite in="outer" in2="dish" operator="arithmetic" k2="1" k3="-0.45" result="heightRaw" />
           <feGaussianBlur in="heightRaw" stdDeviation="0.5" result="height" />
@@ -305,7 +324,7 @@ function ShapedButton({ def, c, uid, thread }) {
           <feFlood floodColor={c} />
           <feComposite in2="SourceAlpha" operator="in" result="base" />
           <feBlend in="diffuse" in2="base" mode="multiply" result="lit" />
-          <feComposite in="lit" in2="base" operator="arithmetic" k2="0.4" k3="0.6" result="soft" />
+          <feComposite in="lit" in2="base" operator="arithmetic" k2="0.5" k3="0.5" result="soft" />
           <feComposite in="soft" in2="SourceAlpha" operator="in" />
         </filter>
         {/* Rim top: a band on the upper-left side, a little inside the edge. */}
@@ -319,24 +338,27 @@ function ShapedButton({ def, c, uid, thread }) {
         </filter>
         <filter id={`rimGloss${uid}`} {...box}>
           <Inset d={5} result="top" />
-          <feOffset in="top" dx="0.9" dy="0.9" result="topShift" />
+          <feOffset in="top" dx="0.8" dy="0.8" result="topShift" />
           <feComposite in="top" in2="topShift" operator="out" result="band" />
-          <feGaussianBlur in="band" stdDeviation="0.3" result="bandSoft" />
+          <feGaussianBlur in="band" stdDeviation="0.15" result="bandSoft" />
+          {/* Stack the thin band on itself so it reads as a dense, glossy streak. */}
+          <feComposite in="bandSoft" in2="bandSoft" operator="arithmetic" k2="1.8" result="bandDense" />
           <feFlood floodColor={gloss} />
-          <feComposite in2="bandSoft" operator="in" />
+          <feComposite in2="bandDense" operator="in" />
         </filter>
         {/* Inner wall of the rim facing the light: just outside the dish, lower right. */}
         <filter id={`wallHl${uid}`} {...box}>
-          <Inset d={rim} result="dish" />
+          {/* Dish = the black part of the source (outer shape white, dish black). */}
+          <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1 0 0 1 0" result="dish" />
           <feOffset in="dish" dx="1.2" dy="1.2" result="dishShift" />
           <feComposite in="dishShift" in2="dish" operator="out" result="band" />
           <feGaussianBlur in="band" stdDeviation="0.35" result="bandSoft" />
           <feFlood floodColor={wallGlow} />
           <feComposite in2="bandSoft" operator="in" />
         </filter>
-        <radialGradient id={`hlGrad${uid}`} gradientUnits="userSpaceOnUse" cx="18" cy="26" r="40">
+        <radialGradient id={`hlGrad${uid}`} gradientUnits="userSpaceOnUse" cx="18" cy="26" r="44">
           <stop offset="0" stopColor="#fff" />
-          <stop offset="0.55" stopColor="#fff" stopOpacity="0.6" />
+          <stop offset="0.6" stopColor="#fff" stopOpacity="0.85" />
           <stop offset="1" stopColor="#fff" stopOpacity="0" />
         </radialGradient>
         <mask id={`hlFade${uid}`}>
@@ -358,13 +380,17 @@ function ShapedButton({ def, c, uid, thread }) {
         <g transform="translate(0.6 1)" opacity="0.35" filter={`url(#contact${uid})`}>
           {shape('#000')}
         </g>
-        <g filter={`url(#plastic${uid})`}>{shape('#fff')}</g>
+        <g filter={`url(#plastic${uid})`}>
+          {shape('#fff')}
+          {dish('#000')}
+        </g>
         <g mask={`url(#hlFade${uid})`}>
           <g opacity="0.7" filter={`url(#rimHl${uid})`}>{shape('#fff')}</g>
-          <g opacity="0.9" filter={`url(#rimGloss${uid})`}>{shape('#fff')}</g>
+          <g filter={`url(#rimGloss${uid})`}>{shape('#fff')}</g>
         </g>
         <g mask={`url(#wlFade${uid})`} opacity="0.9" filter={`url(#wallHl${uid})`}>
           {shape('#fff')}
+          {dish('#000')}
         </g>
       </g>
       <g mask={`url(#wall${uid})`}>
@@ -510,7 +536,7 @@ export const STICKERS = {
     thread: '#fffdf8',
     draw: (c, uid, thread) => {
       const glow = glowTone(c)
-      const gloss = glowTone(c, 0.8, 0.96)
+      const gloss = glowTone(c, 0.95, 0.985)
       const wallGlow = glowTone(c, 0.65, 0.93)
       const holes = BUTTON_HOLES.map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r={HOLE_R} />)
       return (
@@ -576,7 +602,7 @@ export const STICKERS = {
               <feFlood floodColor={c} />
               <feComposite in2="SourceAlpha" operator="in" result="base" />
               <feBlend in="diffuse" in2="base" mode="multiply" result="lit" />
-              <feComposite in="lit" in2="base" operator="arithmetic" k2="0.4" k3="0.6" result="soft" />
+              <feComposite in="lit" in2="base" operator="arithmetic" k2="0.5" k3="0.5" result="soft" />
               <feComposite in="soft" in2="SourceAlpha" operator="in" />
             </filter>
           </defs>
