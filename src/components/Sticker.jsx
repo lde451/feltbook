@@ -128,10 +128,10 @@ function ButtonPattern({ id, kind, c }) {
   if (kind === 'gingham') {
     // White cloth with see-through bands of the colour; crossings come out deeper.
     return (
-      <pattern id={id} patternUnits="userSpaceOnUse" x="-6" y="-6" width="16" height="16">
-        <rect width="16" height="16" fill="#fffdf8" />
-        <rect width="8" height="16" fill={c} opacity="0.5" />
-        <rect width="16" height="8" fill={c} opacity="0.5" />
+      <pattern id={id} patternUnits="userSpaceOnUse" x="-5.5" y="-5.5" width="22" height="22">
+        <rect width="22" height="22" fill="#fffdf8" />
+        <rect width="11" height="22" fill={c} opacity="0.5" />
+        <rect width="22" height="11" fill={c} opacity="0.5" />
       </pattern>
     )
   }
