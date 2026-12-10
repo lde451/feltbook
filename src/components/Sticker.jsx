@@ -145,9 +145,9 @@ function ButtonPattern({ id, kind, c }) {
     )
   }
   return (
-    <pattern id={id} patternUnits="userSpaceOnUse" y="-2" width="12" height="12">
-      <rect width="12" height="12" fill={c} />
-      <rect width="12" height="5" fill="#fffdf8" opacity="0.8" />
+    <pattern id={id} patternUnits="userSpaceOnUse" y="-4" width="18" height="18">
+      <rect width="18" height="18" fill={c} />
+      <rect width="18" height="8" fill="#fffdf8" opacity="0.8" />
     </pattern>
   )
 }
