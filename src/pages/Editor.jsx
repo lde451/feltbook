@@ -1,0 +1,401 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import Page from '../components/Page.jsx'
+import Sticker, { STICKERS, STICKER_KEYS } from '../components/Sticker.jsx'
+import { LAYOUTS, LAYOUT_KEYS } from '../lib/layouts.js'
+import { FELT_COLORS, PATTERNS } from '../lib/colors.js'
+import { labelWidth, newBook, newLabel, newPage, newSticker } from '../lib/book.js'
+import { loadBook, saveBook } from '../lib/storage.js'
+import { fileToDataUrl } from '../lib/image.js'
+
+const TABS = [
+  { key: 'layout', name: '틀' },
+  { key: 'bg', name: '배경' },
+  { key: 'sticker', name: '스티커' },
+  { key: 'text', name: '글씨' },
+]
+
+export default function Editor() {
+  const [book, setBook] = useState(null)
+  const [pageIdx, setPageIdx] = useState(0)
+  const [sel, setSel] = useState(null)
+  const [tab, setTab] = useState('layout')
+  const [saveState, setSaveState] = useState('saved')
+  const [stickerColor, setStickerColor] = useState(null)
+  const [labelText, setLabelText] = useState('1월 3일 롯데월드!')
+  const [labelColor, setLabelColor] = useState('#fffdf8')
+  const fileRef = useRef(null)
+  const pendingSlot = useRef(null)
+  const loaded = useRef(false)
+
+  useEffect(() => {
+    loadBook('local')
+      .then((b) => setBook(b ?? newBook()))
+      .catch(() => setBook(newBook()))
+  }, [])
+
+  // Autosave shortly after each change.
+  useEffect(() => {
+    if (!book) return
+    if (!loaded.current) {
+      loaded.current = true
+      return
+    }
+    setSaveState('saving')
+    const t = setTimeout(() => {
+      saveBook(book)
+        .then(() => setSaveState('saved'))
+        .catch(() => setSaveState('error'))
+    }, 600)
+    return () => clearTimeout(t)
+  }, [book])
+
+  const updatePage = useCallback(
+    (fn) => setBook((b) => ({ ...b, pages: b.pages.map((p, i) => (i === pageIdx ? fn(p) : p)) })),
+    [pageIdx],
+  )
+
+  const updateItem = useCallback(
+    (id, patch) => updatePage((p) => ({ ...p, items: p.items.map((it) => (it.id === id ? { ...it, ...patch } : it)) })),
+    [updatePage],
+  )
+
+  const removeItem = useCallback(
+    (id) => {
+      updatePage((p) => ({ ...p, items: p.items.filter((it) => it.id !== id) }))
+      setSel(null)
+    },
+    [updatePage],
+  )
+
+  // Delete key removes the selected sticker or label.
+  useEffect(() => {
+    function onKey(e) {
+      if (sel?.kind !== 'item') return
+      const tag = document.activeElement?.tagName
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return
+      if (e.key === 'Delete' || e.key === 'Backspace') removeItem(sel.id)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [sel, removeItem])
+
+  if (!book) return <div className="editor-loading felt-bg felt-bg--green">불러오는 중…</div>
+
+  const page = book.pages[pageIdx]
+  const selItem = sel?.kind === 'item' ? page.items.find((it) => it.id === sel.id) : null
+
+  function goToPage(i) {
+    setPageIdx(i)
+    setSel(null)
+  }
+
+  function onSlotClick(i) {
+    setSel({ kind: 'slot', index: i })
+    if (!page.photos[i]) pickPhoto(i)
+  }
+
+  function pickPhoto(i) {
+    pendingSlot.current = i
+    fileRef.current.value = ''
+    fileRef.current.click()
+  }
+
+  async function onFile(e) {
+    const file = e.target.files?.[0]
+    const i = pendingSlot.current
+    if (!file || i == null) return
+    try {
+      const url = await fileToDataUrl(file)
+      updatePage((p) => {
+        const photos = [...p.photos]
+        photos[i] = url
+        return { ...p, photos }
+      })
+    } catch {
+      alert('이 사진은 불러올 수 없습니다. 다른 사진을 골라 주세요.')
+    }
+  }
+
+  function removePhoto(i) {
+    updatePage((p) => {
+      const photos = [...p.photos]
+      photos[i] = undefined
+      return { ...p, photos }
+    })
+  }
+
+  function addPage() {
+    const p = newPage('single')
+    setBook((b) => {
+      const pages = [...b.pages]
+      pages.splice(pageIdx + 1, 0, p)
+      return { ...b, pages }
+    })
+    goToPage(pageIdx + 1)
+  }
+
+  function deletePage() {
+    if (book.pages.length <= 1) return
+    if (!confirm('이 페이지를 지울까요?')) return
+    setBook((b) => ({ ...b, pages: b.pages.filter((_, i) => i !== pageIdx) }))
+    goToPage(Math.max(0, pageIdx - 1))
+  }
+
+  function movePage(dir) {
+    const j = pageIdx + dir
+    if (j < 0 || j >= book.pages.length) return
+    setBook((b) => {
+      const pages = [...b.pages]
+      ;[pages[pageIdx], pages[j]] = [pages[j], pages[pageIdx]]
+      return { ...b, pages }
+    })
+    goToPage(j)
+  }
+
+  function addItem(item) {
+    updatePage((p) => ({ ...p, items: [...p.items, item] }))
+    setSel({ kind: 'item', id: item.id })
+  }
+
+  function reorderItem(id, toFront) {
+    updatePage((p) => {
+      const it = p.items.find((x) => x.id === id)
+      const rest = p.items.filter((x) => x.id !== id)
+      return { ...p, items: toFront ? [...rest, it] : [it, ...rest] }
+    })
+  }
+
+  function setLabelTextFor(item, text) {
+    const w = labelWidth(text || ' ', item.h)
+    updateItem(item.id, { text, w, x: item.x + item.w / 2 - w / 2 })
+  }
+
+  return (
+    <div className="editor">
+      <header className="editor__bar felt-bg felt-bg--green">
+        <Link to="/" className="editor__home">펠트북</Link>
+        <input
+          className="editor__title"
+          value={book.title}
+          onChange={(e) => setBook((b) => ({ ...b, title: e.target.value }))}
+          aria-label="펠트북 제목"
+        />
+        <span className={`editor__save editor__save--${saveState}`}>
+          {saveState === 'saving' ? '저장 중…' : saveState === 'error' ? '저장 실패' : '저장됨'}
+        </span>
+      </header>
+
+      <div className="editor__body">
+        <section className="editor__stage">
+          <div className="editor__page-wrap">
+            <Page
+              page={page}
+              editable
+              selection={sel}
+              onSelect={setSel}
+              onSlotClick={onSlotClick}
+              onItemChange={updateItem}
+            />
+          </div>
+          <div className="editor__page-tools">
+            <button type="button" onClick={() => movePage(-1)} disabled={pageIdx === 0}>◀ 앞으로</button>
+            <span>
+              {pageIdx + 1} / {book.pages.length}
+            </span>
+            <button type="button" onClick={() => movePage(1)} disabled={pageIdx === book.pages.length - 1}>뒤로 ▶</button>
+            <button type="button" onClick={deletePage} disabled={book.pages.length <= 1}>페이지 지우기</button>
+          </div>
+        </section>
+
+        <aside className="editor__panel">
+          {sel && (
+            <div className="panel-box panel-box--selected">
+              {sel.kind === 'slot' && (
+                <>
+                  <h3>사진 틀</h3>
+                  <div className="row">
+                    <button type="button" onClick={() => pickPhoto(sel.index)}>
+                      {page.photos[sel.index] ? '사진 바꾸기' : '사진 넣기'}
+                    </button>
+                    {page.photos[sel.index] && (
+                      <button type="button" onClick={() => removePhoto(sel.index)}>사진 빼기</button>
+                    )}
+                  </div>
+                </>
+              )}
+              {selItem && (
+                <>
+                  <h3>{selItem.type === 'label' ? '글씨 라벨' : STICKERS[selItem.kind]?.name}</h3>
+                  {selItem.type === 'label' && (
+                    <input
+                      className="text-input"
+                      value={selItem.text}
+                      maxLength={30}
+                      onChange={(e) => setLabelTextFor(selItem, e.target.value)}
+                    />
+                  )}
+                  <ColorPicker value={selItem.color} onChange={(color) => updateItem(selItem.id, { color })} />
+                  <div className="row">
+                    <button type="button" onClick={() => reorderItem(selItem.id, true)}>맨 앞으로</button>
+                    <button type="button" onClick={() => reorderItem(selItem.id, false)}>맨 뒤로</button>
+                    <button type="button" onClick={() => updateItem(selItem.id, { rot: 0 })}>똑바로</button>
+                    <button type="button" className="danger" onClick={() => removeItem(selItem.id)}>지우기</button>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+
+          <nav className="tabs">
+            {TABS.map((t) => (
+              <button
+                key={t.key}
+                type="button"
+                className={tab === t.key ? 'is-active' : ''}
+                onClick={() => setTab(t.key)}
+              >
+                {t.name}
+              </button>
+            ))}
+          </nav>
+
+          <div className="panel-box">
+            {tab === 'layout' && (
+              <div className="layout-grid">
+                {LAYOUT_KEYS.map((key) => (
+                  <button
+                    key={key}
+                    type="button"
+                    className={`layout-thumb${page.layout === key ? ' is-active' : ''}`}
+                    onClick={() => updatePage((p) => ({ ...p, layout: key }))}
+                    title={LAYOUTS[key].name}
+                  >
+                    <span className="layout-thumb__page">
+                      {LAYOUTS[key].slots.map((s, i) => (
+                        <span
+                          key={i}
+                          className={`layout-thumb__slot layout-thumb__slot--${s.shape}`}
+                          style={{ left: `${s.x}%`, top: `${s.y}%`, width: `${s.w}%`, height: `${s.h}%`, background: s.frame }}
+                        />
+                      ))}
+                    </span>
+                    <span className="layout-thumb__name">{LAYOUTS[key].name}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {tab === 'bg' && (
+              <>
+                <h3>배경 색</h3>
+                <ColorPicker
+                  value={page.bg.color}
+                  onChange={(color) => updatePage((p) => ({ ...p, bg: { ...p.bg, color } }))}
+                />
+                <h3>무늬</h3>
+                <div className="row">
+                  {PATTERNS.map((pt) => (
+                    <button
+                      key={pt.key}
+                      type="button"
+                      className={page.bg.pattern === pt.key ? 'is-active' : ''}
+                      onClick={() => updatePage((p) => ({ ...p, bg: { ...p.bg, pattern: pt.key } }))}
+                    >
+                      {pt.name}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+
+            {tab === 'sticker' && (
+              <>
+                <h3>스티커 색 (고르지 않으면 기본 색)</h3>
+                <ColorPicker value={stickerColor} onChange={setStickerColor} allowNone />
+                <div className="sticker-grid">
+                  {STICKER_KEYS.map((k) => (
+                    <button
+                      key={k}
+                      type="button"
+                      title={STICKERS[k].name}
+                      onClick={() => addItem(newSticker(k, stickerColor ?? STICKERS[k].color))}
+                    >
+                      <Sticker kind={k} color={stickerColor ?? STICKERS[k].color} />
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+
+            {tab === 'text' && (
+              <>
+                <h3>라벨에 쓸 글</h3>
+                <input
+                  className="text-input"
+                  value={labelText}
+                  maxLength={30}
+                  onChange={(e) => setLabelText(e.target.value)}
+                />
+                <h3>라벨 색</h3>
+                <ColorPicker value={labelColor} onChange={setLabelColor} />
+                <button
+                  type="button"
+                  className="felt-button stitched add-label"
+                  disabled={!labelText.trim()}
+                  onClick={() => addItem(newLabel(labelText.trim(), labelColor))}
+                >
+                  라벨 붙이기
+                </button>
+              </>
+            )}
+          </div>
+        </aside>
+      </div>
+
+      <footer className="editor__pages">
+        {book.pages.map((p, i) => (
+          <button
+            key={p.id}
+            type="button"
+            className={`page-thumb${i === pageIdx ? ' is-active' : ''}`}
+            onClick={() => goToPage(i)}
+          >
+            <Page page={p} />
+            <span>{i === 0 ? '표지' : i}</span>
+          </button>
+        ))}
+        <button type="button" className="page-thumb page-thumb--add" onClick={addPage}>
+          + 페이지
+        </button>
+      </footer>
+
+      <input ref={fileRef} type="file" accept="image/*" hidden onChange={onFile} />
+    </div>
+  )
+}
+
+function ColorPicker({ value, onChange, allowNone = false }) {
+  return (
+    <div className="colors">
+      {allowNone && (
+        <button
+          type="button"
+          className={`color color--none${value == null ? ' is-active' : ''}`}
+          onClick={() => onChange(null)}
+          title="기본 색"
+        />
+      )}
+      {FELT_COLORS.map((c) => (
+        <button
+          key={c}
+          type="button"
+          className={`color${value === c ? ' is-active' : ''}`}
+          style={{ background: c }}
+          onClick={() => onChange(c)}
+          aria-label={c}
+        />
+      ))}
+    </div>
+  )
+}

@@ -1,20 +1,29 @@
-// Placeholder home screen that shows the shared felt design tokens.
-// Editor, viewer and auth screens are added in later steps.
-export default function App() {
+import { BrowserRouter, Link, Route, Routes } from 'react-router-dom'
+import FeltDefs from './components/FeltDefs.jsx'
+import Editor from './pages/Editor.jsx'
+
+function Home() {
   return (
     <main className="felt-bg felt-bg--green home">
       <section className="felt-card stitched home__card">
         <h1 className="home__title">펠트북</h1>
         <p className="home__lead">한 땀 한 땀 꾸미는 우리만의 포토북</p>
-        <div className="home__swatches">
-          {['red', 'green', 'cream', 'gold', 'pink', 'sky'].map((c) => (
-            <span key={c} className={`swatch felt-bg felt-bg--${c} stitched`} />
-          ))}
-        </div>
-        <button className="felt-button stitched" type="button">
+        <Link className="felt-button stitched" to="/edit">
           펠트북 만들기
-        </button>
+        </Link>
       </section>
     </main>
+  )
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <FeltDefs />
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/edit" element={<Editor />} />
+      </Routes>
+    </BrowserRouter>
   )
 }
