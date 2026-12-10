@@ -116,6 +116,42 @@ const WALL_ARC = 'M82.9 52.5 A33 33 0 0 1 52.5 82.9'
 const CANE = 'M64 92 V36 A17 17 0 0 0 30 36 V44'
 const LEAF = 'M50 52 Q34 28 8 34 Q16 42 12 50 Q22 50 22 60 Q34 54 50 52 Z'
 
+// Patterns for buttons, painted under the plastic shading.
+export const BUTTON_PATTERNS = [
+  { key: 'none', name: '민무늬' },
+  { key: 'gingham', name: '체크' },
+  { key: 'dots', name: '물방울' },
+  { key: 'stripe', name: '줄무늬' },
+]
+
+function ButtonPattern({ id, kind, c }) {
+  if (kind === 'gingham') {
+    // White cloth with see-through bands of the colour; crossings come out deeper.
+    return (
+      <pattern id={id} patternUnits="userSpaceOnUse" x="-6" y="-6" width="16" height="16">
+        <rect width="16" height="16" fill="#fffdf8" />
+        <rect width="8" height="16" fill={c} opacity="0.5" />
+        <rect width="16" height="8" fill={c} opacity="0.5" />
+      </pattern>
+    )
+  }
+  if (kind === 'dots') {
+    return (
+      <pattern id={id} patternUnits="userSpaceOnUse" width="14" height="14">
+        <rect width="14" height="14" fill={c} />
+        <circle cx="3.5" cy="3.5" r="2.6" fill="#fffdf8" />
+        <circle cx="10.5" cy="10.5" r="2.6" fill="#fffdf8" />
+      </pattern>
+    )
+  }
+  return (
+    <pattern id={id} patternUnits="userSpaceOnUse" width="12" height="12" patternTransform="rotate(45)">
+      <rect width="12" height="12" fill={c} />
+      <rect width="5" height="12" fill="#fffdf8" opacity="0.8" />
+    </pattern>
+  )
+}
+
 // ---- Shaped plastic buttons ----
 // Same plastic as the round button, but the height map is built from the
 // shape itself inside a filter: a blurred outline gives the rounded outer
@@ -282,15 +318,18 @@ function Inset({ d, result }) {
   )
 }
 
-function ShapedButton({ def, c, uid, thread }) {
+function ShapedButton({ def, c, uid, thread, pattern }) {
   const { shape, dish, holes, holeR } = def
   const glow = glowTone(c)
   const gloss = glowTone(c, 0.95, 0.985)
   const wallGlow = glowTone(c, 0.65, 0.93)
+  const patterned = Boolean(pattern && pattern !== 'none')
+  const fill = patterned ? `url(#pat${uid})` : c
   const box = { filterUnits: 'userSpaceOnUse', x: -10, y: -10, width: 120, height: 120 }
   return (
     <>
       <defs>
+        {patterned && <ButtonPattern id={`pat${uid}`} kind={pattern} c={c} />}
         <mask id={`holes${uid}`}>
           <rect x="-10" y="-10" width="120" height="120" fill="#fff" />
           {holes.map(([x, y]) => (
@@ -321,10 +360,17 @@ function ShapedButton({ def, c, uid, thread }) {
           <feDiffuseLighting in="height" surfaceScale="6" diffuseConstant="1" lightingColor="#fff" result="diffuse">
             <feDistantLight azimuth="225" elevation="60" />
           </feDiffuseLighting>
-          <feFlood floodColor={c} />
-          <feComposite in2="SourceAlpha" operator="in" result="base" />
-          <feBlend in="diffuse" in2="base" mode="multiply" result="lit" />
-          <feComposite in="lit" in2="base" operator="arithmetic" k2="0.5" k3="0.5" result="soft" />
+          {patterned ? (
+            // Shading only (grey); it multiplies over the patterned fill below.
+            <feComposite in="diffuse" in2="diffuse" operator="arithmetic" k2="0.5" k4="0.5" result="soft" />
+          ) : (
+            <>
+              <feFlood floodColor={c} />
+              <feComposite in2="SourceAlpha" operator="in" result="base" />
+              <feBlend in="diffuse" in2="base" mode="multiply" result="lit" />
+              <feComposite in="lit" in2="base" operator="arithmetic" k2="0.5" k3="0.5" result="soft" />
+            </>
+          )}
           <feComposite in="soft" in2="SourceAlpha" operator="in" />
         </filter>
         {/* Rim top: a band on the upper-left side, a little inside the edge. */}
@@ -380,7 +426,8 @@ function ShapedButton({ def, c, uid, thread }) {
         <g transform="translate(0.6 1)" opacity="0.35" filter={`url(#contact${uid})`}>
           {shape('#000')}
         </g>
-        <g filter={`url(#plastic${uid})`}>
+        {patterned && shape(fill)}
+        <g filter={`url(#plastic${uid})`} style={patterned ? { mixBlendMode: 'multiply' } : undefined}>
           {shape('#fff')}
           {dish('#000')}
         </g>
@@ -394,7 +441,7 @@ function ShapedButton({ def, c, uid, thread }) {
         </g>
       </g>
       <g mask={`url(#wall${uid})`}>
-        <rect width="100" height="100" fill={c} />
+        <rect width="100" height="100" fill={fill} />
         <rect width="100" height="100" fill="#000" opacity="0.28" />
       </g>
       {holes.map(([x, y]) => (
@@ -534,14 +581,17 @@ export const STICKERS = {
     felt: false,
     ownShadow: true,
     thread: '#fffdf8',
-    draw: (c, uid, thread) => {
+    draw: (c, uid, thread, pattern) => {
+      const patterned = Boolean(pattern && pattern !== 'none')
+      const fill = patterned ? `url(#pat${uid})` : c
       const glow = glowTone(c)
-      const gloss = glowTone(c, 0.95, 0.985)
+      const gloss = glowTone(c, 0.8, 0.96)
       const wallGlow = glowTone(c, 0.65, 0.93)
       const holes = BUTTON_HOLES.map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r={HOLE_R} />)
       return (
         <>
           <defs>
+            {patterned && <ButtonPattern id={`pat${uid}`} kind={pattern} c={c} />}
             <mask id={`holes${uid}`}>
               <rect width="100" height="100" fill="#fff" />
               <g fill="#000">{holes}</g>
@@ -599,10 +649,16 @@ export const STICKERS = {
               <feDiffuseLighting in="height" surfaceScale="6" diffuseConstant="1" lightingColor="#fff" result="diffuse">
                 <feDistantLight azimuth="225" elevation="60" />
               </feDiffuseLighting>
-              <feFlood floodColor={c} />
-              <feComposite in2="SourceAlpha" operator="in" result="base" />
-              <feBlend in="diffuse" in2="base" mode="multiply" result="lit" />
-              <feComposite in="lit" in2="base" operator="arithmetic" k2="0.5" k3="0.5" result="soft" />
+              {patterned ? (
+                <feComposite in="diffuse" in2="diffuse" operator="arithmetic" k2="0.4" k4="0.6" result="soft" />
+              ) : (
+                <>
+                  <feFlood floodColor={c} />
+                  <feComposite in2="SourceAlpha" operator="in" result="base" />
+                  <feBlend in="diffuse" in2="base" mode="multiply" result="lit" />
+                  <feComposite in="lit" in2="base" operator="arithmetic" k2="0.4" k3="0.6" result="soft" />
+                </>
+              )}
               <feComposite in="soft" in2="SourceAlpha" operator="in" />
             </filter>
           </defs>
@@ -610,7 +666,8 @@ export const STICKERS = {
             <circle cx="52.2" cy="53.6" r="44" fill="#000" opacity="0.2" filter={`url(#soft${uid})`} />
             <circle cx="50.6" cy="51" r="44" fill="#000" opacity="0.35" filter={`url(#contact${uid})`} />
           </g>
-          <g filter={`url(#plastic${uid})`}>
+          {patterned && <circle cx="50" cy="50" r="44" fill={fill} mask={`url(#holes${uid})`} />}
+          <g filter={`url(#plastic${uid})`} style={patterned ? { mixBlendMode: 'multiply' } : undefined}>
             <circle cx="50" cy="50" r="44" fill={`url(#height${uid})`} mask={`url(#holes${uid})`} />
           </g>
           {/* Hand-placed warm highlight on the lit rim (upper left), fading at
@@ -633,7 +690,7 @@ export const STICKERS = {
             filter={`url(#hlCrisp${uid})`}
           />
           <g mask={`url(#wall${uid})`}>
-            <rect width="100" height="100" fill={c} />
+            <rect width="100" height="100" fill={fill} />
             <rect width="100" height="100" fill="#000" opacity="0.28" />
           </g>
           {BUTTON_HOLES.map(([x, y]) => (
@@ -657,7 +714,7 @@ export const STICKERS = {
     felt: false,
     ownShadow: true,
     thread: '#fffdf8',
-    draw: (c, uid, thread) => <ShapedButton def={BUTTON_SHAPES.btnHeart} c={c} uid={uid} thread={thread} />,
+    draw: (c, uid, thread, pattern) => <ShapedButton def={BUTTON_SHAPES.btnHeart} c={c} uid={uid} thread={thread} pattern={pattern} />,
   },
   btnFlower: {
     name: BUTTON_SHAPES.btnFlower.name,
@@ -665,7 +722,7 @@ export const STICKERS = {
     felt: false,
     ownShadow: true,
     thread: '#fffdf8',
-    draw: (c, uid, thread) => <ShapedButton def={BUTTON_SHAPES.btnFlower} c={c} uid={uid} thread={thread} />,
+    draw: (c, uid, thread, pattern) => <ShapedButton def={BUTTON_SHAPES.btnFlower} c={c} uid={uid} thread={thread} pattern={pattern} />,
   },
   btnStar: {
     name: BUTTON_SHAPES.btnStar.name,
@@ -673,7 +730,7 @@ export const STICKERS = {
     felt: false,
     ownShadow: true,
     thread: '#fffdf8',
-    draw: (c, uid, thread) => <ShapedButton def={BUTTON_SHAPES.btnStar} c={c} uid={uid} thread={thread} />,
+    draw: (c, uid, thread, pattern) => <ShapedButton def={BUTTON_SHAPES.btnStar} c={c} uid={uid} thread={thread} pattern={pattern} />,
   },
   btnSquare: {
     name: BUTTON_SHAPES.btnSquare.name,
@@ -681,7 +738,7 @@ export const STICKERS = {
     felt: false,
     ownShadow: true,
     thread: '#fffdf8',
-    draw: (c, uid, thread) => <ShapedButton def={BUTTON_SHAPES.btnSquare} c={c} uid={uid} thread={thread} />,
+    draw: (c, uid, thread, pattern) => <ShapedButton def={BUTTON_SHAPES.btnSquare} c={c} uid={uid} thread={thread} pattern={pattern} />,
   },
   btnBear: {
     name: BUTTON_SHAPES.btnBear.name,
@@ -689,7 +746,7 @@ export const STICKERS = {
     felt: false,
     ownShadow: true,
     thread: '#fffdf8',
-    draw: (c, uid, thread) => <ShapedButton def={BUTTON_SHAPES.btnBear} c={c} uid={uid} thread={thread} />,
+    draw: (c, uid, thread, pattern) => <ShapedButton def={BUTTON_SHAPES.btnBear} c={c} uid={uid} thread={thread} pattern={pattern} />,
   },
   btnClover: {
     name: BUTTON_SHAPES.btnClover.name,
@@ -697,7 +754,7 @@ export const STICKERS = {
     felt: false,
     ownShadow: true,
     thread: '#fffdf8',
-    draw: (c, uid, thread) => <ShapedButton def={BUTTON_SHAPES.btnClover} c={c} uid={uid} thread={thread} />,
+    draw: (c, uid, thread, pattern) => <ShapedButton def={BUTTON_SHAPES.btnClover} c={c} uid={uid} thread={thread} pattern={pattern} />,
   },
   heart: {
     name: '하트',
@@ -782,12 +839,12 @@ export const STICKERS = {
 
 export const STICKER_KEYS = Object.keys(STICKERS)
 
-export default function Sticker({ kind, color, thread }) {
+export default function Sticker({ kind, color, thread, pattern }) {
   // Unique suffix for gradient/pattern ids, since many stickers share a page.
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
   const def = STICKERS[kind]
   if (!def) return null
-  const body = def.draw(color ?? def.color, uid, thread ?? def.thread)
+  const body = def.draw(color ?? def.color, uid, thread ?? def.thread, pattern)
   return (
     <svg className={def.ownShadow ? 'sticker sticker--own-shadow' : 'sticker'} viewBox="0 0 100 100" aria-label={def.name}>
       {def.felt === false ? body : <g filter="url(#felt)">{body}</g>}

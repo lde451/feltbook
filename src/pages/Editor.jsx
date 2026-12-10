@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import Page from '../components/Page.jsx'
-import Sticker, { STICKERS, STICKER_KEYS } from '../components/Sticker.jsx'
+import Sticker, { BUTTON_PATTERNS, STICKERS, STICKER_KEYS } from '../components/Sticker.jsx'
 import { LAYOUTS, LAYOUT_KEYS } from '../lib/layouts.js'
 import { COLOR_THEMES, PATTERNS } from '../lib/colors.js'
 import { labelWidth, newLabel, newPage, newSticker } from '../lib/book.js'
@@ -327,6 +327,19 @@ export default function Editor() {
                         value={selItem.thread ?? STICKERS[selItem.kind].thread}
                         onChange={(thread) => updateItem(selItem.id, { thread })}
                       />
+                      <h3>무늬</h3>
+                      <div className="row">
+                        {BUTTON_PATTERNS.map((pt) => (
+                          <button
+                            key={pt.key}
+                            type="button"
+                            className={(selItem.pattern ?? 'none') === pt.key ? 'is-active' : ''}
+                            onClick={() => updateItem(selItem.id, { pattern: pt.key })}
+                          >
+                            {pt.name}
+                          </button>
+                        ))}
+                      </div>
                     </>
                   )}
                   <div className="row">
