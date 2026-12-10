@@ -184,6 +184,7 @@ export default function Editor() {
         <span className={`editor__save editor__save--${saveState}`}>
           {saveState === 'saving' ? '저장 중…' : saveState === 'error' ? '저장 실패' : '저장됨'}
         </span>
+        <Link to="/view" className="editor__preview">미리보기</Link>
       </header>
 
       <div className="editor__body">

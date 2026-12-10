@@ -15,7 +15,9 @@ Plan: (1) repo + React/Vite + Supabase + Vercel free, felt design tokens; (2) ed
 - npm install, build OK, first commit 8a17e3a pushed to origin/main (2026-12-10).
 - Step 2 editor at /edit (uncommitted, awaiting commit/push approval): 9 layouts in src/lib/layouts.js (cover, single, big, trio, grid4, fourcut, circles, arch, heart) drawn as SVG felt frames (Slot.jsx); photo upload downscaled to 1600px JPEG data URLs; 14 recolorable felt stickers (Sticker.jsx); felt text labels with auto width; drag/resize/rotate (Transformable.jsx, handles drawn in an unclipped overlay layer); bg colour + 5 patterns; add/delete/reorder pages; autosave to IndexedDB key 'local' (storage.js). Tested in browser pane desktop + mobile.
 
+- Editor committed as ce48561 and pushed.
+- Step 3 viewer at /view (uncommitted, awaiting approval): components/FlipBook.jsx, no dependency. Desktop shows two-page spreads (leaf = front+back page, CSS 3D rotateY around the spine, book shifts to centre the closed cover/back); phones (<=760px) show one page at a time. Tap halves, swipe, arrow keys, buttons. Editor has a 미리보기 link. Tested in browser pane desktop + mobile.
+
 ## Next
-- Step 3: page-flip viewer (reuse components/Page.jsx, non-editable).
 - Step 4: Supabase auth/storage replaces IndexedDB; photos move from data URLs to Storage. Vercel deploy (vercel.json has SPA rewrite).
 - Known: photo always center-cropped (no pan/zoom inside frame yet).

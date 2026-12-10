@@ -1,6 +1,7 @@
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom'
 import FeltDefs from './components/FeltDefs.jsx'
 import Editor from './pages/Editor.jsx'
+import Viewer from './pages/Viewer.jsx'
 
 function Home() {
   return (
@@ -23,6 +24,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/edit" element={<Editor />} />
+        <Route path="/view" element={<Viewer />} />
       </Routes>
     </BrowserRouter>
   )

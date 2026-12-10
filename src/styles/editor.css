@@ -197,6 +197,16 @@
   color: #fff;
 }
 .editor__save { font-size: 0.85rem; opacity: 0.9; white-space: nowrap; }
+.editor__preview {
+  color: #fff;
+  font-family: 'Jua', sans-serif;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--felt-red);
+  background-image: var(--felt-noise);
+  text-decoration: none;
+  white-space: nowrap;
+}
 .editor__save--error { color: #ffd2cc; font-weight: bold; }
 
 .editor__body {
