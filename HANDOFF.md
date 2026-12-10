@@ -31,6 +31,8 @@ Plan: (1) repo + React/Vite + Supabase + Vercel free, felt design tokens; (2) ed
 
 - Sticker polish (2026-12-10, user-approved look): tree/heart/stocking/mitten/bell stitches are hand-drawn insets; candy cane is a striped hook; gift stitches run along both ribbon edges. Button is `felt: false`, `ownShadow: true`: radial height map lit by an SVG lighting filter (soft, no specular), sharp holes with shaded inner walls, two-layer floor shadow, same-hue warm highlights (glowTone) on the upper-left rim and the lower-right inner wall. Sewn with a flat-colour X thread; item.thread picks its colour in the editor (default white). Iterated many times with the user; do not re-add white highlights, wide glows, or thread shading.
 
+- More stickers (branch claude/project-thread-x4hn4u): 21 felt stickers in EXTRA_STICKERS (Sticker.jsx) with a `group` field: daily (strawberry, cherry, apple, cake, cupcake), nature (cloud, rainbow, moon, sparkle, flower, clover, mushroom), deco (bunting, letter, notes), friends (bear, bunny; original faces, no characters), christmas (gingerbread, wreath, santaHat, mug). stitchOn() gives pale felt tan stitches. Sticker panel now has group chips (STICKER_GROUPS / stickerGroup(); ungrouped = christmas, felt:false = button).
+
 ## Next
 - User should delete the test auth user feltbook-test@example.com in Supabase, then .scratch/test-account.txt can go.
 - Known: replaced photos stay in Storage; no Google/Kakao login yet.
