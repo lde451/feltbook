@@ -1138,15 +1138,15 @@ const EXTRA_STICKERS = {
 }
 
 // ---- Felt letters and numbers ----
-// Capital letters and digits cut from felt in a round, puffy font (DynaPuff, loaded in
+// Capital letters and digits cut from felt in a round, puffy font (Gluten, loaded in
 // index.html). The glyph is drawn with a thick round stroke of its own colour
 // so it comes out plump, and its original outline, now a few units inside the
 // edge, becomes the running stitch.
 const LETTER_COLORS = ['#c8403f', '#f4b6c2', '#e9b949', '#a9cfea', '#a8dcc5', '#cdb8e8']
-const LETTER_FONT = { fontFamily: "'DynaPuff', 'Jua', sans-serif", fontWeight: 700, fontSize: 78 }
+const LETTER_FONT = { fontFamily: "'Gluten', 'Jua', sans-serif", fontWeight: 800, fontSize: 76 }
 // How much the round stroke fattens the glyph; the font is already plump, so a
 // light touch keeps the holes in B, R and 0 open.
-const LETTER_FATTEN = 7
+const LETTER_FATTEN = 8
 
 // The font builds letters like A, H, R and X from overlapping strokes, so its
 // outline also runs through the inside of the letter. The stitch is masked by
