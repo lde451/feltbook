@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import Page from '../components/Page.jsx'
+import { DEFAULT_CROP, MAX_ZOOM } from '../components/Slot.jsx'
 import Sticker, { STICKERS, STICKER_KEYS } from '../components/Sticker.jsx'
 import { LAYOUTS, LAYOUT_KEYS } from '../lib/layouts.js'
 import { FELT_COLORS, PATTERNS } from '../lib/colors.js'
@@ -137,7 +138,7 @@ export default function Editor() {
           if (p.id !== pageId) return p
           const photos = [...p.photos]
           photos[i] = url
-          return { ...p, photos }
+          return { ...p, photos, crops: withCrop(p.crops, i, undefined) }
         }),
       }))
     } catch {
@@ -162,8 +163,12 @@ export default function Editor() {
     updatePage((p) => {
       const photos = [...p.photos]
       photos[i] = undefined
-      return { ...p, photos }
+      return { ...p, photos, crops: withCrop(p.crops, i, undefined) }
     })
+  }
+
+  function setCrop(i, crop) {
+    updatePage((p) => ({ ...p, crops: withCrop(p.crops, i, crop) }))
   }
 
   function addPage() {
@@ -247,6 +252,7 @@ export default function Editor() {
               onSelect={setSel}
               onSlotClick={onSlotClick}
               onItemChange={updateItem}
+              onCropChange={setCrop}
             />
           </div>
           <div className="editor__page-tools">
@@ -273,6 +279,12 @@ export default function Editor() {
                       <button type="button" onClick={() => removePhoto(sel.index)}>사진 빼기</button>
                     )}
                   </div>
+                  {page.photos[sel.index] && (
+                    <CropControls
+                      crop={{ ...DEFAULT_CROP, ...page.crops?.[sel.index] }}
+                      onChange={(crop) => setCrop(sel.index, crop)}
+                    />
+                  )}
                 </>
               )}
               {selItem && (
@@ -431,6 +443,38 @@ export default function Editor() {
       </footer>
 
       <input ref={fileRef} type="file" accept="image/*" hidden onChange={onFile} />
+    </div>
+  )
+}
+
+// Crops are stored per slot index, next to photos. Old books have no crops (= centred).
+function withCrop(crops, i, crop) {
+  const next = [...(crops ?? [])]
+  next[i] = crop
+  return next
+}
+
+function CropControls({ crop, onChange }) {
+  const moved = crop.x !== 50 || crop.y !== 50 || crop.z !== 1
+  return (
+    <div className="crop-controls">
+      <p className="crop-controls__hint">사진을 끌어서 위치를 옮기고, 막대나 두 손가락으로 크기를 맞추세요.</p>
+      <label className="crop-controls__zoom">
+        <span>작게</span>
+        <input
+          type="range"
+          min="1"
+          max={MAX_ZOOM}
+          step="0.01"
+          value={crop.z}
+          onChange={(e) => onChange({ ...crop, z: Number(e.target.value) })}
+          aria-label="사진 확대"
+        />
+        <span>크게</span>
+      </label>
+      <button type="button" disabled={!moved} onClick={() => onChange(DEFAULT_CROP)}>
+        처음 위치로
+      </button>
     </div>
   )
 }
