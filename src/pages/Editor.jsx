@@ -346,6 +346,26 @@ export default function Editor() {
                       </div>
                     </>
                   )}
+                  {STICKERS[selItem.kind]?.group === 'letters' && (
+                    <>
+                      <h3>흰 테두리</h3>
+                      <div className="row">
+                        {[
+                          [false, '없음'],
+                          [true, '있음'],
+                        ].map(([on, name]) => (
+                          <button
+                            key={name}
+                            type="button"
+                            className={Boolean(selItem.border) === on ? 'is-active' : ''}
+                            onClick={() => updateItem(selItem.id, { border: on })}
+                          >
+                            {name}
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  )}
                   <div className="row">
                     <button type="button" onClick={() => reorderItem(selItem.id, true)}>맨 앞으로</button>
                     <button type="button" onClick={() => reorderItem(selItem.id, false)}>맨 뒤로</button>
