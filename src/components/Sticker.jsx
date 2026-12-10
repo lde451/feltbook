@@ -1149,7 +1149,7 @@ const LETTER_FATTEN = 9
 // Coiny's V and W have round bottoms (V reads as U), so those two come from a heavy round
 // sans that sits well next to it (Nunito Black, only those glyphs loaded).
 const NUNITO_BLACK = { font: { fontFamily: "'Nunito', 'Jua', sans-serif", fontWeight: 1000, fontSize: 74 }, fatten: 11, y: 60 }
-const LETTER_OVERRIDES = { V: NUNITO_BLACK, W: NUNITO_BLACK }
+const LETTER_OVERRIDES = { V: NUNITO_BLACK }
 
 // The font builds letters like A, H, R and X from overlapping strokes, so its
 // outline also runs through the inside of the letter. The stitch is masked by
