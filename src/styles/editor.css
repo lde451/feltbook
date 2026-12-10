@@ -314,10 +314,10 @@
 }
 .theme-chip__dots span:first-child { margin-left: 0; }
 
-.colors { display: flex; flex-wrap: wrap; gap: 6px; }
+.colors { display: flex; flex-wrap: wrap; gap: 5px; }
 .editor .color {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   padding: 0;
   border-radius: 50%;
   border: 2px solid rgba(0, 0, 0, 0.12);
@@ -326,6 +326,21 @@
 .editor .color--none {
   background: repeating-linear-gradient(45deg, #fff 0 4px, #eee 4px 8px);
 }
+
+.template-hint { margin: 0 0 8px; font-size: 0.85rem; color: #7a6a5c; }
+.template-mode { display: flex; gap: 6px; margin-top: 10px; }
+.editor .template-mode button { flex: 1; font-size: 0.85rem; }
+.template-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.editor .template-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 5px;
+}
+.template-card__page { display: block; border-radius: 6px; overflow: hidden; }
+.template-card__page .page { pointer-events: none; }
+.template-card__name { font-size: 0.72rem; line-height: 1.25; color: #7a6a5c; }
 
 .layout-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .editor .layout-thumb {
