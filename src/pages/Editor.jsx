@@ -1,13 +1,13 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import Page from '../components/Page.jsx'
 import { DEFAULT_CROP, MAX_ZOOM } from '../components/Slot.jsx'
 import Sticker, { BUTTON_PATTERNS, STICKER_GROUPS, STICKERS, STICKER_KEYS, stickerGroup } from '../components/Sticker.jsx'
 import { LAYOUTS, LAYOUT_KEYS } from '../lib/layouts.js'
 import { FELT_COLORS, PATTERNS } from '../lib/colors.js'
-import { TEMPLATE_THEMES, templatePage } from '../lib/templates.js'
-import { labelWidth, newId, newLabel, newPage, newSticker } from '../lib/book.js'
-import { getBook, saveBook, shareUrl, uploadPhoto } from '../lib/api.js'
+import { pageToTemplate, templateToPage, useTemplates } from '../lib/templates.js'
+import { labelWidth, newLabel, newPage, newSticker } from '../lib/book.js'
+import { getBook, saveBook, saveTemplates, shareUrl, uploadPhoto } from '../lib/api.js'
 import { fileToJpegBlob } from '../lib/image.js'
 
 const TABS = [
@@ -185,14 +185,15 @@ export default function Editor() {
   }
 
   // Dresses the current page in a ready-made template. Photos stay where they are.
-  function applyTemplate(tpl) {
+  function applyTemplate(t) {
     if (page.items.length && !confirm('지금 페이지의 스티커와 글씨가 템플릿 것으로 바뀝니다. 바꿀까요?')) return
-    updatePage((p) => ({ ...p, layout: tpl.layout, bg: tpl.bg, items: freshItems(tpl.items), template: tpl.template }))
+    const tp = templateToPage(t)
+    updatePage((p) => ({ ...p, layout: tp.layout, bg: tp.bg, items: tp.items, template: tp.template }))
     setSel(null)
   }
 
-  function addTemplatePage(tpl) {
-    const p = { ...tpl, id: newId(), items: freshItems(tpl.items) }
+  function addTemplatePage(t) {
+    const p = templateToPage(t)
     setBook((b) => {
       const pages = [...b.pages]
       pages.splice(pageIdx + 1, 0, p)
@@ -393,7 +394,9 @@ export default function Editor() {
           <div className="panel-box">
             {tab === 'template' && (
               <TemplatePicker
-                initialTheme={page.template}
+                page={page}
+                pages={book.pages}
+                defaultTheme={book.title}
                 onApply={applyTemplate}
                 onAdd={addTemplatePage}
               />
@@ -526,62 +529,146 @@ export default function Editor() {
   )
 }
 
-// Template previews are shared; every use gets its own item ids.
-const freshItems = (items) => items.map((it) => ({ ...it, id: newId() }))
-
-// Ready-made pages: pick a theme, then a decorated page for any frame layout.
-// It either dresses the current page or is added as a new page after it.
-function TemplatePicker({ initialTheme, onApply, onAdd }) {
-  const [themeKey, setThemeKey] = useState(
-    TEMPLATE_THEMES.some((t) => t.key === initialTheme) ? initialTheme : TEMPLATE_THEMES[0].key,
-  )
+// Ready-made pages: pick a theme, then one of its pages. It either dresses
+// the current page or is added as a new page after it. Template admins also
+// get a box to save pages of this book as templates, and can delete them.
+function TemplatePicker({ page, pages, defaultTheme, onApply, onAdd }) {
+  const { groups, admin, error, added, remove } = useTemplates()
+  const [chosen, setChosen] = useState(page.template ?? null)
   const [asNewPage, setAsNewPage] = useState(false)
-  const pages = useMemo(() => LAYOUT_KEYS.map((layout) => templatePage(themeKey, layout)), [themeKey])
+  const group = groups?.find((g) => g.theme === chosen) ?? groups?.[0]
+
+  async function onDelete(t) {
+    if (!confirm('이 템플릿을 지울까요? 이미 이 템플릿으로 꾸민 페이지는 그대로 남습니다.')) return
+    try {
+      await remove(t.id)
+    } catch {
+      alert('템플릿을 지우지 못했습니다.')
+    }
+  }
+
   return (
     <>
-      <p className="template-hint">꾸미기가 끝난 페이지입니다. 골라서 사진만 넣으면 됩니다.</p>
-      <div className="theme-chips">
-        {TEMPLATE_THEMES.map((t) => (
-          <button
-            key={t.key}
-            type="button"
-            className={`theme-chip${t.key === themeKey ? ' is-active' : ''}`}
-            onClick={() => setThemeKey(t.key)}
-          >
-            <span className="theme-chip__dots" aria-hidden="true">
-              {t.colors.slice(0, 4).map((c, i) => (
-                <span key={i} style={{ background: c }} />
-              ))}
-            </span>
-            {t.name}
-          </button>
-        ))}
-      </div>
-      <div className="template-mode" role="group" aria-label="템플릿 쓰는 방법">
-        <button type="button" className={asNewPage ? '' : 'is-active'} onClick={() => setAsNewPage(false)}>
-          지금 페이지에 입히기
-        </button>
-        <button type="button" className={asNewPage ? 'is-active' : ''} onClick={() => setAsNewPage(true)}>
-          새 페이지로 추가
-        </button>
-      </div>
-      <div className="template-grid">
-        {pages.map((tpl) => (
-          <button
-            key={tpl.layout}
-            type="button"
-            className="template-card"
-            onClick={() => (asNewPage ? onAdd(tpl) : onApply(tpl))}
-            title={LAYOUTS[tpl.layout].name}
-          >
-            <span className="template-card__page">
-              <Page page={tpl} />
-            </span>
-            <span className="template-card__name">{LAYOUTS[tpl.layout].name}</span>
-          </button>
-        ))}
-      </div>
+      {admin && (
+        <TemplateSaver
+          page={page}
+          pages={pages}
+          themes={groups?.map((g) => g.theme) ?? []}
+          defaultTheme={group?.theme ?? defaultTheme}
+          onSaved={(rows) => {
+            added(rows)
+            setChosen(rows[0].theme)
+          }}
+        />
+      )}
+      {error && <p className="template-hint">템플릿을 불러오지 못했습니다.</p>}
+      {!groups && !error && <p className="template-hint">불러오는 중…</p>}
+      {groups?.length === 0 && <p className="template-hint">아직 준비된 템플릿이 없습니다.</p>}
+      {group && (
+        <>
+          <p className="template-hint">꾸미기가 끝난 페이지입니다. 골라서 사진만 넣으면 됩니다.</p>
+          <div className="theme-chips">
+            {groups.map((g) => (
+              <button
+                key={g.theme}
+                type="button"
+                className={`theme-chip${g === group ? ' is-active' : ''}`}
+                onClick={() => setChosen(g.theme)}
+              >
+                <span className="theme-chip__dots" aria-hidden="true">
+                  {g.colors.map((c) => (
+                    <span key={c} style={{ background: c }} />
+                  ))}
+                </span>
+                {g.theme}
+              </button>
+            ))}
+          </div>
+          <div className="template-mode" role="group" aria-label="템플릿 쓰는 방법">
+            <button type="button" className={asNewPage ? '' : 'is-active'} onClick={() => setAsNewPage(false)}>
+              지금 페이지에 입히기
+            </button>
+            <button type="button" className={asNewPage ? 'is-active' : ''} onClick={() => setAsNewPage(true)}>
+              새 페이지로 추가
+            </button>
+          </div>
+          <div className="template-grid">
+            {group.templates.map((t) => (
+              <div key={t.id} className="template-card">
+                <button
+                  type="button"
+                  className="template-card__pick"
+                  onClick={() => (asNewPage ? onAdd(t) : onApply(t))}
+                  title={t.name}
+                >
+                  <span className="template-card__page">
+                    <Page page={{ ...t.page, photos: [] }} />
+                  </span>
+                  <span className="template-card__name">{t.name}</span>
+                </button>
+                {admin && (
+                  <button type="button" className="template-card__delete" onClick={() => onDelete(t)} aria-label="템플릿 지우기">
+                    ✕
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        </>
+      )}
     </>
+  )
+}
+
+// Saves this page, or every page of the book, under a theme name.
+function TemplateSaver({ page, pages, themes, defaultTheme, onSaved }) {
+  const [theme, setTheme] = useState(defaultTheme ?? '')
+  const [state, setState] = useState('')
+
+  async function save(list) {
+    const name = theme.trim()
+    if (!name) return
+    setState('saving')
+    try {
+      const rows = await saveTemplates(
+        list.map((p) => ({ theme: name, name: LAYOUTS[p.layout]?.name ?? '', page: pageToTemplate(p) })),
+      )
+      onSaved(rows)
+      setState('saved')
+      setTimeout(() => setState(''), 2000)
+    } catch {
+      setState('error')
+    }
+  }
+
+  return (
+    <div className="template-save">
+      <h3>템플릿으로 저장 (관리자만 보임)</h3>
+      <input
+        className="text-input"
+        list="template-themes"
+        value={theme}
+        maxLength={30}
+        placeholder="테마 이름 (예: 빈티지 크리스마스)"
+        onChange={(e) => setTheme(e.target.value)}
+      />
+      <datalist id="template-themes">
+        {themes.map((t) => (
+          <option key={t} value={t} />
+        ))}
+      </datalist>
+      <div className="row">
+        <button type="button" disabled={!theme.trim() || state === 'saving'} onClick={() => save([page])}>
+          이 페이지 저장
+        </button>
+        <button type="button" disabled={!theme.trim() || state === 'saving'} onClick={() => save(pages)}>
+          모든 페이지 저장 ({pages.length}쪽)
+        </button>
+      </div>
+      {state === 'saving' && <p className="template-hint">저장 중…</p>}
+      {state === 'saved' && <p className="template-hint">저장했습니다.</p>}
+      {state === 'error' && <p className="template-hint">저장하지 못했습니다.</p>}
+    </div>
   )
 }
 

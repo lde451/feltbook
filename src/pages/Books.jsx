@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import Page from '../components/Page.jsx'
 import { createBook, deleteBook, listBooks, shareUrl, uploadPhoto } from '../lib/api.js'
 import { newBook } from '../lib/book.js'
-import { TEMPLATE_THEMES, templateBook, templatePage, templateTitle } from '../lib/templates.js'
+import { templateToPage, useTemplates } from '../lib/templates.js'
 import { loadBook as loadLocalBook, saveBook as saveLocalBook } from '../lib/storage.js'
 import { dataUrlToBlob } from '../lib/image.js'
 import { supabase } from '../lib/supabase.js'
@@ -18,6 +18,7 @@ export default function Books() {
   const [error, setError] = useState('')
   const [copied, setCopied] = useState(null)
   const [choosing, setChoosing] = useState(false)
+  const { groups } = useTemplates()
 
   useEffect(() => {
     listBooks()
@@ -28,11 +29,11 @@ export default function Books() {
       .catch(() => {})
   }, [])
 
-  // themeKey null = blank book with the old starter pages, otherwise a finished themed book.
-  async function create(themeKey) {
+  // group null = blank book with the starter pages, otherwise every page of a template theme.
+  async function create(group) {
     setBusy('create')
     try {
-      const { title, pages } = themeKey ? { title: templateTitle(themeKey), pages: templateBook(themeKey) } : newBook()
+      const { title, pages } = group ? { title: group.theme, pages: group.templates.map(templateToPage) } : newBook()
       const book = await createBook({ title, pages })
       navigate(`/edit/${book.id}`)
     } catch {
@@ -97,7 +98,7 @@ export default function Books() {
       {error && <p className="books__error">{error}</p>}
 
       <div className="books__grid">
-        <button type="button" className="books__new stitched" onClick={() => setChoosing(true)} disabled={!!busy}>
+        <button type="button" className="books__new stitched" onClick={() => (groups?.length ? setChoosing(true) : create(null))} disabled={!!busy}>
           {busy === 'create' ? '만드는 중…' : '+ 새 펠트북 만들기'}
         </button>
         {localBook && (
@@ -126,19 +127,27 @@ export default function Books() {
       </div>
       {books === null && !error && <p className="books__msg">불러오는 중…</p>}
 
-      {choosing && <NewBookChooser busy={busy === 'create'} onPick={create} onClose={() => setChoosing(false)} />}
+      {choosing && (
+        <NewBookChooser groups={groups} busy={busy === 'create'} onPick={create} onClose={() => setChoosing(false)} />
+      )}
     </main>
   )
 }
 
-// Start blank, or from a book whose pages are already decorated in one theme.
-function NewBookChooser({ busy, onPick, onClose }) {
+// Start blank, or from a book made of every page of one template theme.
+function NewBookChooser({ groups, busy, onPick, onClose }) {
   const covers = useMemo(
     () => [
-      { key: null, name: '빈 펠트북', hint: '처음부터 직접 꾸미기', page: newBook().pages[0] },
-      ...TEMPLATE_THEMES.map((t) => ({ key: t.key, name: t.name, hint: '꾸며진 9쪽, 사진만 넣기', page: templatePage(t.key, 'cover') })),
+      { key: 'blank', group: null, name: '빈 펠트북', hint: '처음부터 직접 꾸미기', page: newBook().pages[0] },
+      ...groups.map((g) => ({
+        key: g.theme,
+        group: g,
+        name: g.theme,
+        hint: `꾸며진 ${g.templates.length}쪽, 사진만 넣기`,
+        page: { ...g.templates[0].page, photos: [] },
+      })),
     ],
-    [],
+    [groups],
   )
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && !busy && onClose()
@@ -152,10 +161,10 @@ function NewBookChooser({ busy, onPick, onClose }) {
           <h2>어떤 펠트북으로 시작할까요?</h2>
           <button type="button" className="chooser__close" onClick={onClose} disabled={busy} aria-label="닫기">✕</button>
         </header>
-        <p className="chooser__lead">완성된 테마를 고르면 표지와 틀 8가지가 모두 꾸며져 있어서 사진만 넣으면 됩니다. 스티커와 글씨는 나중에 얼마든지 바꿀 수 있어요.</p>
+        <p className="chooser__lead">완성된 테마를 고르면 페이지가 모두 꾸며져 있어서 사진만 넣으면 됩니다. 스티커와 글씨는 나중에 얼마든지 바꿀 수 있습니다.</p>
         <div className="chooser__grid">
           {covers.map((c) => (
-            <button key={c.key ?? 'blank'} type="button" className="chooser__card" onClick={() => onPick(c.key)} disabled={busy}>
+            <button key={c.key} type="button" className="chooser__card" onClick={() => onPick(c.group)} disabled={busy}>
               <span className="chooser__cover"><Page page={c.page} /></span>
               <strong>{c.name}</strong>
               <span className="chooser__hint">{c.hint}</span>
