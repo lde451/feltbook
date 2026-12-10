@@ -27,5 +27,10 @@ Plan: (1) repo + React/Vite + Supabase + Vercel free, felt design tokens; (2) ed
 - Photo pan/zoom inside frames (branch claude/project-thread-q9a9nt): optional `page.crops[i] = { x, y, z }` next to `page.photos[i]` (x/y like object-position 0–100, z zoom 1–4). Missing = centred. Drag / pinch / wheel / slider in the editor; Slot.jsx renders it everywhere (editor, thumbnails, viewer). Replacing/removing a photo resets its crop.
 - Known gaps: removing/replacing a photo in a slot leaves the old file in Storage; password reset emails will not arrive (built-in SMTP).
 
+- Step 4 committed as b5cd23a. Deployed by user on Vercel: https://feltbook.vercel.app (env vars set there). Verified live 2026-12-10: deep links, login, create, photo upload, autosave, logged-out share link, cleanup. Test data deleted; user to delete the test auth user.
+
+- Sticker polish (2026-12-10, user-approved look): tree/heart/stocking/mitten/bell stitches are hand-drawn insets; candy cane is a striped hook; gift stitches run along both ribbon edges. Button is `felt: false`, `ownShadow: true`: radial height map lit by an SVG lighting filter (soft, no specular), sharp holes with shaded inner walls, two-layer floor shadow, same-hue warm highlights (glowTone) on the upper-left rim and the lower-right inner wall. Sewn with a flat-colour X thread; item.thread picks its colour in the editor (default white). Iterated many times with the user; do not re-add white highlights, wide glows, or thread shading.
+
 ## Next
-- Step 4: Supabase auth/storage replaces IndexedDB; photos move from data URLs to Storage. Vercel deploy (vercel.json has SPA rewrite).
+- User should delete the test auth user feltbook-test@example.com in Supabase, then .scratch/test-account.txt can go.
+- Known: replaced photos stay in Storage; no Google/Kakao login yet.
