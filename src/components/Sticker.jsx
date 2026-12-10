@@ -570,6 +570,19 @@ function buntingAt(x) {
   return { y: 22 + 48 * t * (1 - t), slope: (Math.atan((48 - 96 * t) / 92) * 180) / Math.PI }
 }
 
+// Petal centres around the middle, starting straight up.
+function petals(n, dist, cy = 50) {
+  return Array.from({ length: n }, (_, i) => {
+    const a = (Math.PI * 2 * i) / n - Math.PI / 2
+    return { a, x: 50 + dist * Math.cos(a), y: cy + dist * Math.sin(a) }
+  })
+}
+// Quilted stitch following the outer edge of one round petal.
+const petalArc = ({ a, x, y }, r, spread = 1.05) => {
+  const p = (t) => `${(x + r * Math.cos(t)).toFixed(1)} ${(y + r * Math.sin(t)).toFixed(1)}`
+  return `M${p(a - spread)} A${r} ${r} 0 0 1 ${p(a + spread)}`
+}
+
 const EXTRA_STICKERS = {
   strawberry: {
     name: '딸기',
@@ -742,34 +755,21 @@ const EXTRA_STICKERS = {
     name: '꽃',
     group: 'nature',
     color: '#f4b6c2',
-    draw: (c) => (
-      <>
-        {[0, 1, 2, 3, 4].map((i) => {
-          const a = (Math.PI * 2 * i) / 5 - Math.PI / 2
-          const x = 50 + 26 * Math.cos(a)
-          const y = 51 + 26 * Math.sin(a)
-          return (
-            <g key={i}>
-              <circle cx={x} cy={y} r="19" fill={c} />
-            </g>
-          )
-        })}
-        {[0, 1, 2, 3, 4].map((i) => {
-          const a = (Math.PI * 2 * i) / 5 - Math.PI / 2
-          return (
-            <path
-              key={`s${i}`}
-              d={`M${50 + 18 * Math.cos(a)} ${51 + 18 * Math.sin(a)} L${50 + 34 * Math.cos(a)} ${51 + 34 * Math.sin(a)}`}
-              {...stitch(c)}
-            />
-          )
-        })}
-        <circle cx="50" cy="51" r="13" fill="#f8e08e" />
-        <circle cx="46" cy="48" r="2" fill="#d6a23f" />
-        <circle cx="54" cy="49" r="2" fill="#d6a23f" />
-        <circle cx="50" cy="55" r="2" fill="#d6a23f" />
-      </>
-    ),
+    draw: (c) => {
+      const ps = petals(5, 23, 51)
+      return (
+        <>
+          {ps.map((q, i) => (
+            <circle key={i} cx={q.x} cy={q.y} r="23" fill={c} />
+          ))}
+          {ps.map((q, i) => (
+            <path key={`s${i}`} d={petalArc(q, 16, 1.15)} {...stitch(c)} />
+          ))}
+          <circle cx="50" cy="51" r="16" fill={CREAM} />
+          <circle cx="50" cy="51" r="11" {...stitch(CREAM)} />
+        </>
+      )
+    },
   },
   clover: {
     name: '네잎클로버',
