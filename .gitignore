@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+.env.local
+.scratch/
+.vercel/
+.DS_Store
+Thumbs.db
+
+# Personal reference images and design sheet stay local only.
+레퍼런스/

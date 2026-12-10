@@ -1,0 +1,98 @@
+/* Shared felt look: Christmas + pastel palette, felt texture, stitched borders. */
+:root {
+  --felt-red: #c8403f;
+  --felt-green: #2f6b4f;
+  --felt-cream: #f7f0e1;
+  --felt-gold: #e9b949;
+  --felt-pink: #f4b6c2;
+  --felt-sky: #a9cfea;
+  --felt-mint: #a8dcc5;
+  --felt-ink: #3b2f2a;
+  --stitch: rgba(255, 255, 255, 0.85);
+
+  /* Fine noise that reads as felt fibres. */
+  --felt-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  font-family: 'Gowun Dodum', system-ui, sans-serif;
+  color: var(--felt-ink);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+
+.felt-bg {
+  background-color: var(--felt-bg, var(--felt-cream));
+  background-image: var(--felt-noise);
+}
+.felt-bg--red { --felt-bg: var(--felt-red); }
+.felt-bg--green { --felt-bg: var(--felt-green); }
+.felt-bg--cream { --felt-bg: var(--felt-cream); }
+.felt-bg--gold { --felt-bg: var(--felt-gold); }
+.felt-bg--pink { --felt-bg: var(--felt-pink); }
+.felt-bg--sky { --felt-bg: var(--felt-sky); }
+.felt-bg--mint { --felt-bg: var(--felt-mint); }
+
+/* Dashed stitch line drawn just inside the edge. */
+.stitched {
+  position: relative;
+  border-radius: 18px;
+}
+.stitched::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 2px dashed var(--stitch);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.felt-card {
+  background-color: var(--felt-cream);
+  background-image: var(--felt-noise);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.08), 0 10px 24px rgba(0, 0, 0, 0.18);
+  --stitch: rgba(120, 90, 70, 0.45);
+}
+
+.felt-button {
+  font: inherit;
+  font-family: 'Jua', sans-serif;
+  font-size: 1.1rem;
+  color: #fff;
+  background-color: var(--felt-red);
+  background-image: var(--felt-noise);
+  border: none;
+  padding: 14px 28px;
+  cursor: pointer;
+}
+
+/* Home placeholder */
+.home {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+.home__card {
+  width: min(420px, 100%);
+  padding: 40px 28px;
+  text-align: center;
+}
+.home__title {
+  font-family: 'Jua', sans-serif;
+  font-size: 3rem;
+  margin: 0;
+  color: var(--felt-red);
+}
+.home__lead { margin: 8px 0 24px; }
+.home__swatches {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 28px;
+}
+.swatch {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+}
+.swatch::after { inset: 3px; border-width: 1.5px; }
