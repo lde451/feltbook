@@ -1,3 +1,5 @@
+import { useId } from 'react'
+
 // Hand-drawn Christmas felt stickers. Each draws in a 100×100 box;
 // `color` is the main felt colour the user picks.
 const STITCH = {
@@ -8,8 +10,6 @@ const STITCH = {
   strokeDasharray: '4 3',
   strokeLinecap: 'round',
 }
-const shrink = (s = 0.84, cx = 50, cy = 50) =>
-  `translate(${cx} ${cy}) scale(${s}) translate(${-cx} ${-cy})`
 
 function starPath(cx, cy, R, r, n = 5) {
   const pts = []
@@ -21,11 +21,98 @@ function starPath(cx, cy, R, r, n = 5) {
   return `M${pts.join(' L')} Z`
 }
 
+// Each shape has a hand-drawn stitch line about 5 units inside its edge
+// (scaling the outline around a centre point drifts outside on uneven shapes).
 const HEART = 'M50 88 C20 66 8 50 8 32 C8 18 18 10 30 10 C40 10 46 16 50 24 C54 16 60 10 70 10 C82 10 92 18 92 32 C92 50 80 66 50 88 Z'
+const HEART_STITCH = 'M50 81 C25 62 13 48 13 32 C13 21 21 15 30 15 C39 15 45 21 50 31 C55 21 61 15 70 15 C79 15 87 21 87 32 C87 48 75 62 50 81 Z'
 const TREE = 'M50 4 L76 36 H63 L84 62 H67 L90 86 H10 L33 62 H16 L37 36 H24 Z'
+const TREE_STITCH = 'M50 12 L68 32 H57 L76 58 H60 L81 81 H19 L40 58 H24 L43 32 H32 Z'
 const STOCKING = 'M32 18 H66 V52 Q66 62 74 66 L84 72 Q96 82 86 92 Q78 98 64 92 L38 80 Q26 74 28 62 L32 52 Z'
+const STOCKING_STITCH = 'M37 22 H61 V52 Q61 65 71 70 L81 76 Q89 82 84 87 Q78 92 66 87 L40 75 Q32 71 33 62 L37 52 Z'
 const MITTEN = 'M30 84 V44 Q30 14 52 14 Q72 14 72 40 V54 L80 45 Q90 39 93 50 Q94 60 84 68 L72 80 V84 Z'
+const MITTEN_STITCH = 'M35 80 V44 Q35 19 52 19 Q67 19 67 40 V60 L82 49 Q88 46 88 52 Q88 58 81 64 L67 76 V80'
 const BELL = 'M50 12 Q57 12 57 19 Q77 25 79 56 L86 76 H14 L21 56 Q23 25 43 19 Q43 12 50 12 Z'
+const BELL_STITCH = 'M50 24 Q72 28 74 56 L79 71 H21 L26 56 Q28 28 50 24 Z'
+// Highlight tone for a coloured surface: same hue family and saturation,
+// lifted in lightness and nudged slightly toward warm yellow, so light
+// brightens the colour instead of washing it out with white.
+function hexToHsl(hex) {
+  const n = parseInt(hex.slice(1), 16)
+  let r = (n >> 16) / 255
+  let g = ((n >> 8) & 255) / 255
+  let b = (n & 255) / 255
+  const max = Math.max(r, g, b)
+  const min = Math.min(r, g, b)
+  let h = 0
+  const l = (max + min) / 2
+  const d = max - min
+  const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1))
+  if (d) {
+    if (max === r) h = ((g - b) / d) % 6
+    else if (max === g) h = (b - r) / d + 2
+    else h = (r - g) / d + 4
+    h *= 60
+    if (h < 0) h += 360
+  }
+  return [h, s, l]
+}
+
+function glowTone(hex, lift = 0.5, maxLight = 0.9) {
+  const [h, s, l] = hexToHsl(hex)
+  // Pull the hue up to 12° toward 45° (warm yellow), the short way round.
+  const toWarm = ((45 - h + 540) % 360) - 180
+  const hue = (h + Math.max(-12, Math.min(12, toWarm)) + 360) % 360
+  const light = Math.min(maxLight, l + (1 - l) * lift)
+  return `hsl(${hue.toFixed(0)} ${(Math.min(1, s * 1.05) * 100).toFixed(0)}% ${(light * 100).toFixed(0)}%)`
+}
+
+// Plain cotton sewing thread crossing the holes in an X: flat thread colour,
+// no shading of its own, only a faint shadow where it lies on the button.
+function Thread({ color, uid }) {
+  const strands = [
+    'M57.5 42.5 L42.5 57.5', // underneath: top right to bottom left
+    'M42.5 42.5 L57.5 57.5', // on top: top left to bottom right
+  ]
+  return (
+    <>
+      <defs>
+        <filter id={`threadShadow${uid}`} x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="0.5" />
+        </filter>
+      </defs>
+      {strands.map((d) => (
+        <g key={d}>
+          <path d={d} stroke="#000" strokeOpacity="0.16" strokeWidth="3.6" strokeLinecap="round" transform="translate(0.5 0.8)" filter={`url(#threadShadow${uid})`} />
+          <path d={d} stroke={color} strokeWidth="3.4" strokeLinecap="round" />
+        </g>
+      ))}
+    </>
+  )
+}
+
+const BUTTON_HOLES = [
+  [42.5, 42.5],
+  [57.5, 42.5],
+  [42.5, 57.5],
+  [57.5, 57.5],
+]
+const HOLE_R = 5
+// [radius, grey level]: grey is height (white = top of the rim).
+const BUTTON_HEIGHT = [
+  [0, 140],
+  [31.5, 140],
+  [33.5, 204],
+  [36, 247],
+  [39, 255],
+  [42, 204],
+  [44, 150],
+]
+// Rim-top arc from lower left, through upper left, to top right.
+const RIM_ARC = 'M22 76 A38 38 0 0 1 76 22'
+const GLOSS_ARC = 'M13.3 59.8 A38 38 0 0 1 37 14.3'
+// Inner wall of the rim, lower right, just above the dish edge (r 31.5).
+const WALL_ARC = 'M82.9 52.5 A33 33 0 0 1 52.5 82.9'
+const CANE = 'M64 92 V36 A17 17 0 0 0 30 36 V44'
 const LEAF = 'M50 52 Q34 28 8 34 Q16 42 12 50 Q22 50 22 60 Q34 54 50 52 Z'
 
 export const STICKERS = {
@@ -36,7 +123,7 @@ export const STICKERS = {
       <>
         <rect x="43" y="84" width="14" height="12" rx="2" fill="#8b5a3c" />
         <path d={TREE} fill={c} />
-        <path d={TREE} transform={shrink(0.82, 50, 52)} {...STITCH} />
+        <path d={TREE_STITCH} {...STITCH} strokeLinejoin="round" />
         <circle cx="40" cy="48" r="4" fill="#c8403f" />
         <circle cx="62" cy="58" r="4" fill="#e9b949" />
         <circle cx="34" cy="76" r="4" fill="#e9b949" />
@@ -81,7 +168,7 @@ export const STICKERS = {
     draw: (c) => (
       <>
         <path d={STOCKING} fill={c} />
-        <path d={STOCKING} transform={shrink(0.82, 54, 56)} {...STITCH} />
+        <path d={STOCKING_STITCH} {...STITCH} />
         <rect x="27" y="6" width="44" height="18" rx="5" fill="#fffdf8" />
         <rect x="30" y="9" width="38" height="12" rx="3" {...STITCH} stroke="#c9b8a6" />
       </>
@@ -90,11 +177,19 @@ export const STICKERS = {
   candy: {
     name: '지팡이 사탕',
     color: '#c8403f',
-    draw: (c) => (
+    // Diagonal stripes, clipped to the cane's rounded stroke.
+    draw: (c, uid) => (
       <>
-        <path d="M64 92 V38 A18 18 0 0 0 28 38" fill="none" stroke="#fffdf8" strokeWidth="16" strokeLinecap="round" />
-        <path d="M64 92 V38 A18 18 0 0 0 28 38" fill="none" stroke={c} strokeWidth="16" strokeDasharray="7 9" />
-        <path d="M64 88 V38 A18 18 0 0 0 28 38" {...STITCH} stroke="#e0d4c4" />
+        <defs>
+          <pattern id={`stripe${uid}`} patternUnits="userSpaceOnUse" width="11" height="11" patternTransform="rotate(40)">
+            <rect width="11" height="11" fill="#fffdf8" />
+            <rect width="5" height="11" fill={c} />
+          </pattern>
+          <mask id={`cane${uid}`}>
+            <path d={CANE} fill="none" stroke="#fff" strokeWidth="14" strokeLinecap="round" />
+          </mask>
+        </defs>
+        <rect width="100" height="100" fill={`url(#stripe${uid})`} mask={`url(#cane${uid})`} />
       </>
     ),
   },
@@ -105,8 +200,9 @@ export const STICKERS = {
       <>
         <rect x="14" y="40" width="72" height="52" rx="5" fill={c} />
         <rect x="10" y="30" width="80" height="16" rx="4" fill={c} />
-        <rect x="19" y="49" width="62" height="38" rx="3" {...STITCH} />
         <rect x="44" y="30" width="12" height="62" fill="#e9b949" />
+        {/* Ribbon sewn down along both edges */}
+        <path d="M46.5 33 V89 M53.5 33 V89" {...STITCH} stroke="#fffdf8" />
         <ellipse cx="38" cy="22" rx="13" ry="9" transform="rotate(-20 38 22)" fill="#e9b949" />
         <ellipse cx="62" cy="22" rx="13" ry="9" transform="rotate(20 62 22)" fill="#e9b949" />
         <circle cx="50" cy="27" r="6" fill="#d4a33a" />
@@ -132,21 +228,131 @@ export const STICKERS = {
   button: {
     name: '단추',
     color: '#ef8a7a',
-    draw: (c) => (
-      <>
-        <circle cx="50" cy="50" r="42" fill={c} />
-        <circle cx="50" cy="50" r="33" {...STITCH} />
-        {[
-          [40, 40],
-          [60, 40],
-          [40, 60],
-          [60, 60],
-        ].map(([x, y]) => (
-          <circle key={`${x}${y}`} cx={x} cy={y} r="5" fill="#000" opacity="0.25" />
-        ))}
-        <path d="M40 40 L60 60 M60 40 L40 60" stroke="#fffdf8" strokeWidth="3" strokeLinecap="round" />
-      </>
-    ),
+    // Plastic sewing button shaded by real lighting. BUTTON_HEIGHT is a radial
+    // height profile (short rise at the edge, rounded rim, a crisp step down to a
+    // flat dish); the filter lights it from the top left and tints it with the
+    // chosen colour, then blends back toward the flat colour so it stays soft.
+    // The holes are cut right through, each with a shaded inner wall, and the
+    // button casts its own contact + soft shadow (shown through the holes too).
+    felt: false,
+    ownShadow: true,
+    thread: '#fffdf8',
+    draw: (c, uid, thread) => {
+      const glow = glowTone(c)
+      const gloss = glowTone(c, 0.8, 0.96)
+      const wallGlow = glowTone(c, 0.65, 0.93)
+      const holes = BUTTON_HOLES.map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r={HOLE_R} />)
+      return (
+        <>
+          <defs>
+            <mask id={`holes${uid}`}>
+              <rect width="100" height="100" fill="#fff" />
+              <g fill="#000">{holes}</g>
+            </mask>
+            {/* Inner wall: the part of each hole not covered by the hole shifted down-right. */}
+            <mask id={`wall${uid}`}>
+              {BUTTON_HOLES.map(([x, y]) => (
+                <g key={`${x}${y}`}>
+                  <circle cx={x} cy={y} r={HOLE_R} fill="#fff" />
+                  <circle cx={x + 1.6} cy={y + 1.6} r={HOLE_R} fill="#000" />
+                </g>
+              ))}
+            </mask>
+            <radialGradient id={`height${uid}`} gradientUnits="userSpaceOnUse" cx="50" cy="50" r="44">
+              {BUTTON_HEIGHT.map(([r, h]) => (
+                <stop key={r} offset={r / 44} stopColor={`rgb(${h},${h},${h})`} />
+              ))}
+            </radialGradient>
+            <radialGradient id={`hlGrad${uid}`} gradientUnits="userSpaceOnUse" cx="18" cy="28" r="36">
+              <stop offset="0" stopColor="#fff" />
+              <stop offset="0.55" stopColor="#fff" stopOpacity="0.6" />
+              <stop offset="1" stopColor="#fff" stopOpacity="0" />
+            </radialGradient>
+            <mask id={`hlFade${uid}`}>
+              <rect width="100" height="100" fill={`url(#hlGrad${uid})`} />
+            </mask>
+            <radialGradient id={`wlGrad${uid}`} gradientUnits="userSpaceOnUse" cx="73" cy="73" r="24">
+              <stop offset="0" stopColor="#fff" />
+              <stop offset="0.5" stopColor="#fff" stopOpacity="0.8" />
+              <stop offset="1" stopColor="#fff" stopOpacity="0" />
+            </radialGradient>
+            <mask id={`wlFade${uid}`}>
+              <rect width="100" height="100" fill={`url(#wlGrad${uid})`} />
+            </mask>
+            <filter id={`hlCrisp${uid}`} x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="0.3" />
+            </filter>
+            <filter id={`hlThin${uid}`} x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="0.7" />
+            </filter>
+            <filter id={`contact${uid}`} x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="0.7" />
+            </filter>
+            <filter id={`soft${uid}`} x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="3" />
+            </filter>
+            <filter id={`plastic${uid}`} x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+              <feColorMatrix
+                in="SourceGraphic"
+                type="matrix"
+                values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.333 0.333 0.333 0 0"
+                result="heightRaw"
+              />
+              <feGaussianBlur in="heightRaw" stdDeviation="0.5" result="height" />
+              <feDiffuseLighting in="height" surfaceScale="6" diffuseConstant="1" lightingColor="#fff" result="diffuse">
+                <feDistantLight azimuth="225" elevation="60" />
+              </feDiffuseLighting>
+              <feFlood floodColor={c} />
+              <feComposite in2="SourceAlpha" operator="in" result="base" />
+              <feBlend in="diffuse" in2="base" mode="multiply" result="lit" />
+              <feComposite in="lit" in2="base" operator="arithmetic" k2="0.4" k3="0.6" result="soft" />
+              <feComposite in="soft" in2="SourceAlpha" operator="in" />
+            </filter>
+          </defs>
+          <g mask={`url(#holes${uid})`}>
+            <circle cx="52.2" cy="53.6" r="44" fill="#000" opacity="0.2" filter={`url(#soft${uid})`} />
+            <circle cx="50.6" cy="51" r="44" fill="#000" opacity="0.35" filter={`url(#contact${uid})`} />
+          </g>
+          <g filter={`url(#plastic${uid})`}>
+            <circle cx="50" cy="50" r="44" fill={`url(#height${uid})`} mask={`url(#holes${uid})`} />
+          </g>
+          {/* Hand-placed warm highlight on the lit rim (upper left), fading at
+              both ends, plus a faint bounce on the dish's lower-right lip. */}
+          <g mask={`url(#hlFade${uid})`} fill="none" stroke={glow} strokeLinecap="round">
+            <path d={RIM_ARC} strokeWidth="2" opacity="0.7" filter={`url(#hlCrisp${uid})`} />
+            {/* Crisp glossy core: a short, sharper streak of near-white in the same hue. */}
+            <path d={GLOSS_ARC} stroke={gloss} strokeWidth="1.6" opacity="0.9" filter={`url(#hlCrisp${uid})`} />
+          </g>
+          {/* Lower-right inner wall of the rim faces the light: a thin, crisp band
+              where it meets the dish, fading at both ends. */}
+          <path
+            d={WALL_ARC}
+            fill="none"
+            stroke={wallGlow}
+            strokeWidth="1.4"
+            strokeLinecap="round"
+            opacity="0.9"
+            mask={`url(#wlFade${uid})`}
+            filter={`url(#hlCrisp${uid})`}
+          />
+          <g mask={`url(#wall${uid})`}>
+            <rect width="100" height="100" fill={c} />
+            <rect width="100" height="100" fill="#000" opacity="0.28" />
+          </g>
+          {BUTTON_HOLES.map(([x, y]) => (
+            <path
+              key={`lip${x}${y}`}
+              d={`M${x + HOLE_R} ${y} A${HOLE_R} ${HOLE_R} 0 0 1 ${x} ${y + HOLE_R}`}
+              fill="none"
+              stroke={glow}
+              strokeOpacity="0.5"
+              strokeWidth="0.9"
+            />
+          ))}
+          <Thread color={thread} uid={uid} />
+        </>
+      )
+    },
   },
   heart: {
     name: '하트',
@@ -154,7 +360,7 @@ export const STICKERS = {
     draw: (c) => (
       <>
         <path d={HEART} fill={c} />
-        <path d={HEART} transform={shrink(0.8, 50, 46)} {...STITCH} />
+        <path d={HEART_STITCH} {...STITCH} />
       </>
     ),
   },
@@ -164,7 +370,7 @@ export const STICKERS = {
     draw: (c) => (
       <>
         <path d={MITTEN} fill={c} />
-        <path d={MITTEN} transform={shrink(0.8, 56, 48)} {...STITCH} />
+        <path d={MITTEN_STITCH} {...STITCH} />
         <rect x="25" y="78" width="52" height="18" rx="5" fill="#fffdf8" />
         <rect x="28" y="81" width="46" height="12" rx="3" {...STITCH} stroke="#c9b8a6" />
       </>
@@ -177,7 +383,7 @@ export const STICKERS = {
       <>
         <circle cx="50" cy="84" r="8" fill="#c8403f" />
         <path d={BELL} fill={c} />
-        <path d={BELL} transform={shrink(0.8, 50, 48)} {...STITCH} />
+        <path d={BELL_STITCH} {...STITCH} />
       </>
     ),
   },
@@ -231,12 +437,15 @@ export const STICKERS = {
 
 export const STICKER_KEYS = Object.keys(STICKERS)
 
-export default function Sticker({ kind, color }) {
+export default function Sticker({ kind, color, thread }) {
+  // Unique suffix for gradient/pattern ids, since many stickers share a page.
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
   const def = STICKERS[kind]
   if (!def) return null
+  const body = def.draw(color ?? def.color, uid, thread ?? def.thread)
   return (
-    <svg className="sticker" viewBox="0 0 100 100" aria-label={def.name}>
-      <g filter="url(#felt)">{def.draw(color ?? def.color)}</g>
+    <svg className={def.ownShadow ? 'sticker sticker--own-shadow' : 'sticker'} viewBox="0 0 100 100" aria-label={def.name}>
+      {def.felt === false ? body : <g filter="url(#felt)">{body}</g>}
     </svg>
   )
 }

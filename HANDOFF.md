@@ -26,6 +26,10 @@ Plan: (1) repo + React/Vite + Supabase + Vercel free, felt design tokens; (2) ed
 - Tested end to end with test account feltbook-test@example.com (password in .scratch/test-account.txt, gitignored): signup, list, import local book with photo upload, autosave + reload, editor upload, logged-out /b/:shareId view, delete book. Test books deleted; 3 test photos remain in Storage until the new "users read own photos" policy is run (storage delete needs a select policy). User should delete the test user afterwards.
 - Known gaps: removing/replacing a photo in a slot leaves the old file in Storage; password reset emails will not arrive (built-in SMTP).
 
+- Step 4 committed as b5cd23a. Deployed by user on Vercel: https://feltbook.vercel.app (env vars set there). Verified live 2026-12-10: deep links, login, create, photo upload, autosave, logged-out share link, cleanup. Test data deleted; user to delete the test auth user.
+
+- Sticker polish (2026-12-10, user-approved look): tree/heart/stocking/mitten/bell stitches are hand-drawn insets; candy cane is a striped hook; gift stitches run along both ribbon edges. Button is `felt: false`, `ownShadow: true`: radial height map lit by an SVG lighting filter (soft, no specular), sharp holes with shaded inner walls, two-layer floor shadow, same-hue warm highlights (glowTone) on the upper-left rim and the lower-right inner wall. Sewn with a flat-colour X thread; item.thread picks its colour in the editor (default white). Iterated many times with the user; do not re-add white highlights, wide glows, or thread shading.
+
 ## Next
-- Step 4: Supabase auth/storage replaces IndexedDB; photos move from data URLs to Storage. Vercel deploy (vercel.json has SPA rewrite).
-- Known: photo always center-cropped (no pan/zoom inside frame yet).
+- User should delete the test auth user feltbook-test@example.com in Supabase, then .scratch/test-account.txt can go.
+- Known: photo always center-cropped unless the pan/zoom thread's PR lands; replaced photos stay in Storage; no Google/Kakao login yet.

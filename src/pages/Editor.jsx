@@ -287,6 +287,15 @@ export default function Editor() {
                     />
                   )}
                   <ColorPicker value={selItem.color} onChange={(color) => updateItem(selItem.id, { color })} />
+                  {STICKERS[selItem.kind]?.thread && (
+                    <>
+                      <h3>실 색</h3>
+                      <ColorPicker
+                        value={selItem.thread ?? STICKERS[selItem.kind].thread}
+                        onChange={(thread) => updateItem(selItem.id, { thread })}
+                      />
+                    </>
+                  )}
                   <div className="row">
                     <button type="button" onClick={() => reorderItem(selItem.id, true)}>맨 앞으로</button>
                     <button type="button" onClick={() => reorderItem(selItem.id, false)}>맨 뒤로</button>
