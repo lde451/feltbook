@@ -68,6 +68,8 @@
 }
 .slot--editable { cursor: pointer; }
 .slot--editable.is-selected { filter: drop-shadow(0 0 0.8cqw #fff) drop-shadow(0 0 0.4cqw #e9b949); }
+.slot--adjust svg { cursor: grab; touch-action: none; }
+.slot--adjust svg:active { cursor: grabbing; }
 .slot__hint {
   font-family: 'Jua', sans-serif;
   font-size: 42px;
@@ -278,6 +280,10 @@
   border-radius: 10px;
   margin-bottom: 8px;
 }
+.crop-controls { margin-top: 10px; }
+.crop-controls__hint { margin: 0 0 6px; font-size: 0.82rem; color: #7a6a58; }
+.crop-controls__zoom { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; margin-bottom: 8px; }
+.crop-controls__zoom input { flex: 1; accent-color: #c8403f; }
 .add-label { margin-top: 12px; width: 100%; }
 
 .tabs { display: flex; gap: 6px; }

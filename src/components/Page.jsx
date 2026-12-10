@@ -6,7 +6,7 @@ import FeltLabel from './FeltLabel.jsx'
 import Transformable from './Transformable.jsx'
 
 // One square felt page. Used by the editor (editable) and, later, the viewer.
-export default function Page({ page, editable = false, selection, onSelect, onSlotClick, onItemChange }) {
+export default function Page({ page, editable = false, selection, onSelect, onSlotClick, onItemChange, onCropChange }) {
   const ref = useRef(null)
   const layout = LAYOUTS[page.layout] ?? LAYOUTS.single
   const selectedItem =
@@ -25,9 +25,11 @@ export default function Page({ page, editable = false, selection, onSelect, onSl
             key={`${page.layout}-${i}`}
             slot={slot}
             photo={page.photos[i]}
+            crop={page.crops?.[i]}
             editable={editable}
             selected={selection?.kind === 'slot' && selection.index === i}
             onClick={() => onSlotClick(i)}
+            onCropChange={onCropChange && ((crop) => onCropChange(i, crop))}
           />
         ))}
         {page.items.map((item) => (
