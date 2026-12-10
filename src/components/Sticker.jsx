@@ -765,8 +765,6 @@ const EXTRA_STICKERS = {
           {ps.map((q, i) => (
             <path key={`s${i}`} d={petalArc(q, 16, 1.15)} {...stitch(c)} />
           ))}
-          <circle cx="50" cy="51" r="16" fill={CREAM} />
-          <circle cx="50" cy="51" r="11" {...stitch(CREAM)} />
         </>
       )
     },
@@ -902,6 +900,124 @@ const EXTRA_STICKERS = {
         <path d="M44 73 Q47 76 50 73 Q53 76 56 73" fill="none" stroke={INK} strokeWidth="1.8" strokeLinecap="round" />
         <ellipse cx="29" cy="71" rx="6" ry="3.6" fill={BLUSH} />
         <ellipse cx="71" cy="71" rx="6" ry="3.6" fill={BLUSH} />
+      </>
+    ),
+  },
+  santa: {
+    name: '산타클로스',
+    group: 'christmas',
+    color: '#c8403f',
+    draw: (c) => (
+      <>
+        <path d="M22 40 Q28 12 54 8 Q74 6 82 22 L76 30 Q72 20 62 20 Q72 30 76 40 Z" fill={c} />
+        <path d="M30 34 Q36 18 54 14 Q66 12 72 18" {...stitch(c)} />
+        <circle cx="79" cy="28" r="8" fill={CREAM} />
+        <circle cx="50" cy="54" r="21" fill="#f6d3b8" />
+        <g fill={CREAM}>
+          <circle cx="29" cy="62" r="12" />
+          <circle cx="36" cy="76" r="13" />
+          <circle cx="50" cy="83" r="13" />
+          <circle cx="64" cy="76" r="13" />
+          <circle cx="71" cy="62" r="12" />
+          <ellipse cx="50" cy="72" rx="16" ry="12" />
+        </g>
+        <path d="M30 66 Q34 78 50 79 Q66 78 70 66" {...stitch(CREAM)} />
+        <ellipse cx="42" cy="64" rx="9" ry="5" transform="rotate(12 42 64)" fill={CREAM} />
+        <ellipse cx="58" cy="64" rx="9" ry="5" transform="rotate(-12 58 64)" fill={CREAM} />
+        <ellipse cx="50" cy="61" rx="4.5" ry="3.8" fill="#ef8a7a" />
+        <circle cx="42" cy="52" r="2.8" fill={INK} />
+        <circle cx="58" cy="52" r="2.8" fill={INK} />
+        <ellipse cx="35" cy="58" rx="4.5" ry="2.8" fill={BLUSH} />
+        <ellipse cx="65" cy="58" rx="4.5" ry="2.8" fill={BLUSH} />
+        <rect x="18" y="34" width="64" height="14" rx="7" fill={CREAM} />
+        <rect x="22" y="38" width="56" height="6" rx="3" {...stitch(CREAM)} />
+      </>
+    ),
+  },
+  sleigh: {
+    name: '썰매 산타',
+    group: 'christmas',
+    color: '#c8403f',
+    draw: (c) => (
+      <>
+        {/* Sparkly trail of stitches behind the sleigh */}
+        <path d="M2 92 Q14 84 22 82" {...STITCH} stroke="#e9b949" strokeWidth="2" />
+        <path d={starPath(8, 76, 4.5, 2)} fill="#e9b949" />
+        <path d={starPath(24, 92, 3.5, 1.6)} fill="#e9b949" />
+        <g transform="translate(-3 2) rotate(-14 50 55)">
+          {/* Reindeer, leaping ahead */}
+          <g stroke="#8a6248" strokeWidth="3.6" strokeLinecap="round" fill="none">
+            <path d="M74 54 L68 62 L64 60" />
+            <path d="M78 55 L74 64 L70 63" />
+            <path d="M88 54 L94 61 L98 58" />
+            <path d="M85 55 L88 64 L92 63" />
+          </g>
+          <ellipse cx="82" cy="50" rx="13" ry="7" fill="#a47e5f" />
+          <path d="M90 47 L94 36" stroke="#a47e5f" strokeWidth="6" strokeLinecap="round" />
+          <g stroke="#6b4a3a" strokeWidth="2.2" strokeLinecap="round" fill="none">
+            <path d="M93 30 L90 20 M91 24 L86 21 M96 30 L99 21" />
+          </g>
+          <ellipse cx="96" cy="33" rx="6.5" ry="5" fill="#a47e5f" />
+          <ellipse cx="90" cy="30" rx="3.4" ry="2" transform="rotate(-30 90 30)" fill="#a47e5f" />
+          <circle cx="101.5" cy="34" r="2.6" fill="#d9474b" />
+          <circle cx="96" cy="31.5" r="1.3" fill={INK} />
+          <path d="M70 50 Q78 46 92 44" fill="none" stroke="#c8403f" strokeWidth="2.4" strokeLinecap="round" />
+          <circle cx="86" cy="45" r="1.8" fill="#e9b949" />
+          {/* Reins from the sleigh */}
+          <path d="M40 44 Q56 40 70 50" fill="none" stroke="#e9b949" strokeWidth="1.4" />
+          {/* Gift sack and Santa */}
+          <ellipse cx="14" cy="44" rx="9" ry="11" fill="#c4a283" />
+          <path d="M10 34 Q14 30 18 34" fill="none" stroke="#8b5a3c" strokeWidth="2" strokeLinecap="round" />
+          <ellipse cx="32" cy="46" rx="11" ry="12" fill={c} />
+          <circle cx="34" cy="30" r="7.5" fill="#f6d3b8" />
+          <g fill={CREAM}>
+            <circle cx="31" cy="35" r="4.5" />
+            <circle cx="35" cy="37" r="5" />
+            <circle cx="39" cy="34" r="4" />
+          </g>
+          <circle cx="37" cy="28" r="1.4" fill={INK} />
+          <path d="M27 27 Q30 15 40 16 Q46 17 46 22 L42 24 Q40 20 37 21 L40 25 H27 Z" fill={c} />
+          <rect x="25" y="23" width="17" height="5" rx="2.5" fill={CREAM} />
+          <circle cx="45" cy="24" r="3" fill={CREAM} />
+          <path d="M38 44 Q44 42 46 38" stroke={c} strokeWidth="5" strokeLinecap="round" fill="none" />
+          <circle cx="46.5" cy="38" r="2.6" fill={CREAM} />
+          {/* Sleigh: tall back on the left, low curled front */}
+          <path d="M6 48 Q4 48 4 52 V62 Q4 72 16 72 H46 Q58 72 60 60 Q60 54 66 54 Q70 54 70 50 Q64 47 58 52 L56 56 H16 V52 Q16 48 12 48 Z" fill="#e9b949" />
+          <path d="M8 52 Q8 50 9 50 H11 Q13 50 13 53 V60 H55 Q56 66 46 69 H17 Q8 69 8 62 Z" fill={c} />
+          <path d="M12 64 H50" {...stitch(c)} />
+          <g stroke="#8b5a3c" strokeWidth="2.4" strokeLinecap="round" fill="none">
+            <path d="M16 72 L14 80 M46 72 L48 80" />
+            <path d="M2 80 H56 Q66 80 68 72" />
+          </g>
+        </g>
+      </>
+    ),
+  },
+  rudolph: {
+    name: '루돌프',
+    group: 'christmas',
+    color: '#a47e5f',
+    draw: (c) => (
+      <>
+        {/* Keeps the felt filter's box at the full sticker, so the antler tips are not cut. */}
+        <rect width="100" height="100" fill="none" />
+        {[1, -1].map((m) => (
+          <g key={m} transform={m === 1 ? undefined : 'translate(100 0) scale(-1 1)'}>
+            <path d="M36 30 Q28 20 30 6 M30 18 Q20 16 15 7 M31 12 Q36 8 38 3" fill="none" stroke="#d8bfa5" strokeWidth="6" strokeLinecap="round" />
+            <ellipse cx="20" cy="44" rx="13" ry="6.5" transform="rotate(-28 20 44)" fill={c} />
+            <ellipse cx="21" cy="44" rx="7" ry="3" transform="rotate(-28 21 44)" fill="#f2c4c0" />
+          </g>
+        ))}
+        <ellipse cx="50" cy="58" rx="27" ry="30" fill={c} />
+        <ellipse cx="50" cy="56" rx="21.5" ry="24.5" {...stitch(c)} />
+        <ellipse cx="50" cy="74" rx="17" ry="13" fill="#efe3d0" />
+        <circle cx="40" cy="53" r="3.2" fill={INK} />
+        <circle cx="60" cy="53" r="3.2" fill={INK} />
+        <ellipse cx="32" cy="64" rx="5" ry="3" fill={BLUSH} />
+        <ellipse cx="68" cy="64" rx="5" ry="3" fill={BLUSH} />
+        <circle cx="50" cy="68" r="8.5" fill="#d9474b" />
+        <circle cx="47" cy="65" r="2.2" fill="#fff" opacity="0.75" />
+        <path d="M45 80 Q50 84 55 80" fill="none" stroke={INK} strokeWidth="2" strokeLinecap="round" />
       </>
     ),
   },
