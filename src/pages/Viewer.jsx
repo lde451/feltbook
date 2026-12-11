@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import FlipBook from '../components/FlipBook.jsx'
 import { getBook, getSharedBook } from '../lib/api.js'
+import { useAuth } from '../lib/auth.jsx'
 
 const PHONE = '(max-width: 760px)'
 
@@ -21,6 +22,8 @@ function useMode() {
 export default function Viewer() {
   const { id, shareId } = useParams()
   const [book, setBook] = useState(undefined)
+  const [finished, setFinished] = useState(false)
+  const onEnd = useCallback(() => setFinished(true), [])
   const mode = useMode()
 
   useEffect(() => {
@@ -41,15 +44,42 @@ export default function Viewer() {
             편집으로
           </Link>
         ) : (
-          <Link to="/" className="viewer__edit">
-            나도 만들기
-          </Link>
+          <MakeOwnLink className="viewer__edit">나도 만들기</MakeOwnLink>
         )}
       </header>
       {book === undefined && <p className="viewer__msg">불러오는 중…</p>}
-      {book === null && <p className="viewer__msg">펠트북을 찾을 수 없습니다. 링크를 다시 확인해 주세요.</p>}
-      {book && book.pages.length > 0 && <FlipBook pages={book.pages} mode={mode} />}
-      {book && <p className="viewer__hint">책장을 누르거나 옆으로 밀어서 넘겨 보세요</p>}
+      {book === null && (
+        <div className="viewer__msg">
+          <p>펠트북을 찾을 수 없습니다. 링크를 다시 확인해 주세요.</p>
+          {shareId && <MakeOwnLink className="felt-button stitched viewer__make">나도 펠트북 만들기</MakeOwnLink>}
+        </div>
+      )}
+      {book && book.pages.length > 0 && <FlipBook pages={book.pages} mode={mode} onEnd={onEnd} />}
+      {book &&
+        (shareId && finished ? (
+          <p className="viewer__cta">
+            <span>마음에 드셨나요?</span>
+            <MakeOwnLink className="felt-button stitched viewer__cta-button">나도 펠트북 만들기</MakeOwnLink>
+          </p>
+        ) : (
+          <p className="viewer__hint">책장을 누르거나 옆으로 밀어서 넘겨 보세요</p>
+        ))}
     </main>
+  )
+}
+
+// From a shared book to making one's own: sign up first if needed,
+// then land on "내 펠트북" with the new book chooser already open.
+function MakeOwnLink({ className, children }) {
+  const { session } = useAuth()
+  const state = { startNew: true }
+  return session ? (
+    <Link to="/books" state={state} className={className}>
+      {children}
+    </Link>
+  ) : (
+    <Link to="/login" state={{ ...state, from: '/books', signup: true }} className={className}>
+      {children}
+    </Link>
   )
 }

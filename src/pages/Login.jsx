@@ -18,13 +18,15 @@ function explain(error) {
 export default function Login() {
   const { session } = useAuth()
   const location = useLocation()
-  const [mode, setMode] = useState('login')
+  // Visitors who come from someone's shared book are most likely new, so start on sign up.
+  const startNew = Boolean(location.state?.startNew)
+  const [mode, setMode] = useState(location.state?.signup ? 'signup' : 'login')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
-  if (session) return <Navigate to={location.state?.from ?? '/books'} replace />
+  if (session) return <Navigate to={location.state?.from ?? '/books'} replace state={startNew ? { startNew } : undefined} />
 
   async function submit(e) {
     e.preventDefault()
@@ -41,7 +43,15 @@ export default function Login() {
     <main className="felt-bg felt-bg--green home">
       <form className="felt-card stitched home__card auth" onSubmit={submit}>
         <h1 className="home__title">펠트북</h1>
-        <p className="home__lead">{mode === 'login' ? '로그인하고 펠트북을 꾸며 보세요' : '이메일로 가입하기'}</p>
+        <p className="home__lead">
+          {startNew
+            ? mode === 'login'
+              ? '로그인하고 나만의 펠트북을 만들어 보세요'
+              : '가입하고 나만의 펠트북을 만들어 보세요'
+            : mode === 'login'
+              ? '로그인하고 펠트북을 꾸며 보세요'
+              : '이메일로 가입하기'}
+        </p>
         {!supabaseReady && <p className="auth__error">서버 설정이 아직 연결되지 않았습니다.</p>}
         <input
           className="auth__input"

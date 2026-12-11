@@ -6,7 +6,7 @@ const FLIP_MS = 800
 // Book made of leaves that turn around the spine.
 // spread mode: two pages side by side, each leaf holds a front and a back page.
 // single mode (phones): one page at a time, each leaf holds one page.
-export default function FlipBook({ pages, mode }) {
+export default function FlipBook({ pages, mode, onEnd }) {
   const leaves =
     mode === 'spread'
       ? Array.from({ length: Math.ceil(pages.length / 2) }, (_, i) => [pages[2 * i], pages[2 * i + 1]])
@@ -51,6 +51,12 @@ export default function FlipBook({ pages, mode }) {
   }, [turn])
 
   useEffect(() => () => clearTimeout(timer.current), [])
+
+  // Tell the viewer once the reader has turned to the last page.
+  const atEnd = flipped === maxFlip
+  useEffect(() => {
+    if (atEnd) onEnd?.()
+  }, [atEnd, onEnd])
 
   function onPointerDown(e) {
     swipe.current = { x: e.clientX, y: e.clientY }
