@@ -28,8 +28,38 @@
   border-radius: 10px;
   text-decoration: none;
 }
-.viewer__msg { margin-top: 30vh; font-family: 'Jua', sans-serif; font-size: 1.2rem; }
+.viewer__msg { margin-top: 30vh; font-family: 'Jua', sans-serif; font-size: 1.2rem; text-align: center; padding: 0 20px; }
+.viewer__msg p { margin: 0 0 22px; }
+.viewer__make { display: inline-block; text-decoration: none; }
 .viewer__hint { opacity: 0.75; font-size: 0.85rem; margin: 6px 0 18px; }
+
+/* Shown in place of the hint once a shared book has been read to the end.
+   About the same height as the hint, so the book does not have to shrink. */
+.viewer__cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin: 0 0 10px;
+  font-size: 0.9rem;
+  animation: viewer-cta-in 0.5s ease both;
+}
+.viewer__cta-button {
+  display: inline-block;
+  font-size: 0.95rem;
+  padding: 9px 18px;
+  border-radius: 14px;
+  text-decoration: none;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.18);
+}
+.viewer__cta-button::after { inset: 4px; border-width: 1.5px; }
+@keyframes viewer-cta-in {
+  from { opacity: 0; transform: translateY(8px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .viewer__cta { animation: none; }
+}
 
 .flipbook {
   flex: 1;
