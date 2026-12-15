@@ -1,10 +1,10 @@
 // Shared SVG filters, rendered once at the app root.
 // - #felt: flat shapes get a felt-fibre texture (photo frames).
 // - #feltSticker: a whole felt sticker: slightly fuzzy hand-cut edge, mottled
-//   wool texture, a few stray fibres around the edge, and soft pillow shading
-//   because the ornament is stuffed.
-// - #feltPiece: a felt piece sewn on top of another: shaded towards its edge
-//   and casting a small shadow, so the layers read as thick felt.
+//   wool texture, a few stray fibres around the edge and a hair of shade along
+//   the cut edge. Flat like a felt-book sheet, not stuffed.
+// - #feltPiece: a thin felt piece glued/sewn on top of another: a crisp,
+//   close shadow under its cut edge, so each layer reads as one sheet.
 // - #floss: embroidery thread sitting on the felt (small shadow under it).
 // - #feltBand: turns a shape into a thin band along its edge; used as a mask
 //   so a wide dashed stroke becomes short stitches over the edge.
@@ -49,38 +49,34 @@ export default function FeltDefs() {
           <feTurbulence type="turbulence" baseFrequency="1.6 0.9" numOctaves="1" seed="2" result="fibreNoise" />
           <feColorMatrix in="fibreNoise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.6 1.5" result="fibreMask" />
           <feComposite in="fuzzBlur" in2="fibreMask" operator="in" result="fuzz" />
-          {/* Stuffed: darker towards the lower-right edge, lighter towards the upper left. */}
-          <feGaussianBlur in="a" stdDeviation="4" result="ab" />
-          <feOffset in="ab" dx="-1.4" dy="-2" result="abUp" />
+          {/* Flat felt sheet: only a hair of shade along the cut edge, no stuffing. */}
+          <feGaussianBlur in="a" stdDeviation="0.6" result="ab" />
+          <feOffset in="ab" dx="-0.4" dy="-0.6" result="abUp" />
           <feComposite in="a" in2="abUp" operator="arithmetic" k2="1" k3="-1" result="rimLow" />
-          <feFlood floodColor={SHADE} floodOpacity="0.34" />
+          <feFlood floodColor={SHADE} floodOpacity="0.22" />
           <feComposite in2="rimLow" operator="in" result="shade" />
-          <feOffset in="ab" dx="1.4" dy="2" result="abDown" />
-          <feComposite in="a" in2="abDown" operator="arithmetic" k2="1" k3="-1" result="rimHigh" />
-          <feFlood floodColor="#fff8ec" floodOpacity="0.2" />
-          <feComposite in2="rimHigh" operator="in" result="light" />
           <feMerge>
             <feMergeNode in="fuzz" />
             <feMergeNode in="wool" />
             <feMergeNode in="shade" />
-            <feMergeNode in="light" />
           </feMerge>
         </filter>
 
         <filter id="feltPiece" {...BOX}>
-          <feGaussianBlur in="SourceAlpha" stdDeviation="1.5" result="b" />
-          <feOffset in="b" dx="-0.7" dy="-1" result="bUp" />
-          <feComposite in="SourceAlpha" in2="bUp" operator="arithmetic" k2="1" k3="-1" result="rim" />
-          <feFlood floodColor={SHADE} floodOpacity="0.3" />
-          <feComposite in2="rim" operator="in" result="shade" />
-          <feGaussianBlur in="SourceAlpha" stdDeviation="0.7" result="sb" />
-          <feOffset in="sb" dx="0.4" dy="0.9" result="so" />
-          <feFlood floodColor={SHADE} floodOpacity="0.4" />
+          {/* One thin sheet of felt glued on top: a crisp, close shadow under its cut edge. */}
+          <feGaussianBlur in="SourceAlpha" stdDeviation="0.35" result="sb" />
+          <feOffset in="sb" dx="0.45" dy="0.75" result="so" />
+          <feFlood floodColor={SHADE} floodOpacity="0.42" />
           <feComposite in2="so" operator="in" result="drop" />
+          <feGaussianBlur in="SourceAlpha" stdDeviation="0.4" result="eb" />
+          <feOffset in="eb" dx="-0.3" dy="-0.45" result="ebUp" />
+          <feComposite in="SourceAlpha" in2="ebUp" operator="arithmetic" k2="1" k3="-1" result="rim" />
+          <feFlood floodColor={SHADE} floodOpacity="0.25" />
+          <feComposite in2="rim" operator="in" result="edge" />
           <feMerge>
             <feMergeNode in="drop" />
             <feMergeNode in="SourceGraphic" />
-            <feMergeNode in="shade" />
+            <feMergeNode in="edge" />
           </feMerge>
         </filter>
 

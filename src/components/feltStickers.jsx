@@ -1,5 +1,5 @@
-// Felt-art stickers, drawn like handmade felt ornaments: plump, rounded
-// pieces of wool felt, layered and sewn together with thick embroidery
+// Felt-art stickers, drawn like a felt quiet book: flat, rounded sheets of
+// wool felt, layered one on another and sewn with thick embroidery
 // floss (whip stitches over the edge, running stitches, French knots and
 // star stitches), bead eyes and soft wool blush.
 // Every sticker draws in a 100×100 box; `c` is the main felt colour the
