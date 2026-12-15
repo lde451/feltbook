@@ -53,8 +53,9 @@ export function tone(hex, k = 0.66) {
   return `hsl(${hue.toFixed(0)} ${(Math.min(s, 0.8) * 0.85 * 100).toFixed(0)}% ${(l * k * 100).toFixed(0)}%)`
 }
 
-// Cream floss on most felt; on pale felt a deeper tone of the felt itself.
-export const flossFor = (hex) => (luma(hex) > 172 ? tone(hex) : FLOSS)
+// Ivory floss on all coloured felt; only on cream or white felt, where it
+// would vanish, a deeper tone of the felt itself.
+export const flossFor = (hex) => (luma(hex) > 225 ? tone(hex) : FLOSS)
 
 // ---- Sewing kit ----
 
@@ -77,8 +78,8 @@ const HOLE = '#2a1810'
 // leaves only the short bits that cross it; the same dashes masked to a ring
 // just inside them mark the needle holes. `wide` makes longer stitches.
 export function Edge({ id, shape, c, wide = false, gap }) {
-  const w = 2
-  const g = gap ?? (wide ? 4.6 : 3.4)
+  const w = 2.4
+  const g = gap ?? (wide ? 6.2 : 5.2)
   const band = wide ? 'feltBandWide' : 'feltBand'
   // Wide enough to reach the band on fattened shapes, narrow enough that
   // stitches from both sides of a tight inner corner do not cross.
@@ -104,7 +105,7 @@ export function Edge({ id, shape, c, wide = false, gap }) {
 // Running stitch of embroidery floss along a path (or along child shapes):
 // flat thread colour lying on the felt with its own small shadow, and a needle
 // hole just past each end. `dash` is "stitch gap"; a gap of 0 is a solid line.
-export function Run({ d, c = FLOSS, w = 1.8, dash = '3 4', children, ...rest }) {
+export function Run({ d, c = FLOSS, w = 2.1, dash = '3.2 5', children, ...rest }) {
   const [len, gap] = String(dash).split(/\s+/).map(Number)
   const body = d ? <path d={d} /> : children
   const period = len + gap
@@ -228,13 +229,14 @@ export function starPath(cx, cy, R, r, n = 5) {
 }
 
 // Closed ring of round bumps (scalloped edge), clockwise.
-function scallop(cx, cy, R, n, rb, start = -90) {
+// `large` draws each bump as more than a half circle, for round lobes.
+function scallop(cx, cy, R, n, rb, start = -90, large = false) {
   const p = (i) => {
     const a = ((start + (360 / n) * i) * Math.PI) / 180
     return `${(cx + R * Math.cos(a)).toFixed(2)} ${(cy + R * Math.sin(a)).toFixed(2)}`
   }
   let d = `M${p(0)}`
-  for (let i = 1; i <= n; i++) d += ` A${rb} ${rb} 0 0 1 ${p(i)}`
+  for (let i = 1; i <= n; i++) d += ` A${rb} ${rb} 0 ${large ? 1 : 0} 1 ${p(i)}`
   return `${d} Z`
 }
 
@@ -278,19 +280,6 @@ const cloudShape = (k = 1, dx = 0, dy = 0) => (p) => (
 function buntingAt(x) {
   const t = (x - 4) / 92
   return { y: 22 + 48 * t * (1 - t), slope: (Math.atan((48 - 96 * t) / 92) * 180) / Math.PI }
-}
-
-// Petal centres around the middle, starting straight up.
-function petals(n, dist, cy = 50) {
-  return Array.from({ length: n }, (_, i) => {
-    const a = (Math.PI * 2 * i) / n - Math.PI / 2
-    return { a, x: 50 + dist * Math.cos(a), y: cy + dist * Math.sin(a) }
-  })
-}
-// Stitch following the outer edge of one round petal.
-const petalArc = ({ a, x, y }, r, spread = 1.05) => {
-  const p = (t) => `${(x + r * Math.cos(t)).toFixed(1)} ${(y + r * Math.sin(t)).toFixed(1)}`
-  return `M${p(a - spread)} A${r} ${r} 0 0 1 ${p(a + spread)}`
 }
 
 // Felt bow: two plump loops, tails with a V cut and a knot. Centre (cx, cy), scale k.
@@ -664,7 +653,7 @@ export const CHRISTMAS_B = {
             return (
               <g key={i}>
                 {i === 2 ? <Piece>{fill(leaf, col)}</Piece> : fill(leaf, col)}
-                <Edge id={`e${uid}${i}`} shape={leaf} c={i === 2 ? '#f4f7e6' : '#d9e6c0'} gap={3.6} />
+                <Edge id={`e${uid}${i}`} shape={leaf} c={i === 2 ? '#f4f7e6' : '#d9e6c0'} gap={5.4} />
                 <g transform={t}>
                   <Line d={vein} c={i === 2 ? '#eef3d8' : '#cfe0b0'} w="1.2" />
                   <Line d={feather} c={i === 2 ? '#eef3d8' : '#cfe0b0'} w="1" />
@@ -875,9 +864,9 @@ export const EXTRA_STICKERS = {
             </g>
           ))}
           <Piece>{fill(cloudL, CREAM)}</Piece>
-          <Edge id={`e${uid}l`} shape={cloudL} c={tone(CREAM)} gap={2.4} />
+          <Edge id={`e${uid}l`} shape={cloudL} c={tone(CREAM)} gap={3.6} />
           <Piece>{fill(cloudR, CREAM)}</Piece>
-          <Edge id={`e${uid}r`} shape={cloudR} c={tone(CREAM)} gap={2.4} />
+          <Edge id={`e${uid}r`} shape={cloudR} c={tone(CREAM)} gap={3.6} />
         </>
       )
     },
@@ -922,32 +911,22 @@ export const EXTRA_STICKERS = {
     name: '꽃',
     group: 'nature',
     color: '#f4b6c2',
+    // One plump piece like a flower-shaped button: five wide, rounded petals
+    // joined by shallow notches, and a small deeper-pink centre sewn on.
     draw: (c, uid) => {
-      // Five clearly separate round petals with deep notches between them.
-      const ps = petals(5, 29, 51)
-      const flower = (p) => (
-        <g {...p}>
-          {ps.map((q, i) => (
-            <circle key={i} cx={q.x} cy={q.y} r="18" />
-          ))}
-          <circle cx="50" cy="51" r="19" />
-        </g>
-      )
-      const ring = petals(8, 7.5, 51)
+      const flower = fat(scallop(50, 52, 22, 5, 15.3, -54, true), 3)
+      const [h, sat, l] = hexToHsl(c)
+      const centre = `hsl(${h.toFixed(0)} ${(Math.min(1, sat * 1.1) * 100).toFixed(0)}% ${(l * 0.82 * 100).toFixed(0)}%)`
       return (
         <>
           {fill(flower, c)}
           <Edge id={`e${uid}`} shape={flower} c={flossFor(c)} />
-          <Run c={flossFor(c)}>
-            {ps.map((q, i) => (
-              <path key={i} d={petalArc(q, 11, 1.4)} />
-            ))}
-          </Run>
           <Piece>
-            <circle cx="50" cy="51" r="12" fill="#f6cf5e" />
+            <circle cx="50" cy="52" r="12.5" fill={centre} />
           </Piece>
-          <Knots pts={ring.map((q) => [q.x, q.y])} c="#e59c3c" r={1.5} />
-          <Knots pts={[[50, 51]]} c="#e59c3c" r={1.7} />
+          <Run c={FLOSS} w="1.8" dash="2.4 3.6">
+            <circle cx="50" cy="52" r="8.5" />
+          </Run>
         </>
       )
     },
@@ -1027,7 +1006,7 @@ export const EXTRA_STICKERS = {
           return (
             <g key={x} transform={`rotate(${slope} ${x} ${y})`}>
               <Piece>{fill(flag, col)}</Piece>
-              <Edge id={`e${uid}${i}`} shape={flag} c={flossFor(col)} gap={2.6} />
+              <Edge id={`e${uid}${i}`} shape={flag} c={flossFor(col)} gap={3.9} />
               <Knots pts={[[x, y + 12]]} c={flossFor(col)} r={1.8} />
             </g>
           )
@@ -1089,21 +1068,23 @@ export const EXTRA_STICKERS = {
     group: 'friends',
     color: '#c99a6e',
     draw: (c, uid) => {
-      const head = (p) => (
-        <g {...p}>
-          <circle cx="22" cy="28" r="14" />
-          <circle cx="78" cy="28" r="14" />
-          <ellipse cx="50" cy="56" rx="38" ry="34" />
-        </g>
-      )
+      // Ears are their own pieces tucked behind the face, each sewn round.
+      const ears = [22, 78].map((x) => (p) => <circle cx={x} cy="28" r="14" {...p} />)
+      const head = (p) => <ellipse cx="50" cy="56" rx="38" ry="34" {...p} />
       return (
         <>
-          {fill(head, c)}
-          <Edge id={`e${uid}`} shape={head} c={flossFor(c)} />
+          {ears.map((ear, i) => (
+            <g key={i}>
+              {fill(ear, c)}
+              <Edge id={`e${uid}${i}`} shape={ear} c={flossFor(c)} />
+            </g>
+          ))}
           <Piece>
             <circle cx="22" cy="28" r="7" fill="#f2c4c0" />
             <circle cx="78" cy="28" r="7" fill="#f2c4c0" />
           </Piece>
+          <Piece>{fill(head, c)}</Piece>
+          <Edge id={`e${uid}`} shape={head} c={flossFor(c)} />
           <Piece>
             <ellipse cx="50" cy="68" rx="16" ry="12" fill="#f7ead8" />
           </Piece>
@@ -1125,21 +1106,25 @@ export const EXTRA_STICKERS = {
     group: 'friends',
     color: CREAM,
     draw: (c, uid) => {
-      const head = (p) => (
-        <g {...p}>
-          <ellipse cx="35" cy="28" rx="10.5" ry="24" transform="rotate(-10 35 28)" />
-          <ellipse cx="65" cy="28" rx="10.5" ry="24" transform="rotate(10 65 28)" />
-          <ellipse cx="50" cy="64" rx="36" ry="30" />
-        </g>
-      )
+      const ears = [
+        (p) => <ellipse cx="35" cy="28" rx="10.5" ry="24" transform="rotate(-10 35 28)" {...p} />,
+        (p) => <ellipse cx="65" cy="28" rx="10.5" ry="24" transform="rotate(10 65 28)" {...p} />,
+      ]
+      const head = (p) => <ellipse cx="50" cy="64" rx="36" ry="30" {...p} />
       return (
         <>
-          {fill(head, c)}
-          <Edge id={`e${uid}`} shape={head} c={flossFor(c)} />
+          {ears.map((ear, i) => (
+            <g key={i}>
+              {fill(ear, c)}
+              <Edge id={`e${uid}${i}`} shape={ear} c={flossFor(c)} />
+            </g>
+          ))}
           <Piece>
             <ellipse cx="35" cy="30" rx="4.8" ry="15" transform="rotate(-10 35 30)" fill={ROSE} />
             <ellipse cx="65" cy="30" rx="4.8" ry="15" transform="rotate(10 65 30)" fill={ROSE} />
           </Piece>
+          <Piece>{fill(head, c)}</Piece>
+          <Edge id={`e${uid}`} shape={head} c={flossFor(c)} />
           <Eyes pts={[[38, 62], [62, 62]]} r={3} />
           <Piece>
             <path d="M46.5 67 H53.5 L50 70.5 Z" fill="#ef8a7a" stroke="#ef8a7a" strokeWidth="2" strokeLinejoin="round" />
@@ -1326,19 +1311,16 @@ export const EXTRA_STICKERS = {
     group: 'christmas',
     color: '#c4824a',
     draw: (c, uid) => {
-      const man = (p) => (
-        <g {...p}>
-          <circle cx="50" cy="22" r="16" />
-          <rect x="11" y="37" width="78" height="17" rx="8.5" />
-          <rect x="31" y="33" width="38" height="40" rx="13" />
-          <rect x="29.5" y="56" width="17" height="37" rx="8.5" transform="rotate(14 38 60)" />
-          <rect x="53.5" y="56" width="17" height="37" rx="8.5" transform="rotate(-14 62 60)" />
-        </g>
+      // One outline for the whole figure, so the edge stitches run cleanly
+      // round the armpits and between the legs.
+      const man = fat(
+        'M50 6 C59 6 66 13 66 22 C66 28 63 33 59 36 L80 37 C86 37 90 41 90 45.5 C90 50 86 54 80 54 L68 54 C68 60 68 64 69 68 L74 85 C76 91 70 95 65 93 C62 92 60 89 59 87 L52 74 C51 72 49 72 48 74 L41 87 C40 89 38 92 35 93 C30 95 24 91 26 85 L31 68 C32 64 32 60 32 54 L20 54 C14 54 10 50 10 45.5 C10 41 14 37 20 37 L41 36 C37 33 34 28 34 22 C34 13 41 6 50 6 Z',
+        3,
       )
       return (
         <>
           {fill(man, c)}
-          <Edge id={`e${uid}`} shape={man} c="#f1dfc4" gap={3.6} />
+          <Edge id={`e${uid}`} shape={man} c="#f1dfc4" gap={5.4} />
           <Line d="M20 39.5 L17 42 L20 44.5 L17 47 L20 49.5 L17 52 M80 39.5 L83 42 L80 44.5 L83 47 L80 49.5 L83 52" c="#fff" w="1.9" />
           <Line d="M27 82 L30 86 L33 83 L36 87 L39 84 M73 82 L70 86 L67 83 L64 87 L61 84" c="#fff" w="1.9" />
           <Eyes pts={[[44, 19], [56, 19]]} r={2.7} />

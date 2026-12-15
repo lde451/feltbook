@@ -117,14 +117,14 @@ export default function FeltDefs() {
 
         <filter id="feltBand" {...BOX}>
           <feMorphology in="SourceGraphic" operator="dilate" radius="0.3" result="out" />
-          <feMorphology in="SourceGraphic" operator="erode" radius="2.4" result="in" />
+          <feMorphology in="SourceGraphic" operator="erode" radius="2.8" result="in" />
           <feComposite in="out" in2="in" operator="out" />
         </filter>
 
         {/* Thin rings just past the inner end of the edge stitches: where the needle goes in. */}
         <filter id="feltBandHole" {...BOX}>
-          <feMorphology in="SourceGraphic" operator="erode" radius="2.1" result="out" />
-          <feMorphology in="SourceGraphic" operator="erode" radius="3.1" result="in" />
+          <feMorphology in="SourceGraphic" operator="erode" radius="2.5" result="out" />
+          <feMorphology in="SourceGraphic" operator="erode" radius="3.6" result="in" />
           <feComposite in="out" in2="in" operator="out" />
         </filter>
         <filter id="feltBandWideHole" {...BOX}>
