@@ -69,35 +69,63 @@ const fat = (d, w = 5, rule) => (p) => (
 // Paints a shape function as a felt piece.
 const fill = (shape, c) => shape({ fill: c })
 
+// Where floss goes into the felt it pulls a little dimple: a soft dark dot.
+const HOLE = '#2a1810'
+
 // Short stitches over the edge of a shape, all the way round (whip stitch).
 // A wide dashed stroke of the outline, masked to a thin band along the edge,
-// leaves only the short bits that cross it. `wide` makes longer stitches.
+// leaves only the short bits that cross it; the same dashes masked to a ring
+// just inside them mark the needle holes. `wide` makes longer stitches.
 export function Edge({ id, shape, c, wide = false, gap }) {
+  const w = 2
+  const g = gap ?? (wide ? 4.6 : 3.4)
+  const band = wide ? 'feltBandWide' : 'feltBand'
+  // Wide enough to reach the band on fattened shapes, narrow enough that
+  // stitches from both sides of a tight inner corner do not cross.
+  const sw = wide ? 12 : 9
   return (
     <>
-      <mask id={id} maskUnits="userSpaceOnUse" x="-12" y="-12" width="124" height="124">
-        <g filter={`url(#${wide ? 'feltBandWide' : 'feltBand'})`}>{shape({ fill: '#fff' })}</g>
+      <mask id={id} maskUnits="userSpaceOnUse" x="-14" y="-14" width="130" height="130">
+        <g filter={`url(#${band})`}>{shape({ fill: '#fff' })}</g>
       </mask>
-      <g filter="url(#floss)">
-        <g mask={`url(#${id})`}>
-          {shape({ fill: 'none', stroke: c, strokeWidth: 16, strokeLinecap: 'butt', strokeDasharray: `1.5 ${gap ?? (wide ? 4.4 : 3.1)}` })}
-        </g>
+      <mask id={`${id}h`} maskUnits="userSpaceOnUse" x="-14" y="-14" width="130" height="130">
+        <g filter={`url(#${band}Hole)`}>{shape({ fill: '#fff' })}</g>
+      </mask>
+      <g mask={`url(#${id}h)`} opacity="0.4">
+        {shape({ fill: 'none', stroke: HOLE, strokeWidth: sw + 2, strokeLinecap: 'butt', strokeDasharray: `${w + 0.8} ${g - 0.8}`, strokeDashoffset: 0.4 })}
+      </g>
+      <g filter="url(#flossEdge)">
+        <g mask={`url(#${id})`}>{shape({ fill: 'none', stroke: c, strokeWidth: sw, strokeLinecap: 'butt', strokeDasharray: `${w} ${g}` })}</g>
       </g>
     </>
   )
 }
 
-// Running stitch of embroidery floss along a path (or along child shapes).
-export function Run({ d, c = FLOSS, w = 1.6, dash = '2.6 3', children, ...rest }) {
+// Running stitch of embroidery floss along a path (or along child shapes):
+// flat thread colour lying on the felt with its own small shadow, and a needle
+// hole just past each end. `dash` is "stitch gap"; a gap of 0 is a solid line.
+export function Run({ d, c = FLOSS, w = 1.8, dash = '3 4', children, ...rest }) {
+  const [len, gap] = String(dash).split(/\s+/).map(Number)
+  const body = d ? <path d={d} /> : children
+  const period = len + gap
+  const holes = gap > 0 && (
+    <g fill="none" stroke={HOLE} strokeOpacity="0.35" strokeWidth={w * 0.8} strokeLinecap="round" strokeLinejoin="round">
+      <g strokeDasharray={`0.01 ${period - 0.01}`} strokeDashoffset={w * 0.35}>{body}</g>
+      <g strokeDasharray={`0.01 ${period - 0.01}`} strokeDashoffset={-(len + w * 0.35)}>{body}</g>
+    </g>
+  )
   return (
-    <g fill="none" stroke={c} strokeWidth={w} strokeDasharray={dash} strokeLinecap="round" strokeLinejoin="round" filter="url(#floss)" {...rest}>
-      {d ? <path d={d} /> : children}
+    <g {...rest}>
+      {holes}
+      <g fill="none" stroke={c} strokeWidth={w} strokeDasharray={gap > 0 ? `${len} ${gap}` : undefined} strokeLinecap="round" strokeLinejoin="round" filter="url(#floss)">
+        {body}
+      </g>
     </g>
   )
 }
 
 // Solid floss line (back stitch, mouths, icing).
-const Line = ({ d, c = INK, w = 1.8 }) => (
+const Line = ({ d, c = INK, w = 1.9 }) => (
   <path d={d} fill="none" stroke={c} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" filter="url(#floss)" />
 )
 
@@ -108,26 +136,39 @@ export function Knots({ pts, c = FLOSS, r = 1.8 }) {
       {pts.map(([x, y, col], i) => (
         <g key={i}>
           <circle cx={x} cy={y} r={r} fill={col ?? c} />
-          <circle cx={x - r * 0.3} cy={y - r * 0.35} r={r * 0.45} fill="#fff" opacity="0.35" />
+          <circle cx={x + r * 0.18} cy={y + r * 0.22} r={r * 0.8} fill="none" stroke="#000" strokeOpacity="0.14" strokeWidth={r * 0.35} />
+          <circle cx={x - r * 0.3} cy={y - r * 0.35} r={r * 0.42} fill="#fff" opacity="0.4" />
         </g>
       ))}
     </g>
   )
 }
 
-// Star stitches (an asterisk of straight stitches), slightly tilted.
-export function Stars({ pts, c = FLOSS, r = 3.4, w = 1.2, arms = 4 }) {
+// Star stitches (an asterisk of straight stitches), slightly tilted, with a
+// needle hole at each tip.
+export function Stars({ pts, c = FLOSS, r = 3.4, w = 1.3, arms = 4 }) {
+  const tips = []
   const d = pts
     .map(([x, y, rr = r]) =>
       Array.from({ length: arms }, (_, k) => {
         const a = ((k * 180) / arms + 12) * (Math.PI / 180)
         const dx = rr * Math.cos(a)
         const dy = rr * Math.sin(a)
+        tips.push([x - dx * 1.12, y - dy * 1.12], [x + dx * 1.12, y + dy * 1.12])
         return `M${(x - dx).toFixed(1)} ${(y - dy).toFixed(1)} L${(x + dx).toFixed(1)} ${(y + dy).toFixed(1)}`
       }).join(' '),
     )
     .join(' ')
-  return <Line d={d} c={c} w={w} />
+  return (
+    <>
+      <g fill={HOLE} opacity="0.35">
+        {tips.map(([x, y], i) => (
+          <circle key={i} cx={x} cy={y} r={w * 0.55} />
+        ))}
+      </g>
+      <Line d={d} c={c} w={w} />
+    </>
+  )
 }
 
 // Embroidered snowflake: three crossing stitches with a little V at each tip.
@@ -220,7 +261,7 @@ const SPARKLE = 'M50 8 Q54 46 92 50 Q54 54 50 92 Q46 54 8 50 Q46 46 50 8 Z'
 // Crescent: circle (50, 52) r 40 minus circle (66, 40) r 32.
 const MOON = 'M50.5 12 A40 40 0 1 0 88.54 62.72 A32 32 0 1 1 50.5 12 Z'
 const RUDOLPH_HEAD = 'M50 92 C34 88 24 75 24 59 C24 43 33 35 43 36 C46 36 48 38 50 40 C52 38 54 36 57 36 C67 35 76 43 76 59 C76 75 66 88 50 92 Z'
-const SANTA_HAT = 'M24 40 C26 20 40 8 58 8 C72 8 80 17 84 28 L78 33 C74 25 68 21 62 23 C68 29 73 35 76 40 Z'
+const SANTA_HAT = 'M24 40 C26 20 40 8 58 8 C72 8 80 17 84 28 C80 32 77 36 76 40 Z'
 const BEARD = 'M22 44 C18 64 30 86 50 95 C70 86 82 64 78 44 Z'
 const FLOPPY_HAT = 'M12 74 C14 44 34 18 60 14 C76 12 88 22 86 38 L80 46 C78 36 72 32 66 34 C62 50 70 62 84 72 Z'
 
@@ -973,7 +1014,8 @@ export const EXTRA_STICKERS = {
     draw: (c, uid) => (
       <>
         <Line d="M4 22 Q50 46 96 22" c="#b08a64" w="2.4" />
-        <Run d="M4 22 Q50 46 96 22" c="#e9d6bd" w="1.2" dash="1.4 2" />
+        {/* Twist of the cord */}
+        <path d="M4 22 Q50 46 96 22" fill="none" stroke="#e9d6bd" strokeWidth="1.2" strokeDasharray="1.4 2" />
         {[
           [18, c],
           [39, '#f8e08e'],

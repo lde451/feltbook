@@ -3,7 +3,7 @@ import { useId } from 'react'
 // Stickers. Each draws in a 100×100 box; `color` is the main colour the
 // user picks. The felt stickers live in feltStickers.jsx; this file adds the
 // plastic sewing buttons and the felt letters.
-import { CHRISTMAS_A, CHRISTMAS_B, EXTRA_STICKERS, HEART, flossFor, starPath } from './feltStickers.jsx'
+import { CHRISTMAS_A, CHRISTMAS_B, EXTRA_STICKERS, HEART, Run, flossFor, starPath } from './feltStickers.jsx'
 
 // Highlight tone for a coloured surface: same hue family and saturation,
 // lifted in lightness and nudged slightly toward warm yellow, so light
@@ -530,9 +530,9 @@ function FeltLetter({ ch, c, uid, border }) {
       {/* Optional thin white felt edge behind the letter. */}
       {border && glyph({ fill: '#fffdf8', stroke: '#fffdf8', strokeWidth: LETTER_FATTEN + 10, strokeLinejoin: 'round' })}
       {glyph({ fill: c, stroke: c, strokeWidth: LETTER_FATTEN, strokeLinejoin: 'round' })}
-      <g filter="url(#floss)">
-        {glyph({ fill: 'none', stroke: flossFor(c), strokeWidth: 1.6, strokeDasharray: '2.6 3', strokeLinecap: 'round', mask: `url(#edge${uid})` })}
-      </g>
+      <Run c={flossFor(c)} mask={`url(#edge${uid})`}>
+        {glyph({})}
+      </Run>
     </>
   )
 }
@@ -556,7 +556,6 @@ export const STICKERS = {
     // The holes are cut right through, each with a shaded inner wall, and the
     // button casts its own contact + soft shadow (shown through the holes too).
     felt: false,
-    ownShadow: true,
     thread: '#fffdf8',
     draw: (c, uid, thread, pattern) => {
       const patterned = Boolean(pattern && pattern !== 'none')
@@ -704,7 +703,6 @@ export const STICKERS = {
     name: BUTTON_SHAPES.btnHeart.name,
     color: BUTTON_SHAPES.btnHeart.color,
     felt: false,
-    ownShadow: true,
     thread: '#fffdf8',
     draw: (c, uid, thread, pattern) => <ShapedButton def={BUTTON_SHAPES.btnHeart} c={c} uid={uid} thread={thread} pattern={pattern} />,
   },
@@ -712,7 +710,6 @@ export const STICKERS = {
     name: BUTTON_SHAPES.btnFlower.name,
     color: BUTTON_SHAPES.btnFlower.color,
     felt: false,
-    ownShadow: true,
     thread: '#fffdf8',
     draw: (c, uid, thread, pattern) => <ShapedButton def={BUTTON_SHAPES.btnFlower} c={c} uid={uid} thread={thread} pattern={pattern} />,
   },
@@ -720,7 +717,6 @@ export const STICKERS = {
     name: BUTTON_SHAPES.btnStar.name,
     color: BUTTON_SHAPES.btnStar.color,
     felt: false,
-    ownShadow: true,
     thread: '#fffdf8',
     draw: (c, uid, thread, pattern) => <ShapedButton def={BUTTON_SHAPES.btnStar} c={c} uid={uid} thread={thread} pattern={pattern} />,
   },
@@ -728,7 +724,6 @@ export const STICKERS = {
     name: BUTTON_SHAPES.btnSquare.name,
     color: BUTTON_SHAPES.btnSquare.color,
     felt: false,
-    ownShadow: true,
     thread: '#fffdf8',
     draw: (c, uid, thread, pattern) => <ShapedButton def={BUTTON_SHAPES.btnSquare} c={c} uid={uid} thread={thread} pattern={pattern} />,
   },
@@ -736,7 +731,6 @@ export const STICKERS = {
     name: BUTTON_SHAPES.btnBear.name,
     color: BUTTON_SHAPES.btnBear.color,
     felt: false,
-    ownShadow: true,
     thread: '#fffdf8',
     draw: (c, uid, thread, pattern) => <ShapedButton def={BUTTON_SHAPES.btnBear} c={c} uid={uid} thread={thread} pattern={pattern} />,
   },
@@ -744,7 +738,6 @@ export const STICKERS = {
     name: BUTTON_SHAPES.btnClover.name,
     color: BUTTON_SHAPES.btnClover.color,
     felt: false,
-    ownShadow: true,
     thread: '#fffdf8',
     draw: (c, uid, thread, pattern) => <ShapedButton def={BUTTON_SHAPES.btnClover} c={c} uid={uid} thread={thread} pattern={pattern} />,
   },
@@ -775,7 +768,8 @@ export default function Sticker({ kind, color, thread, pattern, border }) {
   if (!def) return null
   const body = def.draw(color ?? def.color, uid, thread ?? def.thread, pattern, { border })
   return (
-    <svg className={def.ownShadow ? 'sticker sticker--own-shadow' : 'sticker'} viewBox="0 0 100 100" aria-label={def.name}>
+    // Buttons and felt stickers both draw their own two-layer shadow.
+    <svg className="sticker" viewBox="0 0 100 100" aria-label={def.name}>
       {def.felt === false ? body : <g filter="url(#feltSticker)">{body}</g>}
     </svg>
   )
