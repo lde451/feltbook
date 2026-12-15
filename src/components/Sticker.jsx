@@ -530,7 +530,7 @@ function FeltLetter({ ch, c, uid, border }) {
       {/* Optional thin white felt edge behind the letter. */}
       {border && glyph({ fill: '#fffdf8', stroke: '#fffdf8', strokeWidth: LETTER_FATTEN + 10, strokeLinejoin: 'round' })}
       {glyph({ fill: c, stroke: c, strokeWidth: LETTER_FATTEN, strokeLinejoin: 'round' })}
-      <Run c={flossFor(c)} w={1.4} dash="1.7 4.7" mask={`url(#edge${uid})`}>
+      <Run c={flossFor(c)} w={1.4} dash="1.9 7.1" mask={`url(#edge${uid})`}>
         {glyph({})}
       </Run>
     </>

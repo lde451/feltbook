@@ -98,8 +98,8 @@ const fill = (shape, c) => shape({ fill: c })
 // get stitches placed one by one with even length and spacing; other shapes
 // fall back to a dashed stroke masked to a band inside the edge.
 const STITCH = {
-  run: { inset: 3, len: 1.7, pitch: 6.4, w: 1.4 },
-  small: { inset: 1.8, len: 0.9, pitch: 3.6, w: 1 },
+  run: { inset: 3, len: 1.9, pitch: 9, w: 1.4 },
+  small: { inset: 1.8, len: 1, pitch: 5, w: 1 },
 }
 const BANDS = {
   run: ['feltBandRun', 3.6, 2.6, 2.5],
