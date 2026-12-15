@@ -227,9 +227,9 @@ function PhotoSticker({ data, c }) {
         </g>
       )}
       <Threads segs={data.crosses} c={PHOTO_FLOSS} />
-      {data.lines.map(({ d, w }, i) => (
+      {data.lines.map(({ d, w, c: lc }, i) => (
         <g key={i} fill="none" strokeLinecap="round" strokeLinejoin="round" filter="url(#floss)">
-          <path d={d} stroke={PHOTO_FLOSS} strokeWidth={w} />
+          <path d={d} stroke={!lc || lc === 'floss' ? PHOTO_FLOSS : lc} strokeWidth={w} />
           <path d={d} stroke="#fff" strokeOpacity="0.5" strokeWidth={w * 0.38} transform="translate(-0.14 -0.18)" />
         </g>
       ))}
@@ -287,7 +287,6 @@ const rrect = (x, y, w, h, r) => outline(rectPath(x, y, w, h, r))
 
 export const HEART = 'M50 88 C20 66 8 50 8 32 C8 18 18 10 30 10 C40 10 46 16 50 24 C54 16 60 10 70 10 C82 10 92 18 92 32 C92 50 80 66 50 88 Z'
 
-const STOCKING = 'M30 20 H66 V50 C66 58 70 62 76 65 L82 68 C94 74 94 90 82 93 C76 95 70 94 62 90 L38 78 C26 72 24 62 28 54 Z'
 const MITTEN = 'M28 80 V46 C28 22 38 12 52 12 C66 12 74 24 74 40 V50 C78 44 84 42 88 45 C94 50 92 60 86 66 L74 78 V80 Z'
 const BELL =
   'M50 10 C56 10 58 14 57 18 C72 22 78 36 78 54 C78 64 84 70 88 74 C90 77 88 80 84 80 H16 C12 80 10 77 12 74 C16 70 22 64 22 54 C22 36 28 22 43 18 C42 14 44 10 50 10 Z'
@@ -357,13 +356,9 @@ export const CHRISTMAS_A = {
   },
   star: {
     name: '별',
-    color: '#e9b949',
-    draw: (c) => (
-      <>
-        <Sewn shape={fat(starPath(50, 54, 43, 21), 8)} c={c} base />
-        <Crosses pts={[[50, 55]]} r={3} c={flossFor(c)} />
-      </>
-    ),
+    color: PHOTO_STICKERS.star.main,
+    // Traced from the reference photo.
+    draw: (c) => <PhotoSticker data={PHOTO_STICKERS.star} c={c} />,
   },
   snowflake: {
     name: '눈송이',
@@ -388,16 +383,9 @@ export const CHRISTMAS_A = {
   },
   stocking: {
     name: '양말',
-    color: '#c8403f',
-    draw: (c) => (
-      <>
-        <Sewn shape={fat(STOCKING, 4)} c={c} base />
-        <Crosses pts={[[46, 44], [58, 60], [74, 80]]} />
-        <Yarn pts={[[40, 62, GOLD], [62, 78, GOLD]]} />
-        <Sewn shape={rrect(23, 7, 50, 20, 9)} c={CREAM} />
-        <Yarn pts={[[48, 17, BERRY_RED]]} r={3} />
-      </>
-    ),
+    color: PHOTO_STICKERS.stocking.main,
+    // Traced from the reference photo.
+    draw: (c) => <PhotoSticker data={PHOTO_STICKERS.stocking} c={c} />,
   },
   candy: {
     name: '지팡이 사탕',
@@ -442,19 +430,9 @@ export const CHRISTMAS_A = {
 export const CHRISTMAS_B = {
   heart: {
     name: '하트',
-    color: '#f4b6c2',
-    // A felt heart with a smaller, deeper heart sewn in the middle.
-    draw: (c) => {
-      const [h, sat, l] = hexToHsl(c)
-      const deep = `hsl(${h.toFixed(0)} ${(Math.min(1, sat * 1.1) * 100).toFixed(0)}% ${(l * 0.82 * 100).toFixed(0)}%)`
-      const inner = 'M50 67 C38 58 32 51 32 43 C32 37 36 33 41 33 C45 33 48 35 50 39 C52 35 55 33 59 33 C64 33 68 37 68 43 C68 51 62 58 50 67 Z'
-      return (
-        <>
-          <Sewn shape={fat(HEART, 2)} c={c} base />
-          <Sewn shape={fat(inner, 2)} c={deep} th={FLOSS} />
-        </>
-      )
-    },
+    color: PHOTO_STICKERS.heart.main,
+    // Traced from the reference photo.
+    draw: (c) => <PhotoSticker data={PHOTO_STICKERS.heart} c={c} />,
   },
   mitten: {
     name: '벙어리장갑',
@@ -798,23 +776,9 @@ export const EXTRA_STICKERS = {
   bear: {
     name: '곰돌이',
     group: 'friends',
-    color: '#c99a6e',
-    draw: (c) => (
-      <>
-        <Sewn shape={circ(22, 28, 14)} c={c} base />
-        <Sewn shape={circ(78, 28, 14)} c={c} base />
-        <Sewn shape={circ(22, 28, 7)} c="#f2c4c0" th={FLOSS} small />
-        <Sewn shape={circ(78, 28, 7)} c="#f2c4c0" th={FLOSS} small />
-        <Sewn shape={ell(50, 56, 38, 34)} c={c} />
-        <Sewn shape={ell(50, 68, 15, 11)} c="#f2e2cc" th={tone('#f2e2cc')} small />
-        <Piece>
-          <ellipse cx="50" cy="63" rx="5" ry="3.6" fill={INK} />
-        </Piece>
-        <Line d="M50 66 V69 M50 69 Q46.5 72.5 44 70 M50 69 Q53.5 72.5 56 70" w="1.5" />
-        <Eyes pts={[[35, 52], [65, 52]]} r={2.8} />
-        <Cheeks pts={[[26, 64], [74, 64]]} />
-      </>
-    ),
+    color: PHOTO_STICKERS.bear.main,
+    // Traced from the reference photo.
+    draw: (c) => <PhotoSticker data={PHOTO_STICKERS.bear} c={c} />,
   },
   bunny: {
     name: '토끼',
