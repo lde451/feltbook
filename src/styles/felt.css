@@ -78,14 +78,14 @@ body { margin: 0; }
   text-align: center;
 }
 .home__title {
-  font-family: 'Jua', sans-serif;
-  font-size: 3rem;
-  /* Jua has only one weight; the h1 default bold made the browser fake a heavier one. */
-  font-weight: 400;
-  letter-spacing: 0.12em;
-  /* Cancel the trailing letter-space so the word stays centred. */
-  margin: 0 -0.12em 0 0;
-  color: var(--felt-red);
+  width: min(280px, 100%);
+  margin: 0 auto;
+}
+.home__title svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
 }
 .home__lead { margin: 8px 0 28px; }
 .home .felt-button {
