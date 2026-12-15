@@ -1,44 +1,31 @@
 // Shared SVG filters, rendered once at the app root.
 // - #felt: flat shapes get a felt-fibre texture (photo frames).
-// - #feltSticker: a whole felt sticker: slightly fuzzy hand-cut edge, mottled
-//   wool texture, a few stray fibres, and lit like a sheet of felt (see
-//   FeltSheet): flat like a felt-book page, not stuffed, but with thickness.
-// - #feltPiece: a felt piece sewn on top of another, lit the same way with a
-//   thinner side and smaller shadows.
+// - #feltSticker: a whole felt sticker: slightly fuzzy hand-cut edge, fine
+//   matte wool texture, a few stray fibres, and a soft shadow (see FeltSheet):
+//   flat like a felt-book page.
+// - #feltPiece: a felt piece sewn on top of another, with a smaller shadow.
 // - #floss: embroidery thread sitting on the felt (small shadow under it).
-// - #feltBand: turns a shape into a thin band along its edge; used as a mask
-//   so a wide dashed stroke becomes short stitches over the edge.
+// - #feltBand(Wide/Run/Small): turns a shape into a band set in from its
+//   edge; used as a mask so a wide dashed stroke becomes edge stitches.
 // - #feltBlush: soft wool blush on cheeks.
 // Sticker filters use user units of the 100×100 sticker box.
 const BOX = { filterUnits: 'userSpaceOnUse', x: -14, y: -14, width: 130, height: 130 }
 const SHADE = '#3a2216'
 
-// One sheet of felt lying on the surface below, lit from the upper left like
-// the buttons: the cut edge rounds off over a unit or two (light on the upper
-// left rim, shade on the lower right), the sheet's own darker side shows below
-// it, and it casts a crisp contact shadow plus a soft one. The top stays flat.
-// Produces results top, side, contact and soft.
+// One flat sheet of matte felt lying on the surface below: no gloss or
+// bevel, just a soft contact shadow under its cut edge and a faint wider one.
+// Produces results top, contact and soft.
 function FeltSheet({ src, alpha, small = false }) {
-  const k = small ? 0.62 : 1
   return (
     <>
-      <feGaussianBlur in={alpha} stdDeviation={small ? 0.9 : 1.2} result="height" />
-      <feDiffuseLighting in="height" surfaceScale={small ? 2.6 : 3.2} diffuseConstant="1" lightingColor="#fff" result="lit">
-        <feDistantLight azimuth="225" elevation="55" />
-      </feDiffuseLighting>
-      {/* Flat top (N·L = sin 55°) maps to mid grey, so soft light leaves it alone. */}
-      <feColorMatrix in="lit" type="matrix" values="1.7 0 0 0 -0.89  1.7 0 0 0 -0.89  1.7 0 0 0 -0.89  0 0 0 0 1" result="relief" />
-      <feBlend in="relief" in2={src} mode="soft-light" result="litAll" />
-      <feComposite in="litAll" in2={alpha} operator="in" result="top" />
-      <feColorMatrix in={src} type="matrix" values="0.55 0 0 0 0  0 0.52 0 0 0  0 0 0.5 0 0  0 0 0 1 0" result="sideTone" />
-      <feOffset in="sideTone" dx={0.35 * k} dy={1.1 * k} result="side" />
-      <feGaussianBlur in={alpha} stdDeviation={0.7 * k} result="cb" />
-      <feOffset in="cb" dx={0.6 * k} dy={1.5 * k} result="co" />
-      <feFlood floodColor={SHADE} floodOpacity="0.38" />
+      <feComposite in={src} in2={alpha} operator="in" result="top" />
+      <feGaussianBlur in={alpha} stdDeviation={small ? 0.45 : 0.7} result="cb" />
+      <feOffset in="cb" dx={small ? 0.25 : 0.4} dy={small ? 0.55 : 0.9} result="co" />
+      <feFlood floodColor={SHADE} floodOpacity={small ? 0.32 : 0.3} />
       <feComposite in2="co" operator="in" result="contact" />
-      <feGaussianBlur in={alpha} stdDeviation={small ? 1.6 : 3} result="sb" />
-      <feOffset in="sb" dx={small ? 0.9 : 2.2} dy={small ? 1.8 : 3.6} result="so" />
-      <feFlood floodColor={SHADE} floodOpacity={small ? 0.18 : 0.22} />
+      <feGaussianBlur in={alpha} stdDeviation={small ? 1 : 2.2} result="sb" />
+      <feOffset in="sb" dx={small ? 0.4 : 1} dy={small ? 0.9 : 2.2} result="so" />
+      <feFlood floodColor={SHADE} floodOpacity={small ? 0.1 : 0.14} />
       <feComposite in2="so" operator="in" result="soft" />
     </>
   )
@@ -65,14 +52,14 @@ export default function FeltDefs() {
 
         <filter id="feltSticker" {...BOX} colorInterpolationFilters="sRGB">
           {/* Hand-cut edge: nudge everything a little with low noise. */}
-          <feTurbulence type="fractalNoise" baseFrequency="0.3" numOctaves="2" seed="4" result="warp" />
-          <feDisplacementMap in="SourceGraphic" in2="warp" scale="1.4" xChannelSelector="R" yChannelSelector="G" result="cut" />
+          <feTurbulence type="fractalNoise" baseFrequency="0.35" numOctaves="2" seed="4" result="warp" />
+          <feDisplacementMap in="SourceGraphic" in2="warp" scale="0.7" xChannelSelector="R" yChannelSelector="G" result="cut" />
           <feColorMatrix in="cut" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="a" />
           {/* Mottled wool: soft blotches plus fine fibres, mixed in with soft light. */}
-          <feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="2" seed="9" result="blotch" />
-          <feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="3" result="fibre" />
-          <feComposite in="blotch" in2="fibre" operator="arithmetic" k2="0.5" k3="0.5" result="n" />
-          <feColorMatrix in="n" type="matrix" values="1.25 0 0 0 -0.125  1.25 0 0 0 -0.125  1.25 0 0 0 -0.125  0 0 0 0 1" result="grain" />
+          <feTurbulence type="fractalNoise" baseFrequency="0.12" numOctaves="2" seed="9" result="blotch" />
+          <feTurbulence type="fractalNoise" baseFrequency="1.8" numOctaves="2" seed="3" result="fibre" />
+          <feComposite in="blotch" in2="fibre" operator="arithmetic" k2="0.15" k3="0.85" result="n" />
+          <feColorMatrix in="n" type="matrix" values="0.8 0 0 0 0.1  0.8 0 0 0 0.1  0.8 0 0 0 0.1  0 0 0 0 1" result="grain" />
           <feBlend in="grain" in2="cut" mode="soft-light" result="woolAll" />
           <feComposite in="woolAll" in2="a" operator="in" result="wool" />
           {/* Stray fibres: a faint fuzz of the same colours just outside the edge. */}
@@ -84,7 +71,6 @@ export default function FeltDefs() {
           <feMerge>
             <feMergeNode in="soft" />
             <feMergeNode in="contact" />
-            <feMergeNode in="side" />
             <feMergeNode in="fuzz" />
             <feMergeNode in="top" />
           </feMerge>
@@ -95,7 +81,6 @@ export default function FeltDefs() {
           <feMerge>
             <feMergeNode in="soft" />
             <feMergeNode in="contact" />
-            <feMergeNode in="side" />
             <feMergeNode in="top" />
           </feMerge>
         </filter>
@@ -108,36 +93,23 @@ export default function FeltDefs() {
           <feComponentTransfer in="b" result="round">
             <feFuncA type="linear" slope="3.2" intercept="-1.1" />
           </feComponentTransfer>
-          <feDropShadow dx="0.35" dy="0.6" stdDeviation="0.35" floodColor={SHADE} floodOpacity="0.5" />
+          <feDropShadow dx="0.25" dy="0.45" stdDeviation="0.3" floodColor={SHADE} floodOpacity="0.38" />
         </filter>
 
         <filter id="floss" {...BOX}>
-          <feDropShadow dx="0.35" dy="0.6" stdDeviation="0.35" floodColor={SHADE} floodOpacity="0.5" />
+          <feDropShadow dx="0.25" dy="0.45" stdDeviation="0.3" floodColor={SHADE} floodOpacity="0.38" />
         </filter>
 
-        <filter id="feltBand" {...BOX}>
-          <feMorphology in="SourceGraphic" operator="dilate" radius="0.3" result="out" />
-          <feMorphology in="SourceGraphic" operator="erode" radius="2.8" result="in" />
-          <feComposite in="out" in2="in" operator="out" />
-        </filter>
-
-        {/* Thin rings just past the inner end of the edge stitches: where the needle goes in. */}
-        <filter id="feltBandHole" {...BOX}>
-          <feMorphology in="SourceGraphic" operator="erode" radius="2.5" result="out" />
-          <feMorphology in="SourceGraphic" operator="erode" radius="3.6" result="in" />
-          <feComposite in="out" in2="in" operator="out" />
-        </filter>
-        <filter id="feltBandWideHole" {...BOX}>
-          <feMorphology in="SourceGraphic" operator="erode" radius="4.5" result="out" />
-          <feMorphology in="SourceGraphic" operator="erode" radius="5.5" result="in" />
-          <feComposite in="out" in2="in" operator="out" />
-        </filter>
-
-        <filter id="feltBandWide" {...BOX}>
-          <feMorphology in="SourceGraphic" operator="dilate" radius="0.3" result="out" />
-          <feMorphology in="SourceGraphic" operator="erode" radius="4.8" result="in" />
-          <feComposite in="out" in2="in" operator="out" />
-        </filter>
+        {/* Bands set in from the edge. feltBand / feltBandWide: as deep as an
+            edge stitch is long. feltBandRun / feltBandSmall: thin, for running
+            stitches round big and little pieces. */}
+        {[['feltBand', 1.1, 4.3], ['feltBandWide', 1.3, 5.2], ['feltBandRun', 2.2, 3.6], ['feltBandSmall', 1.1, 2.4]].map(([id, o, i]) => (
+          <filter key={id} id={id} {...BOX}>
+            <feMorphology in="SourceGraphic" operator="erode" radius={o} result="out" />
+            <feMorphology in="SourceGraphic" operator="erode" radius={i} result="in" />
+            <feComposite in="out" in2="in" operator="out" />
+          </filter>
+        ))}
 
         <filter id="feltBlush" {...BOX}>
           <feGaussianBlur stdDeviation="1.4" />
