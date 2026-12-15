@@ -80,7 +80,11 @@ body { margin: 0; }
 .home__title {
   font-family: 'Jua', sans-serif;
   font-size: 3rem;
-  margin: 0;
+  /* Jua has only one weight; the h1 default bold made the browser fake a heavier one. */
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  /* Cancel the trailing letter-space so the word stays centred. */
+  margin: 0 -0.12em 0 0;
   color: var(--felt-red);
 }
 .home__lead { margin: 8px 0 28px; }
