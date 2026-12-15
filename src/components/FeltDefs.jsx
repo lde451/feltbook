@@ -5,7 +5,7 @@
 //   flat like a felt-book page.
 // - #feltPiece: a felt piece sewn on top of another, with a smaller shadow.
 // - #floss: embroidery thread sitting on the felt (small shadow under it).
-// - #feltBand(Wide/Run/Small): turns a shape into a band set in from its
+// - #feltBandRun / #feltBandSmall: turns a shape into a band set in from its
 //   edge; used as a mask so a wide dashed stroke becomes edge stitches.
 // - #feltBlush: soft wool blush on cheeks.
 // Sticker filters use user units of the 100×100 sticker box.
@@ -100,10 +100,9 @@ export default function FeltDefs() {
           <feDropShadow dx="0.25" dy="0.45" stdDeviation="0.3" floodColor={SHADE} floodOpacity="0.38" />
         </filter>
 
-        {/* Bands set in from the edge. feltBand / feltBandWide: as deep as an
-            edge stitch is long. feltBandRun / feltBandSmall: thin, for running
-            stitches round big and little pieces. */}
-        {[['feltBand', 1.1, 4.3], ['feltBandWide', 1.3, 5.2], ['feltBandRun', 2.2, 3.6], ['feltBandSmall', 1.1, 2.4]].map(([id, o, i]) => (
+        {/* Thin bands set in from the edge, for running stitches round big
+            and little pieces. */}
+        {[['feltBandRun', 2.2, 3.6], ['feltBandSmall', 1.1, 2.4]].map(([id, o, i]) => (
           <filter key={id} id={id} {...BOX}>
             <feMorphology in="SourceGraphic" operator="erode" radius={o} result="out" />
             <feMorphology in="SourceGraphic" operator="erode" radius={i} result="in" />

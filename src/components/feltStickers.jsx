@@ -92,34 +92,27 @@ const rectPath = (x, y, w, h, r) =>
 // Paints a shape function as a felt piece.
 const fill = (shape, c) => shape({ fill: c })
 
-// Ivory stitches all the way round a piece, like the photo references.
-// By default: short chunky stitches across the edge, each starting just
-// inside it (a whip stitch). With `run`: a running stitch, short dashes
-// along the edge a little in from it (`small` for little pieces such as
-// cheeks and noses). Shapes that know their outline path (fat(), outline())
+// Ivory running stitch all the way round a piece, like the rudolph photo:
+// short dashes along the edge a little in from it, with even gaps
+// (`small` for little pieces such as cheeks and noses). Shapes that know their outline path (fat(), outline())
 // get stitches placed one by one with even length and spacing; other shapes
 // fall back to a dashed stroke masked to a band inside the edge.
 const STITCH = {
-  normal: { inset: 1.2, len: 2.6, pitch: 5.6, w: 1.45 },
-  wide: { inset: 1.4, len: 3.4, pitch: 6, w: 1.6 },
-  run: { inset: 3, len: 1.7, pitch: 6.4, w: 1.4, along: true },
-  small: { inset: 1.8, len: 0.9, pitch: 3.6, w: 1, along: true },
+  run: { inset: 3, len: 1.7, pitch: 6.4, w: 1.4 },
+  small: { inset: 1.8, len: 0.9, pitch: 3.6, w: 1 },
 }
 const BANDS = {
-  normal: ['feltBand', 4.3, 1.5, 4],
-  wide: ['feltBandWide', 5.2, 1.8, 4.4],
   run: ['feltBandRun', 3.6, 2.6, 2.5],
   small: ['feltBandSmall', 2.4, 1.9, 1.8],
 }
-export function Edge({ id, shape, c = FLOSS, wide = false, run = false, small = false, gap }) {
-  const size = small ? 'small' : run ? 'run' : wide ? 'wide' : 'normal'
+export function Edge({ id, shape, c = FLOSS, small = false, gap }) {
+  const size = small ? 'small' : 'run'
   if (shape.d) {
     const st = STITCH[size]
     const d = stitchPath(shape.d, {
       inset: st.inset - (shape.grow ?? 0),
       len: st.len,
       pitch: gap ? st.len + gap : st.pitch,
-      across: !st.along,
       smooth: Math.max(1.2, shape.grow ?? 0),
     })
     return <path d={d} fill="none" stroke={c} strokeWidth={st.w} strokeLinecap="round" filter="url(#floss)" />
@@ -200,7 +193,7 @@ export function Eyes({ pts, r = 2.6 }) {
 const Piece = ({ children }) => <g filter="url(#feltPiece)">{children}</g>
 
 // A felt piece of colour c sewn on top, with its own stitches round it
-// (see Edge: run / small / wide). `base` is the bottom piece: no extra shadow.
+// (see Edge; `small` for little pieces). `base` is the bottom piece: no extra shadow.
 function Sewn({ shape, c, th = flossFor(c), base = false, ...stitch }) {
   return (
     <>
@@ -303,9 +296,9 @@ function FeltBow({ c, cx = 50, cy = 50, k = 1 }) {
     ))
   return (
     <g transform={t}>
-      {sides(() => <Sewn shape={tail} c={c} th={th} run />)}
-      {sides(() => <Sewn shape={loop} c={c} th={th} run />)}
-      <Sewn shape={rrect(39, 33, 22, 25, 9)} c={c} th={th} run />
+      {sides(() => <Sewn shape={tail} c={c} th={th} />)}
+      {sides(() => <Sewn shape={loop} c={c} th={th} />)}
+      <Sewn shape={rrect(39, 33, 22, 25, 9)} c={c} th={th} />
     </g>
   )
 }
@@ -378,7 +371,7 @@ export const CHRISTMAS_A = {
         <Sewn shape={fat(STOCKING, 4)} c={c} base />
         <Crosses pts={[[46, 44], [58, 60], [74, 80]]} />
         <Yarn pts={[[40, 62, GOLD], [62, 78, GOLD]]} />
-        <Sewn shape={rrect(23, 7, 50, 20, 9)} c={CREAM} run />
+        <Sewn shape={rrect(23, 7, 50, 20, 9)} c={CREAM} />
         <Yarn pts={[[48, 17, BERRY_RED]]} r={3} />
       </>
     ),
@@ -405,11 +398,11 @@ export const CHRISTMAS_A = {
     draw: (c) => (
       <>
         <Sewn shape={rrect(14, 42, 72, 50, 6)} c={c} th={FLOSS} base />
-        <Sewn shape={rrect(43, 44, 14, 48, 1)} c={GOLD} th={FLOSS} run />
+        <Sewn shape={rrect(43, 44, 14, 48, 1)} c={GOLD} th={FLOSS} />
         <Sewn shape={rrect(9, 30, 82, 17, 5)} c={c} th={FLOSS} />
-        <Sewn shape={rrect(43, 30, 14, 17, 1)} c={GOLD} th={FLOSS} run />
-        <Sewn shape={ell(36, 20, 13, 8.5, -20)} c={GOLD} th={FLOSS} run />
-        <Sewn shape={ell(64, 20, 13, 8.5, 20)} c={GOLD} th={FLOSS} run />
+        <Sewn shape={rrect(43, 30, 14, 17, 1)} c={GOLD} th={FLOSS} />
+        <Sewn shape={ell(36, 20, 13, 8.5, -20)} c={GOLD} th={FLOSS} />
+        <Sewn shape={ell(64, 20, 13, 8.5, 20)} c={GOLD} th={FLOSS} />
         <Yarn pts={[[50, 25, '#d29e35']]} r={5} />
         <Crosses pts={[[27, 66], [73, 66]]} />
       </>
@@ -435,7 +428,7 @@ export const CHRISTMAS_B = {
       return (
         <>
           <Sewn shape={fat(HEART, 2)} c={c} base />
-          <Sewn shape={fat(inner, 2)} c={deep} th={FLOSS} run />
+          <Sewn shape={fat(inner, 2)} c={deep} th={FLOSS} />
         </>
       )
     },
@@ -448,7 +441,7 @@ export const CHRISTMAS_B = {
         <Sewn shape={fat(MITTEN, 4)} c={c} base />
         <Crosses pts={[[44, 34], [60, 50]]} />
         <Yarn pts={[[58, 30, BERRY_RED], [42, 56, BERRY_RED]]} />
-        <Sewn shape={rrect(21, 73, 60, 21, 9)} c={CREAM} run />
+        <Sewn shape={rrect(21, 73, 60, 21, 9)} c={CREAM} />
       </>
     ),
   },
@@ -471,8 +464,8 @@ export const CHRISTMAS_B = {
     draw: (c) => (
       <>
         <Sewn shape={rrect(41, 8, 18, 13, 3)} c={GOLD} th={FLOSS} small />
-        <Sewn shape={circ(50, 57, 38)} c={c} base wide />
-        <Sewn shape={fat(starPath(50, 58, 17, 8), 5)} c={GOLD} th={FLOSS} run />
+        <Sewn shape={circ(50, 57, 38)} c={c} base />
+        <Sewn shape={fat(starPath(50, 58, 17, 8), 5)} c={GOLD} th={FLOSS} />
         <Crosses pts={[[28, 42], [72, 40], [26, 70], [74, 72], [50, 84]]} r={2} w={1.2} />
       </>
     ),
@@ -489,8 +482,8 @@ export const CHRISTMAS_B = {
         <Piece>
           <path d="M50 33 L64 36.5 Q65 38 64 39 L50 40.5 Z" fill="#ec8c3a" stroke="#ec8c3a" strokeWidth="2" strokeLinejoin="round" />
         </Piece>
-        <Sewn shape={fat('M56 54 L67 53 L70 76 L61 77 Z', 2)} c={c} run />
-        <Sewn shape={fat('M29 47 C40 53 60 53 71 47 L72 55 C60 62 40 62 28 55 Z', 2)} c={c} run />
+        <Sewn shape={fat('M56 54 L67 53 L70 76 L61 77 Z', 2)} c={c} />
+        <Sewn shape={fat('M29 47 C40 53 60 53 71 47 L72 55 C60 62 40 62 28 55 Z', 2)} c={c} />
         <Yarn pts={[[50, 68, c], [50, 80, c]]} />
       </>
     ),
@@ -510,7 +503,7 @@ export const CHRISTMAS_B = {
         <>
           {leaves.map(([t, col], i) => (
             <g key={i} transform={t}>
-              <Sewn shape={leaf} c={col} th={FLOSS} run base={i === 0} />
+              <Sewn shape={leaf} c={col} th={FLOSS} base={i === 0} />
               <Line d="M6 0 H36" c={FLOSS} w="1.2" />
             </g>
           ))}
@@ -550,7 +543,7 @@ export const EXTRA_STICKERS = {
     draw: (c) => (
       <>
         <Line d="M34 58 Q38 34 60 14 M66 54 Q64 34 60 14" c="#6b7d3a" w="3.6" />
-        <Sewn shape={ell(74, 16, 14, 7.5, -20)} c={LEAF_GREEN} th={FLOSS} run />
+        <Sewn shape={ell(74, 16, 14, 7.5, -20)} c={LEAF_GREEN} th={FLOSS} />
         <Sewn shape={circ(34, 70, 19)} c={c} th={FLOSS} base />
         <Sewn shape={circ(68, 66, 19)} c={c} th={FLOSS} />
       </>
@@ -563,7 +556,7 @@ export const EXTRA_STICKERS = {
     draw: (c) => (
       <>
         <Line d="M50 32 Q49 18 54 9" c={STEM_BROWN} w="4.5" />
-        <Sewn shape={ell(67, 18, 13.5, 7, -25)} c={LEAF_GREEN} th={FLOSS} run />
+        <Sewn shape={ell(67, 18, 13.5, 7, -25)} c={LEAF_GREEN} th={FLOSS} />
         <Sewn shape={fat(APPLE, 2)} c={c} th={FLOSS} base />
         <Crosses pts={[[62, 56], [40, 70]]} />
       </>
@@ -580,7 +573,7 @@ export const EXTRA_STICKERS = {
         <>
           <Sewn shape={rrect(16, 44, 68, 46, 7)} c="#e9c08e" th={FLOSS} base />
           <Sewn shape={rrect(16, 68, 68, 7, 1)} c={CREAM} th={tone(CREAM)} small />
-          <Sewn shape={fat(icing, 1.5)} c={c} run />
+          <Sewn shape={fat(icing, 1.5)} c={c} />
           <Sewn shape={rrect(46, 16, 8, 22, 2.5)} c={SKY} th={FLOSS} small />
           <Piece>
             <path d="M50 3 Q57 10 50 15 Q43 10 50 3 Z" fill="#f6c35a" stroke="#f6c35a" strokeWidth="1.5" strokeLinejoin="round" />
@@ -598,7 +591,7 @@ export const EXTRA_STICKERS = {
       <>
         <Sewn shape={fat('M22 58 H78 L69 92 H31 Z', 4)} c={c} base />
         <Line d="M38 64 L40 86 M50 64 V86 M62 64 L60 86" c={flossFor(c)} w="1.3" />
-        <Sewn shape={fat(FROSTING, 3)} c={CREAM} run />
+        <Sewn shape={fat(FROSTING, 3)} c={CREAM} />
         <Line d="M30 50 L35 52 M44 38 L48 35 M57 48 L60 52 M64 40 L69 39 M40 54 L45 55" c={ROSE} w="1.8" />
         <Line d="M50 22 Q52 14 58 10" c="#5f7d3a" w="2.4" />
         <Yarn pts={[[50, 26, BERRY_RED]]} r={6} />
@@ -630,7 +623,7 @@ export const EXTRA_STICKERS = {
       const band = (R) => `M${50 - R} 74 A${R} ${R} 0 0 1 ${50 + R} 74 H${50 + R - 8.5} A${R - 8.5} ${R - 8.5} 0 0 0 ${50 - R + 8.5} 74 Z`
       const cloud = (dx) => (
         <g transform={`translate(${dx} 50) scale(0.38)`}>
-          <Sewn shape={fat(CLOUD, 3)} c={CREAM} th={tone(CREAM)} wide />
+          <Sewn shape={fat(CLOUD, 3)} c={CREAM} th={tone(CREAM)} />
         </g>
       )
       return (
@@ -683,7 +676,7 @@ export const EXTRA_STICKERS = {
       return (
         <>
           <Sewn shape={fat(scallop(50, 52, 22, 5, 15.3, -54, true), 3)} c={c} base />
-          <Sewn shape={circ(50, 52, 12.5)} c={centre} th={FLOSS} run />
+          <Sewn shape={circ(50, 52, 12.5)} c={centre} th={FLOSS} />
         </>
       )
     },
@@ -699,7 +692,7 @@ export const EXTRA_STICKERS = {
           <Line d="M52 56 Q58 76 70 92" c={c} w="5.5" />
           {[45, 135, 225, 315].map((a, i) => (
             <g key={a} transform={`rotate(${a} 50 50) translate(50 50) scale(0.42) translate(-50 -88)`}>
-              <Sewn shape={leaf} c={c} th={FLOSS} base={i === 0} wide />
+              <Sewn shape={leaf} c={c} th={FLOSS} base={i === 0} />
             </g>
           ))}
           <Yarn pts={[[50, 50, FLOSS]]} r={2.6} />
@@ -713,7 +706,7 @@ export const EXTRA_STICKERS = {
     color: '#c8403f',
     draw: (c) => (
       <>
-        <Sewn shape={fat('M37 58 Q33 84 39 92 H61 Q67 84 63 58 Z', 2)} c={CREAM} base run />
+        <Sewn shape={fat('M37 58 Q33 84 39 92 H61 Q67 84 63 58 Z', 2)} c={CREAM} base />
         <Sewn shape={fat('M8 60 Q8 16 50 14 Q92 16 92 60 Q92 66 85 66 H15 Q8 66 8 60 Z', 3)} c={c} th={FLOSS} />
         <Piece>
           <g fill={CREAM}>
@@ -773,8 +766,8 @@ export const EXTRA_STICKERS = {
       <>
         <Sewn shape={fat('M34 22 L82 12 V26 L34 36 Z', 2)} c={c} th={FLOSS} base small />
         <path d="M37 26 V74 M79 18 V66" stroke={c} strokeWidth="6" strokeLinecap="round" />
-        <Sewn shape={ell(28, 76, 12.5, 9.5, -20)} c={c} th={FLOSS} run />
-        <Sewn shape={ell(70, 68, 12.5, 9.5, -20)} c={c} th={FLOSS} run />
+        <Sewn shape={ell(28, 76, 12.5, 9.5, -20)} c={c} th={FLOSS} />
+        <Sewn shape={ell(70, 68, 12.5, 9.5, -20)} c={c} th={FLOSS} />
         <Crosses pts={[[14, 46], [92, 42]]} r={2.2} c={GOLD} w={1.3} />
       </>
     ),
@@ -829,7 +822,7 @@ export const EXTRA_STICKERS = {
     draw: (c) => (
       <>
         <Sewn shape={fat(SANTA_HAT, 3)} c={c} th={FLOSS} base />
-        <Sewn shape={circ(81, 31, 8.5)} c={CREAM} run />
+        <Sewn shape={circ(81, 31, 8.5)} c={CREAM} />
         <Sewn shape={fat(BEARD, 4)} c={CREAM} />
         <Sewn shape={ell(50, 54, 20, 12.5)} c={SKIN} th={FLOSS} small />
         <Eyes pts={[[42, 52], [58, 52]]} r={2.4} />
@@ -837,7 +830,7 @@ export const EXTRA_STICKERS = {
         <Sewn shape={ell(41, 65, 10, 5.5, 14)} c={CREAM} small />
         <Sewn shape={ell(59, 65, 10, 5.5, -14)} c={CREAM} small />
         <Sewn shape={circ(50, 61, 4.6)} c="#ef9a86" th={FLOSS} small />
-        <Sewn shape={rrect(17, 33, 66, 15, 7.5)} c={CREAM} run />
+        <Sewn shape={rrect(17, 33, 66, 15, 7.5)} c={CREAM} />
       </>
     ),
   },
@@ -849,9 +842,9 @@ export const EXTRA_STICKERS = {
     draw: (c) => (
       <>
         <Line d="M24 78 V87 M60 78 V87 M8 87 H70 Q86 87 88 74" c={GOLD} w="3.2" />
-        <Sewn shape={ell(28, 44, 12, 14)} c="#b88d68" th={FLOSS} run />
+        <Sewn shape={ell(28, 44, 12, 14)} c="#b88d68" th={FLOSS} />
         <Line d="M23 31 Q28 28 33 31" c={STEM_BROWN} w="2" />
-        <Sewn shape={circ(52, 46, 15)} c={c} th={FLOSS} run />
+        <Sewn shape={circ(52, 46, 15)} c={c} th={FLOSS} />
         <Sewn shape={circ(53, 27, 9)} c={SKIN} th={FLOSS} small />
         <Sewn shape={ell(53, 33, 8.5, 6)} c={CREAM} small />
         <Eyes pts={[[50, 25], [56, 25]]} r={1.4} />
@@ -872,11 +865,11 @@ export const EXTRA_STICKERS = {
       <>
         {[1, -1].map((m) => (
           <g key={m} transform={m === 1 ? undefined : 'translate(100 0) scale(-1 1)'}>
-            <Sewn shape={fat(ANTLER, 3)} c="#5a3826" th={FLOSS} run />
-            <Sewn shape={fat(RUDOLPH_EAR, 2)} c={c} th={FLOSS} run />
+            <Sewn shape={fat(ANTLER, 3)} c="#5a3826" th={FLOSS} />
+            <Sewn shape={fat(RUDOLPH_EAR, 2)} c={c} th={FLOSS} />
           </g>
         ))}
-        <Sewn shape={fat(RUDOLPH_HEAD, 2)} c={c} th={FLOSS} run />
+        <Sewn shape={fat(RUDOLPH_HEAD, 2)} c={c} th={FLOSS} />
         <Eyes pts={[[39.6, 58.7], [60.4, 58.7]]} r={2.2} />
         <Cheeks pts={[[33, 69.2], [67, 69.2]]} r={5} />
         <Sewn shape={circ(50, 69, 8)} c="#c62f2f" th={FLOSS} small />
@@ -948,8 +941,8 @@ export const EXTRA_STICKERS = {
       <>
         <Sewn shape={fat(FLOPPY_HAT, 3)} c={c} th={FLOSS} base />
         <Crosses pts={[[38, 52], [56, 32], [32, 64]]} />
-        <Sewn shape={circ(82, 48, 11)} c={CREAM} run />
-        <Sewn shape={rrect(6, 67, 88, 24, 12)} c={CREAM} run />
+        <Sewn shape={circ(82, 48, 11)} c={CREAM} />
+        <Sewn shape={rrect(6, 67, 88, 24, 12)} c={CREAM} />
       </>
     ),
   },
