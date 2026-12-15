@@ -11,8 +11,8 @@ import { useId } from 'react'
 // different amount, 0–2 kinks per edge where the scissors changed direction,
 // sometimes one corner snipped off, and the whole scrap turned up to 12° on
 // its own, like a letter cut out of a magazine.
-// Centres follow Coiny's advance widths with a 16-unit gap, so the white
-// pieces stay apart.
+// Centres follow Coiny's advance widths with a 16-unit gap, so the scraps
+// only overlap a little.
 const RED = '#c8403f'
 const GREEN = '#2f6b4f'
 const LETTERS = [
