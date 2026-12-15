@@ -6,6 +6,7 @@
 // user picks. The filters used here live in FeltDefs.jsx.
 
 import { stitchPath } from './stitchPath.js'
+import { PHOTO_STICKERS } from './photoStickers.js'
 
 // ---- Colours ----
 export const CREAM = '#f8f1e3'
@@ -187,6 +188,56 @@ export function Eyes({ pts, r = 2.6 }) {
   )
 }
 
+// Round ivory thread for a list of straight stitches [x1, y1, x2, y2, width]:
+// a body, a faint shade along its lower side and a sheen along its top.
+function Threads({ segs, c = FLOSS }) {
+  return (
+    <g fill="none" strokeLinecap="round" filter="url(#floss)">
+      {segs.map(([x1, y1, x2, y2, w], i) => {
+        const d = `M${x1} ${y1}L${x2} ${y2}`
+        return (
+          <g key={i}>
+            <path d={d} stroke={c} strokeWidth={w} />
+            <path d={d} stroke="#000" strokeOpacity="0.1" strokeWidth={w * 0.5} transform="translate(0.18 0.24)" />
+            <path d={d} stroke="#fff" strokeOpacity="0.55" strokeWidth={w * 0.38} transform="translate(-0.14 -0.18)" />
+          </g>
+        )
+      })}
+    </g>
+  )
+}
+
+// A sticker traced from a reference photo (photoStickers.js), in colour c.
+// Its thread is the photo's creamier ivory.
+const PHOTO_FLOSS = '#f1e6cf'
+function PhotoSticker({ data, c }) {
+  return (
+    <>
+      {data.pieces.map(({ d, circle, fill: f }, i) => {
+        const col = f === 'main' ? c : f
+        const el = circle ? <circle cx={circle[0]} cy={circle[1]} r={circle[2]} fill={col} /> : <path d={d} fill={col} />
+        return i === 0 ? <g key={i}>{el}</g> : <Piece key={i}>{el}</Piece>
+      })}
+      <Threads segs={data.stitches} c={PHOTO_FLOSS} />
+      {data.balls.length > 0 && (
+        <g filter="url(#feltPiece)">
+          {data.balls.map(({ cx, cy, r, fill: f }) => (
+            <circle key={`${cx}${cy}`} cx={cx} cy={cy} r={r} fill={f} />
+          ))}
+        </g>
+      )}
+      <Threads segs={data.crosses} c={PHOTO_FLOSS} />
+      {data.lines.map(({ d, w }, i) => (
+        <g key={i} fill="none" strokeLinecap="round" strokeLinejoin="round" filter="url(#floss)">
+          <path d={d} stroke={PHOTO_FLOSS} strokeWidth={w} />
+          <path d={d} stroke="#fff" strokeOpacity="0.5" strokeWidth={w * 0.38} transform="translate(-0.14 -0.18)" />
+        </g>
+      ))}
+      {data.eyes.length > 0 && <Eyes pts={data.eyes.map(([x, y]) => [x, y])} r={data.eyes[0][2]} />}
+    </>
+  )
+}
+
 // A felt piece sewn on top: shaded edge and a small shadow underneath.
 const Piece = ({ children }) => <g filter="url(#feltPiece)">{children}</g>
 
@@ -236,8 +287,6 @@ const rrect = (x, y, w, h, r) => outline(rectPath(x, y, w, h, r))
 
 export const HEART = 'M50 88 C20 66 8 50 8 32 C8 18 18 10 30 10 C40 10 46 16 50 24 C54 16 60 10 70 10 C82 10 92 18 92 32 C92 50 80 66 50 88 Z'
 
-// Three-tier tree (grown by fat(_, 7) into soft, rounded corners).
-const TREE = 'M50 10 L66 29 L62 31.5 L73.5 51.5 L67 54 L78.5 78.5 H21.5 L33 54 L26.5 51.5 L38 31.5 L34 29 Z'
 const STOCKING = 'M30 20 H66 V50 C66 58 70 62 76 65 L82 68 C94 74 94 90 82 93 C76 95 70 94 62 90 L38 78 C26 72 24 62 28 54 Z'
 const MITTEN = 'M28 80 V46 C28 22 38 12 52 12 C66 12 74 24 74 40 V50 C78 44 84 42 88 45 C94 50 92 60 86 66 L74 78 V80 Z'
 const BELL =
@@ -252,14 +301,6 @@ const APPLE = 'M50 30 C40 22 18 22 14 44 C10 66 28 92 42 90 C46 89 48 87 50 87 C
 const SPARKLE = 'M50 8 Q54 46 92 50 Q54 54 50 92 Q46 54 8 50 Q46 46 50 8 Z'
 // Crescent: circle (50, 52) r 40 minus circle (66, 40) r 32.
 const MOON = 'M50.5 12 A40 40 0 1 0 88.54 62.72 A32 32 0 1 1 50.5 12 Z'
-// Egg-shaped reindeer face, a little wider below.
-const RUDOLPH_HEAD = 'M50 33 C66 33 77 47 77 64 C77 81 65 92 50 92 C35 92 23 81 23 64 C23 47 34 33 50 33 Z'
-// Left ear: a leaf with its point out to the side.
-const RUDOLPH_EAR = 'M10 34 C17 31 28 33 34 41 C30 48 20 50 15 45 C12 42 10.5 38 10 34 Z'
-// Left antler, a mitten of two round lobes on a stem (mirrored for the right).
-const ANTLER = 'M42 41 C40 33 37.5 27 37 19 C37 11 33 6.5 29 6.5 C25 6.5 22.5 10 23 15 L23.5 19.5 C21 16 16 15.5 14 18.5 C12 21.5 13.5 25.5 17 27.5 C22 30 27 31 30 34 L34 41 Z'
-const GINGERBREAD =
-  'M50 7.5 C59.5 7.5 66 14.5 66 22.5 C66 28.5 63 33 59 35.5 C64 36.5 72 36.5 79 37 C84 37.5 87 41 87 45 C87 49.5 83.5 52.5 79 52.5 L68 52 C67.5 58 67 63 68 67 L76 84 C78 89 75 93 70 93 C66 93 63 91 61 88 L52.5 75 C51.5 73.5 48.5 73.5 47.5 75 L39 88 C37 91 34 93 30 93 C25 93 22 89 24 84 L32 67 C33 63 32.5 58 32 52 L21 52.5 C16.5 52.5 13 49.5 13 45 C13 41 16 37.5 21 37 C28 36.5 36 36.5 41 35.5 C37 33 34 28.5 34 22.5 C34 14.5 40.5 7.5 50 7.5 Z'
 const SANTA_HAT = 'M24 40 C26 20 40 8 58 8 C72 8 80 17 84 28 C80 32 77 36 76 40 Z'
 const BEARD = 'M22 44 C18 64 30 86 50 95 C70 86 82 64 78 44 Z'
 const FLOPPY_HAT = 'M12 74 C14 44 34 18 60 14 C76 12 88 22 86 38 L80 46 C78 36 72 32 66 34 C62 50 70 62 84 72 Z'
@@ -310,25 +351,9 @@ function FeltBow({ c, cx = 50, cy = 50, k = 1 }) {
 export const CHRISTMAS_A = {
   tree: {
     name: '트리',
-    color: '#2e5f33',
-    // Like the photo: one green piece in three tiers on a brown trunk,
-    // yarn-ball ornaments and ivory cross stitches.
-    draw: (c) => (
-      <>
-        <Sewn shape={rrect(40, 76, 20, 18.5, 2.5)} c="#6b4030" />
-        <Sewn shape={fat(TREE, 7)} c={c} th={FLOSS} base />
-        <Yarn
-          pts={[
-            [50.4, 19, BERRY_RED],
-            [41.8, 41, GOLD],
-            [60.6, 46.4, BERRY_RED],
-            [35.4, 67, BERRY_RED],
-            [70, 74, GOLD],
-          ]}
-        />
-        <Crosses pts={[[54, 29.4], [47, 53.8], [62.9, 66.3]]} />
-      </>
-    ),
+    color: PHOTO_STICKERS.tree.main,
+    // Traced from the reference photo.
+    draw: (c) => <PhotoSticker data={PHOTO_STICKERS.tree} c={c} />,
   },
   star: {
     name: '별',
@@ -856,58 +881,16 @@ export const EXTRA_STICKERS = {
   rudolph: {
     name: '루돌프',
     group: 'christmas',
-    color: '#cbb08f',
-    // Like the photo: an egg-shaped face over two mitten antlers and leaf
-    // ears, a red felt nose and pink felt cheeks, all with running stitches.
-    draw: (c) => (
-      <>
-        {[1, -1].map((m) => (
-          <g key={m} transform={m === 1 ? undefined : 'translate(100 0) scale(-1 1)'}>
-            <Sewn shape={fat(ANTLER, 3)} c="#5a3826" th={FLOSS} />
-            <Sewn shape={fat(RUDOLPH_EAR, 2)} c={c} th={FLOSS} />
-          </g>
-        ))}
-        <Sewn shape={fat(RUDOLPH_HEAD, 2)} c={c} th={FLOSS} />
-        <Eyes pts={[[39.6, 58.7], [60.4, 58.7]]} r={2.2} />
-        <Cheeks pts={[[33, 69.2], [67, 69.2]]} r={5} />
-        <Sewn shape={circ(50, 69, 8)} c="#c62f2f" th={FLOSS} small />
-      </>
-    ),
+    color: PHOTO_STICKERS.rudolph.main,
+    // Traced from the reference photo.
+    draw: (c) => <PhotoSticker data={PHOTO_STICKERS.rudolph} c={c} />,
   },
   gingerbread: {
     name: '진저브레드',
     group: 'christmas',
-    color: '#a65a2a',
-    // Like the photo: one ginger piece with ivory edge stitches, zigzag
-    // icing on wrists and ankles, a stitched smile and two red buttons.
-    draw: (c) => {
-      const zig = (x0, y0, x1, y1, n, h) => {
-        const len = Math.hypot(x1 - x0, y1 - y0)
-        const pts = []
-        for (let i = 0; i <= n; i++) {
-          const t = i / n
-          const k = (i % 2 ? h : -h) / len
-          pts.push(`${(x0 + (x1 - x0) * t - (y1 - y0) * k).toFixed(1)} ${(y0 + (y1 - y0) * t + (x1 - x0) * k).toFixed(1)}`)
-        }
-        return `M${pts.join(' L')}`
-      }
-      const icing = [zig(25.5, 39.5, 25.5, 51, 5, 1.6), zig(74.5, 39.5, 74.5, 51, 5, 1.6), zig(26, 79.5, 42, 85.5, 6, 1.5), zig(74, 79.5, 58, 85.5, 6, 1.5)].join(' ')
-      return (
-        <>
-          {/* One outline for the whole figure, so the edge stitches run
-              cleanly round the armpits and between the legs. */}
-          <Sewn shape={fat(GINGERBREAD, 3)} c={c} th={FLOSS} base />
-          <Line d={icing} c={FLOSS} w="1.3" />
-          <Eyes pts={[[44.5, 21.5], [55.5, 21.5]]} r={1.9} />
-          <Line d="M44 26.5 Q50 31.5 56 26.5" c={FLOSS} w="1.3" />
-          <Piece>
-            <circle cx="50" cy="45" r="3.3" fill={BERRY_RED} />
-            <circle cx="50" cy="55" r="3.3" fill={BERRY_RED} />
-          </Piece>
-          <Crosses pts={[[50, 45], [50, 55]]} r={1.3} w={0.8} />
-        </>
-      )
-    },
+    color: PHOTO_STICKERS.gingerbread.main,
+    // Traced from the reference photo.
+    draw: (c) => <PhotoSticker data={PHOTO_STICKERS.gingerbread} c={c} />,
   },
   wreath: {
     name: '리스',
