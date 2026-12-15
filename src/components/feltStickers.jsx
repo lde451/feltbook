@@ -115,7 +115,14 @@ export function Edge({ id, shape, c = FLOSS, small = false, gap }) {
       pitch: gap ? st.len + gap : st.pitch,
       smooth: Math.max(1.2, shape.grow ?? 0),
     })
-    return <path d={d} fill="none" stroke={c} strokeWidth={st.w} strokeLinecap="round" filter="url(#floss)" />
+    // Round thread: a slightly shaded body with a soft sheen along its top.
+    return (
+      <g fill="none" strokeLinecap="round" filter="url(#floss)">
+        <path d={d} stroke={c} strokeWidth={st.w} />
+        <path d={d} stroke="#000" strokeOpacity="0.1" strokeWidth={st.w * 0.5} transform="translate(0.18 0.24)" />
+        <path d={d} stroke="#fff" strokeOpacity="0.55" strokeWidth={st.w * 0.38} transform="translate(-0.14 -0.18)" />
+      </g>
+    )
   }
   const [band, inner, len, g0] = BANDS[size]
   // The band lies within inner + 0.6 of the path; no wider, or stitches
@@ -155,21 +162,12 @@ function Crosses({ pts, c = FLOSS, r = 2.4, w = 1.4 }) {
   return <Line d={d} c={c} w={w} />
 }
 
-// Little balls of coiled yarn, as sewn-on ornaments.
+// Little felt balls, as sewn-on ornaments.
 function Yarn({ pts, r = 2.8 }) {
   return (
     <g filter="url(#feltPiece)">
       {pts.map(([x, y, col]) => (
-        <g key={`${x}${y}`}>
-          <circle cx={x} cy={y} r={r} fill={col} />
-          <path
-            d={`M${x} ${y} m-0.4 0 a0.6 0.6 0 1 1 1.2 0 a1.3 1.3 0 1 1 -2.6 0 a1.9 1.9 0 1 1 3.8 0`}
-            fill="none"
-            stroke="#000"
-            strokeOpacity="0.16"
-            strokeWidth="0.45"
-          />
-        </g>
+        <circle key={`${x}${y}`} cx={x} cy={y} r={r} fill={col} />
       ))}
     </g>
   )
@@ -312,7 +310,7 @@ function FeltBow({ c, cx = 50, cy = 50, k = 1 }) {
 export const CHRISTMAS_A = {
   tree: {
     name: '트리',
-    color: '#30693d',
+    color: '#2e5f33',
     // Like the photo: one green piece in three tiers on a brown trunk,
     // yarn-ball ornaments and ivory cross stitches.
     draw: (c) => (

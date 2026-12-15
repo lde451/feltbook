@@ -1,7 +1,9 @@
+import feltTexture from '../assets/felt-texture.jpg?inline'
+
 // Shared SVG filters, rendered once at the app root.
 // - #felt: flat shapes get a felt-fibre texture (photo frames).
 // - #feltSticker: a whole felt sticker: slightly fuzzy hand-cut edge, fine
-//   matte wool texture, a few stray fibres, and a soft shadow (see FeltSheet):
+//   felt fibre texture from the reference photo, a few stray fibres, and a soft shadow (see FeltSheet):
 //   flat like a felt-book page.
 // - #feltPiece: a felt piece sewn on top of another, with a smaller shadow.
 // - #floss: embroidery thread sitting on the felt (small shadow under it).
@@ -9,6 +11,8 @@
 //   edge; used as a mask so a wide dashed stroke becomes edge stitches.
 // - #feltBlush: soft wool blush on cheeks.
 // Sticker filters use user units of the 100×100 sticker box.
+// Size of one felt texture tile, in sticker units (matches the photo's scale).
+const TEX = 16
 const BOX = { filterUnits: 'userSpaceOnUse', x: -14, y: -14, width: 130, height: 130 }
 const SHADE = '#3a2216'
 
@@ -55,15 +59,16 @@ export default function FeltDefs() {
           <feTurbulence type="fractalNoise" baseFrequency="0.35" numOctaves="2" seed="4" result="warp" />
           <feDisplacementMap in="SourceGraphic" in2="warp" scale="0.7" xChannelSelector="R" yChannelSelector="G" result="cut" />
           <feColorMatrix in="cut" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="a" />
-          {/* Mottled wool: soft blotches plus fine fibres, mixed in with soft light. */}
-          <feTurbulence type="fractalNoise" baseFrequency="0.12" numOctaves="2" seed="9" result="blotch" />
-          <feTurbulence type="fractalNoise" baseFrequency="1.8" numOctaves="2" seed="3" result="fibre" />
-          <feComposite in="blotch" in2="fibre" operator="arithmetic" k2="0.15" k3="0.85" result="n" />
-          <feColorMatrix in="n" type="matrix" values="0.8 0 0 0 0.1  0.8 0 0 0 0.1  0.8 0 0 0 0.1  0 0 0 0 1" result="grain" />
-          <feBlend in="grain" in2="cut" mode="soft-light" result="woolAll" />
+          {/* Real felt: a grey tile of fibre texture taken from the reference
+              photo (each pixel = its brightness / the local average, stored
+              as 0.5 + (ratio - 1) / 2), tiled and multiplied into the felt
+              colour, so any colour the user picks gets the same felt. */}
+          <feImage href={feltTexture} x="0" y="0" width={TEX} height={TEX} preserveAspectRatio="none" result="texTile" />
+          <feTile in="texTile" result="tex" />
+          <feComposite in="cut" in2="tex" operator="arithmetic" k1="2" result="woolAll" />
           <feComposite in="woolAll" in2="a" operator="in" result="wool" />
           {/* Stray fibres: a faint fuzz of the same colours just outside the edge. */}
-          <feGaussianBlur in="cut" stdDeviation="0.7" result="fuzzBlur" />
+          <feGaussianBlur in="cut" stdDeviation="0.45" result="fuzzBlur" />
           <feTurbulence type="turbulence" baseFrequency="1.6 0.9" numOctaves="1" seed="2" result="fibreNoise" />
           <feColorMatrix in="fibreNoise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.6 1.5" result="fibreMask" />
           <feComposite in="fuzzBlur" in2="fibreMask" operator="in" result="fuzz" />
