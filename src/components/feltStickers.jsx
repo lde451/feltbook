@@ -213,9 +213,11 @@ const PHOTO_FLOSS = '#f1e6cf'
 function PhotoSticker({ data, c }) {
   return (
     <>
-      {data.pieces.map(({ d, circle, fill: f }, i) => {
+      {data.pieces.map(({ d, circle, fill: f, tint }, i) => {
         const col = f === 'main' ? c : f
-        const el = circle ? <circle cx={circle[0]} cy={circle[1]} r={circle[2]} fill={col} /> : <path d={d} fill={col} fillRule="evenodd" />
+        // tint: lighten (+) or darken (-) a piece of the user's colour, e.g. the letter's flap
+        const shade = tint ? <path d={d} fill={tint > 0 ? '#fff' : '#000'} fillOpacity={Math.abs(tint)} /> : null
+        const el = circle ? <circle cx={circle[0]} cy={circle[1]} r={circle[2]} fill={col} /> : <>{<path d={d} fill={col} fillRule="evenodd" />}{shade}</>
         return i === 0 ? <g key={i}>{el}</g> : <Piece key={i}>{el}</Piece>
       })}
       <Threads segs={data.stitches} c={PHOTO_FLOSS} />
