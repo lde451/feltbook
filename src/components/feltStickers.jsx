@@ -175,13 +175,13 @@ function Yarn({ pts, r = 2.8 }) {
 }
 
 // Black bead eyes with a tiny glint.
-export function Eyes({ pts, r = 2.6 }) {
+export function Eyes({ pts, r = 2.6, glint = true }) {
   return (
     <g filter="url(#floss)">
-      {pts.map(([x, y]) => (
+      {pts.map(([x, y, rr = r]) => (
         <g key={`${x}${y}`}>
-          <circle cx={x} cy={y} r={r} fill={INK} />
-          <circle cx={x - r * 0.35} cy={y - r * 0.38} r={r * 0.32} fill="#fff" opacity="0.85" />
+          <circle cx={x} cy={y} r={rr} fill={INK} />
+          {glint && <circle cx={x - rr * 0.35} cy={y - rr * 0.38} r={rr * 0.32} fill="#fff" opacity="0.85" />}
         </g>
       ))}
     </g>
@@ -241,6 +241,7 @@ function PhotoSticker({ data, c }) {
         </g>
       )}
       {data.eyes.length > 0 && <Eyes pts={data.eyes.map(([x, y]) => [x, y])} r={data.eyes[0][2]} />}
+      {data.dots?.length > 0 && <Eyes pts={data.dots} glint={false} />}
     </>
   )
 }
