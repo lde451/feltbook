@@ -94,6 +94,20 @@ function photoBox(size, bw, bh, c) {
 
 // Natural size of an image URL, cached so thumbnails and the viewer don't reload it.
 const sizes = new Map()
+
+// Fills the cache ahead of a one-off render (the story image), which cannot wait for useImageSize.
+export function loadImageSize(url) {
+  if (sizes.has(url)) return Promise.resolve(sizes.get(url))
+  return new Promise((resolve) => {
+    const img = new Image()
+    img.onload = () => {
+      sizes.set(url, { w: img.naturalWidth, h: img.naturalHeight })
+      resolve(sizes.get(url))
+    }
+    img.onerror = () => resolve(undefined)
+    img.src = url
+  })
+}
 function useImageSize(url) {
   const [, rerender] = useState(0)
   useEffect(() => {
