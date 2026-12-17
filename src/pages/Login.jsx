@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { supabase, supabaseReady } from '../lib/supabase.js'
 import { useAuth } from '../lib/auth.jsx'
+import FeltLogo from '../components/FeltLogo.jsx'
 import { PRIVACY_VERSION, TERMS_VERSION } from '../lib/legal.js'
 import { CollectionTable, LegalLinks, REFUSAL } from './Legal.jsx'
 
@@ -71,7 +72,7 @@ export default function Login() {
   return (
     <main className="felt-bg felt-bg--green home">
       <form className="felt-card stitched home__card auth" onSubmit={submit}>
-        <h1 className="home__title">펠트북</h1>
+        <h1 className="home__title"><FeltLogo /></h1>
         <p className="home__lead">
           {startNew
             ? mode === 'login'

@@ -1,5 +1,6 @@
 import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom'
 import FeltDefs from './components/FeltDefs.jsx'
+import FeltLogo from './components/FeltLogo.jsx'
 import Editor from './pages/Editor.jsx'
 import Viewer from './pages/Viewer.jsx'
 import Login from './pages/Login.jsx'
@@ -12,7 +13,7 @@ function Home() {
   return (
     <main className="felt-bg felt-bg--green home">
       <section className="felt-card stitched home__card">
-        <h1 className="home__title">펠트북</h1>
+        <h1 className="home__title"><FeltLogo /></h1>
         <p className="home__lead">한 땀 한 땀 꾸미는 우리만의 포토북</p>
         <Link className="felt-button stitched" to={session ? '/books' : '/login'}>
           펠트북 만들기

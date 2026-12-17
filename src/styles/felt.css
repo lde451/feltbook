@@ -78,13 +78,33 @@ body { margin: 0; }
   text-align: center;
 }
 .home__title {
-  font-family: 'Jua', sans-serif;
-  font-size: 3rem;
-  margin: 0;
-  color: var(--felt-red);
+  width: min(300px, 100%);
+  margin: 0 auto;
+}
+.home__title svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
 }
 .home__lead { margin: 8px 0 28px; }
 .home .felt-button {
   display: inline-block;
   text-decoration: none;
+  /* Chunky hand-drawn lettering instead of Jua, which reads as a stock UI font. */
+  font-family: 'Dongle', 'Jua', sans-serif;
+  font-weight: 700;
+  font-size: 1.9rem;
+  line-height: 1;
+  padding: 12px 30px 10px;
+  /* A cut piece of felt: darker edge, thick layered shadow and a white running stitch. */
+  border: 2px solid #9e2c2c;
+  box-shadow: 0 4px 0 #8f2626, 0 8px 14px rgba(60, 30, 20, 0.25);
+  --stitch: rgba(255, 255, 255, 0.85);
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+.home .felt-button::after { inset: 5px; border-radius: 13px; }
+.home .felt-button:not(:disabled):active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #8f2626, 0 3px 8px rgba(60, 30, 20, 0.25);
 }
