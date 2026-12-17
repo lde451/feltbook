@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { supabase, supabaseReady } from '../lib/supabase.js'
 import { useAuth } from '../lib/auth.jsx'
+import FeltLogo from '../components/FeltLogo.jsx'
 
 const MESSAGES = {
   'Invalid login credentials': '이메일이나 비밀번호가 맞지 않습니다.',
@@ -42,7 +43,7 @@ export default function Login() {
   return (
     <main className="felt-bg felt-bg--green home">
       <form className="felt-card stitched home__card auth" onSubmit={submit}>
-        <h1 className="home__title">펠트북</h1>
+        <h1 className="home__title"><FeltLogo /></h1>
         <p className="home__lead">
           {startNew
             ? mode === 'login'
