@@ -4,7 +4,7 @@ import { supabase, supabaseReady } from '../lib/supabase.js'
 import { useAuth } from '../lib/auth.jsx'
 import FeltLogo from '../components/FeltLogo.jsx'
 import { PRIVACY_VERSION, TERMS_VERSION } from '../lib/legal.js'
-import { CollectionTable, LegalLinks, REFUSAL } from './Legal.jsx'
+import { CollectionTable, LegalLinks, PROMISE, REFUSAL } from './Legal.jsx'
 
 const AGREEMENTS = [
   { key: 'age', label: '만 14세 이상입니다' },
@@ -134,6 +134,7 @@ export default function Login() {
                 {a.details && (
                   <details className="agree__details">
                     <summary>수집 내용 보기</summary>
+                    <p className="legal__promise">{PROMISE}</p>
                     <CollectionTable />
                     <p>{REFUSAL}</p>
                     <a href="/privacy" target="_blank" rel="noreferrer">
