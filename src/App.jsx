@@ -4,6 +4,7 @@ import Editor from './pages/Editor.jsx'
 import Viewer from './pages/Viewer.jsx'
 import Login from './pages/Login.jsx'
 import Books from './pages/Books.jsx'
+import { LegalLinks, Privacy, Terms } from './pages/Legal.jsx'
 import { AuthProvider, RequireAuth, useAuth } from './lib/auth.jsx'
 
 function Home() {
@@ -16,6 +17,7 @@ function Home() {
         <Link className="felt-button stitched" to={session ? '/books' : '/login'}>
           펠트북 만들기
         </Link>
+        <LegalLinks />
       </section>
     </main>
   )
@@ -30,6 +32,8 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/b/:shareId" element={<Viewer />} />
+          <Route path="/terms" element={<Terms />} />
+          <Route path="/privacy" element={<Privacy />} />
           <Route path="/books" element={<RequireAuth><Books /></RequireAuth>} />
           <Route path="/edit/:id" element={<RequireAuth><Editor /></RequireAuth>} />
           <Route path="/view/:id" element={<RequireAuth><Viewer /></RequireAuth>} />
