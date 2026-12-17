@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import Page from '../components/Page.jsx'
 import { DEFAULT_CROP, MAX_ZOOM } from '../components/Slot.jsx'
-import Sticker, { BUTTON_PATTERNS, STICKER_GROUPS, STICKERS, STICKER_KEYS, stickerGroup } from '../components/Sticker.jsx'
+import Sticker, { BUTTON_PATTERNS, STICKER_GROUPS, STICKERS, STICKER_KEYS, fixedColor, stickerGroup } from '../components/Sticker.jsx'
 import { LAYOUTS, LAYOUT_KEYS } from '../lib/layouts.js'
 import { FELT_COLORS, PATTERNS } from '../lib/colors.js'
 import { pageToTemplate, templateToPage, useTemplates } from '../lib/templates.js'
@@ -319,11 +319,13 @@ export default function Editor() {
                       onChange={(e) => setLabelTextFor(selItem, e.target.value)}
                     />
                   )}
-                  <ColorPicker
-                    colors={FELT_COLORS}
-                    value={selItem.color}
-                    onChange={(color) => updateItem(selItem.id, { color })}
-                  />
+                  {!fixedColor(selItem.kind) && (
+                    <ColorPicker
+                      colors={FELT_COLORS}
+                      value={selItem.color}
+                      onChange={(color) => updateItem(selItem.id, { color })}
+                    />
+                  )}
                   {STICKERS[selItem.kind]?.thread && (
                     <>
                       <h3>실 색</h3>
@@ -453,8 +455,12 @@ export default function Editor() {
 
             {tab === 'sticker' && (
               <>
-                <h3>스티커 색 (고르지 않으면 기본 색)</h3>
-                <ColorPicker colors={FELT_COLORS} value={stickerColor} onChange={setStickerColor} allowNone />
+                {stickerTab !== 'christmas' && (
+                  <>
+                    <h3>스티커 색 (고르지 않으면 기본 색)</h3>
+                    <ColorPicker colors={FELT_COLORS} value={stickerColor} onChange={setStickerColor} allowNone />
+                  </>
+                )}
                 <div className="sticker-groups">
                   {STICKER_GROUPS.map((g) => (
                     <button
@@ -473,7 +479,7 @@ export default function Editor() {
                       key={k}
                       type="button"
                       title={STICKERS[k].name}
-                      onClick={() => addItem(newSticker(k, stickerColor ?? STICKERS[k].color))}
+                      onClick={() => addItem(newSticker(k, (fixedColor(k) ? null : stickerColor) ?? STICKERS[k].color))}
                     >
                       <Sticker kind={k} color={stickerColor ?? STICKERS[k].color} />
                     </button>
