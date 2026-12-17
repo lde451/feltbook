@@ -79,6 +79,8 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.book-card__share { margin: -4px 2px 8px; font-size: 0.78rem; color: #8a7a6a; }
+.book-card__share--closed { color: var(--felt-red); }
 .book-card__actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .book-card__actions a, .book-card__actions button {
   font: inherit;
