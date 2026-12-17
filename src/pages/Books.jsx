@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import Page from '../components/Page.jsx'
 import { createBook, deleteBook, listBooks, shareUrl, uploadPhoto } from '../lib/api.js'
 import { newBook } from '../lib/book.js'
@@ -12,13 +12,20 @@ import { useAuth } from '../lib/auth.jsx'
 export default function Books() {
   const { session } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
   const [books, setBooks] = useState(null)
   const [localBook, setLocalBook] = useState(null)
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
   const [copied, setCopied] = useState(null)
-  const [choosing, setChoosing] = useState(false)
+  // Arriving from "나도 펠트북 만들기" on a shared book opens the chooser right away.
+  const [choosing, setChoosing] = useState(Boolean(location.state?.startNew))
   const { groups } = useTemplates()
+
+  // Forget that arrival so a reload or back navigation does not open the chooser again.
+  useEffect(() => {
+    if (location.state?.startNew) navigate('.', { replace: true, state: null })
+  }, [location.state, navigate])
 
   useEffect(() => {
     listBooks()
@@ -128,7 +135,7 @@ export default function Books() {
       {books === null && !error && <p className="books__msg">불러오는 중…</p>}
 
       {choosing && (
-        <NewBookChooser groups={groups} busy={busy === 'create'} onPick={create} onClose={() => setChoosing(false)} />
+        <NewBookChooser groups={groups ?? []} busy={busy === 'create'} onPick={create} onClose={() => setChoosing(false)} />
       )}
     </main>
   )
@@ -161,7 +168,7 @@ function NewBookChooser({ groups, busy, onPick, onClose }) {
           <h2>어떤 펠트북으로 시작할까요?</h2>
           <button type="button" className="chooser__close" onClick={onClose} disabled={busy} aria-label="닫기">✕</button>
         </header>
-        <p className="chooser__lead">완성된 테마를 고르면 페이지가 모두 꾸며져 있어서 사진만 넣으면 됩니다. 스티커와 글씨는 나중에 얼마든지 바꿀 수 있습니다.</p>
+        {groups.length > 0 && <p className="chooser__lead">완성된 테마를 고르면 페이지가 모두 꾸며져 있어서 사진만 넣으면 됩니다. 스티커와 글씨는 나중에 얼마든지 바꿀 수 있습니다.</p>}
         <div className="chooser__grid">
           {covers.map((c) => (
             <button key={c.key} type="button" className="chooser__card" onClick={() => onPick(c.group)} disabled={busy}>
