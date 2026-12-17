@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import BookStats from '../components/BookStats.jsx'
 import FlipBook from '../components/FlipBook.jsx'
 import { getBook, getSharedBook } from '../lib/api.js'
 import { useAuth } from '../lib/auth.jsx'
+import { useBookStats } from '../lib/stats.js'
 
 const PHONE = '(max-width: 760px)'
 
@@ -25,6 +27,8 @@ export default function Viewer() {
   const [finished, setFinished] = useState(false)
   const onEnd = useCallback(() => setFinished(true), [])
   const mode = useMode()
+  // A visit to the public link counts as a view and may like once; the owner's preview only watches.
+  const { stats, liked, like } = useBookStats(shareId ?? book?.shareId, { visitor: Boolean(shareId) })
 
   useEffect(() => {
     const load = shareId ? getSharedBook(shareId) : getBook(id)
@@ -55,15 +59,19 @@ export default function Viewer() {
         </div>
       )}
       {book && book.pages.length > 0 && <FlipBook pages={book.pages} mode={mode} onEnd={onEnd} />}
-      {book &&
-        (shareId && finished ? (
-          <p className="viewer__cta">
-            <span>마음에 드셨나요?</span>
-            <MakeOwnLink className="felt-button stitched viewer__cta-button">나도 펠트북 만들기</MakeOwnLink>
-          </p>
-        ) : (
-          <p className="viewer__hint">책장을 누르거나 옆으로 밀어서 넘겨 보세요</p>
-        ))}
+      {book && (
+        <div className="viewer__foot">
+          <BookStats stats={stats} liked={liked} onLike={shareId ? like : null} />
+          {shareId && (finished || liked) ? (
+            <p className="viewer__cta">
+              <span>마음에 드셨나요?</span>
+              <MakeOwnLink className="felt-button stitched viewer__cta-button">나도 펠트북 만들기</MakeOwnLink>
+            </p>
+          ) : (
+            <p className="viewer__hint">책장을 누르거나 옆으로 밀어서 넘겨 보세요</p>
+          )}
+        </div>
+      )}
     </main>
   )
 }
