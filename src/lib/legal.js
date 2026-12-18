@@ -4,7 +4,7 @@ export const LEGAL = {
   site: 'https://feltbook.vercel.app',
   operator: '', // 운영자 이름(개인이면 실명 또는 운영자명)
   contactEmail: 'livvy.on.it@gmail.com', // 개인정보·문의 메일
-  supabaseRegion: '', // Supabase 프로젝트 리전, 예: '대한민국(서울)'
+  supabaseRegion: '대한민국 서울(AWS ap-northeast-2)에 보관, 운영사는 싱가포르 법인', // Supabase 프로젝트 리전
   effectiveDate: '2026년 12월 17일',
 }
 
