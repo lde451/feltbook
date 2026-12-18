@@ -14,6 +14,11 @@
   --felt-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 
   font-family: 'Gowun Dodum', system-ui, sans-serif;
+  /* Titles, buttons, tabs and labels: Itim for Latin letters and digits, Poor Story
+     for Hangul (Itim has none). Poor Story comes in one thin weight, so a hairline
+     stroke in the text colour thickens it to sit with Itim. */
+  --font-display: 'Itim', 'Poor Story', sans-serif;
+  --font-display-stroke: 0.03em currentColor;
   color: var(--felt-ink);
 }
 
@@ -55,8 +60,10 @@ body { margin: 0; }
 
 .felt-button {
   font: inherit;
-  font-family: 'Jua', sans-serif;
-  font-size: 1.1rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  -webkit-text-stroke: var(--font-display-stroke);
+  font-size: 1.15rem;
   color: #fff;
   background-color: var(--felt-red);
   background-image: var(--felt-noise);
@@ -91,12 +98,9 @@ body { margin: 0; }
 .home .felt-button {
   display: inline-block;
   text-decoration: none;
-  /* Chunky hand-drawn lettering instead of Jua, which reads as a stock UI font. */
-  font-family: 'Dongle', 'Jua', sans-serif;
-  font-weight: 700;
-  font-size: 1.9rem;
-  line-height: 1;
-  padding: 12px 30px 10px;
+  font-size: 1.35rem;
+  line-height: 1.1;
+  padding: 12px 30px;
   /* A cut piece of felt: darker edge, thick layered shadow and a white running stitch. */
   border: 2px solid #9e2c2c;
   box-shadow: 0 4px 0 #8f2626, 0 8px 14px rgba(60, 30, 20, 0.25);

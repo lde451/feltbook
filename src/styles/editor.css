@@ -71,7 +71,11 @@
 .slot--adjust svg { cursor: grab; touch-action: none; }
 .slot--adjust svg:active { cursor: grabbing; }
 .slot__hint {
-  font-family: 'Jua', sans-serif;
+  font-family: var(--font-display);
+  font-weight: 400;
+  /* SVG text: thicken with its own stroke in the fill colour. */
+  stroke: #8a9aab;
+  stroke-width: 1.3px;
   font-size: 42px;
   fill: #8a9aab;
 }
@@ -142,7 +146,9 @@
   background-color: var(--label-bg);
   background-image: var(--felt-noise);
   box-shadow: 0 0.3cqw 0.4cqw rgba(0, 0, 0, 0.22);
-  font-family: 'Jua', sans-serif;
+  font-family: var(--font-display);
+  font-weight: 400;
+  -webkit-text-stroke: var(--font-display-stroke);
   line-height: 1;
   white-space: nowrap;
   overflow: hidden;
@@ -169,7 +175,9 @@
   display: grid;
   place-items: center;
   color: #fff;
-  font-family: 'Jua', sans-serif;
+  font-family: var(--font-display);
+  font-weight: 400;
+  -webkit-text-stroke: var(--font-display-stroke);
   font-size: 1.4rem;
 }
 .editor__bar {
@@ -180,7 +188,9 @@
   color: #fff;
 }
 .editor__home {
-  font-family: 'Jua', sans-serif;
+  font-family: var(--font-display);
+  font-weight: 400;
+  -webkit-text-stroke: var(--font-display-stroke);
   font-size: 1.4rem;
   color: #fff;
   text-decoration: none;
@@ -189,7 +199,9 @@
   flex: 1;
   min-width: 0;
   font: inherit;
-  font-family: 'Jua', sans-serif;
+  font-family: var(--font-display);
+  font-weight: 400;
+  -webkit-text-stroke: var(--font-display-stroke);
   font-size: 1.05rem;
   padding: 6px 10px;
   border: 2px dashed rgba(255, 255, 255, 0.6);
@@ -200,7 +212,9 @@
 .editor__save { font-size: 0.85rem; opacity: 0.9; white-space: nowrap; }
 .editor__preview {
   color: #fff;
-  font-family: 'Jua', sans-serif;
+  font-family: var(--font-display);
+  font-weight: 400;
+  -webkit-text-stroke: var(--font-display-stroke);
   padding: 6px 12px;
   border-radius: 10px;
   background: var(--felt-red);
@@ -249,8 +263,9 @@
 }
 .panel-box--selected { border-color: #e9b949; background: #fff6dc; }
 .panel-box h3 {
-  font-family: 'Jua', sans-serif;
-  font-weight: normal;
+  font-family: var(--font-display);
+  font-weight: 400;
+  -webkit-text-stroke: var(--font-display-stroke);
   font-size: 0.95rem;
   margin: 4px 0 8px;
 }
@@ -286,7 +301,7 @@
 .add-label { margin-top: 12px; width: 100%; }
 
 .tabs { display: flex; gap: 6px; }
-.tabs button { flex: 1; font-family: 'Jua', sans-serif; font-size: 1rem; }
+.tabs button { flex: 1; font-family: var(--font-display); font-weight: 400; -webkit-text-stroke: var(--font-display-stroke); font-size: 1rem; }
 
 .theme-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .editor .theme-chip {

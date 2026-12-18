@@ -16,8 +16,9 @@
 }
 .viewer__bar h1 {
   margin: 0;
-  font-family: 'Jua', sans-serif;
-  font-weight: normal;
+  font-family: var(--font-display);
+  font-weight: 400;
+  -webkit-text-stroke: var(--font-display-stroke);
   font-size: 1.5rem;
 }
 .viewer__edit {
@@ -28,7 +29,7 @@
   border-radius: 10px;
   text-decoration: none;
 }
-.viewer__msg { margin-top: 30vh; font-family: 'Jua', sans-serif; font-size: 1.2rem; text-align: center; padding: 0 20px; }
+.viewer__msg { margin-top: 30vh; font-family: var(--font-display); font-weight: 400; -webkit-text-stroke: var(--font-display-stroke); font-size: 1.2rem; text-align: center; padding: 0 20px; }
 .viewer__msg p { margin: 0 0 22px; }
 .viewer__make { display: inline-block; text-decoration: none; }
 .viewer__hint { opacity: 0.75; font-size: 0.85rem; margin: 6px 0 18px; }
@@ -132,7 +133,9 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  font-family: 'Jua', sans-serif;
+  font-family: var(--font-display);
+  font-weight: 400;
+  -webkit-text-stroke: var(--font-display-stroke);
 }
 .flipbook__nav button {
   width: 44px;
