@@ -7,6 +7,22 @@
 
 import { stitchPath } from './stitchPath.js'
 import { PHOTO_STICKERS } from './photoStickers.js'
+import gemTree from '../assets/stickers/tree.webp'
+import gemRudolph from '../assets/stickers/rudolph.webp'
+import gemGingerbread from '../assets/stickers/gingerbread.webp'
+import gemSnowman from '../assets/stickers/snowman.webp'
+import gemFox from '../assets/stickers/fox.webp'
+
+// Stickers that are the Gemini photo itself, background removed (project
+// files gemini/stickers/cut/). They keep their own colours, so the colour
+// picker is hidden for them, and draw their own soft shadow.
+function GeminiSticker({ src }) {
+  return (
+    <image href={src} x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid meet"
+      style={{ filter: 'drop-shadow(0 1.2px 1.2px rgba(60, 40, 20, 0.28))' }} />
+  )
+}
+const gemini = (src) => ({ photo: true, felt: false, draw: () => <GeminiSticker src={src} /> })
 
 // ---- Colours ----
 export const CREAM = '#f8f1e3'
@@ -361,8 +377,7 @@ export const CHRISTMAS_A = {
   tree: {
     name: '트리',
     color: PHOTO_STICKERS.tree.main,
-    // Traced from the reference photo.
-    draw: (c) => <PhotoSticker data={PHOTO_STICKERS.tree} c={c} />,
+    ...gemini(gemTree),
   },
   star: {
     name: '별',
@@ -431,8 +446,7 @@ export const CHRISTMAS_B = {
   snowman: {
     name: '눈사람',
     color: PHOTO_STICKERS.snowman.main,
-    // Traced from the reference photo.
-    draw: (c) => <PhotoSticker data={PHOTO_STICKERS.snowman} c={c} />
+    ...gemini(gemSnowman),
   },
   holly: {
     name: '호랑가시',
@@ -563,6 +577,12 @@ export const EXTRA_STICKERS = {
     // Traced from the reference photo.
     draw: (c) => <PhotoSticker data={PHOTO_STICKERS.bunny} c={c} />
   },
+  fox: {
+    name: '여우',
+    group: 'friends',
+    color: '#c0632e',
+    ...gemini(gemFox),
+  },
   santa: {
     name: '산타클로스',
     group: 'christmas',
@@ -581,15 +601,13 @@ export const EXTRA_STICKERS = {
     name: '루돌프',
     group: 'christmas',
     color: PHOTO_STICKERS.rudolph.main,
-    // Traced from the reference photo.
-    draw: (c) => <PhotoSticker data={PHOTO_STICKERS.rudolph} c={c} />,
+    ...gemini(gemRudolph),
   },
   gingerbread: {
     name: '진저브레드',
     group: 'christmas',
     color: PHOTO_STICKERS.gingerbread.main,
-    // Traced from the reference photo.
-    draw: (c) => <PhotoSticker data={PHOTO_STICKERS.gingerbread} c={c} />,
+    ...gemini(gemGingerbread),
   },
   wreath: {
     name: '리스',

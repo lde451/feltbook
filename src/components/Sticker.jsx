@@ -761,7 +761,7 @@ export const STICKER_GROUPS = [
 ]
 export const stickerGroup = (kind) => STICKERS[kind].group ?? (STICKERS[kind].felt === false ? 'button' : 'christmas')
 // Christmas stickers always keep their own colours (they're drawn from photos).
-export const fixedColor = (kind) => !!STICKERS[kind] && stickerGroup(kind) === 'christmas'
+export const fixedColor = (kind) => !!STICKERS[kind] && (stickerGroup(kind) === 'christmas' || !!STICKERS[kind].photo)
 
 export default function Sticker({ kind, color, thread, pattern, border }) {
   // Unique suffix for gradient/pattern ids, since many stickers share a page.
