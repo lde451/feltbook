@@ -30,6 +30,14 @@
   pointer-events: none;
 }
 
+.page__stitch {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 /* Background patterns sit on top of the felt noise. */
 .page.pattern-snow {
   background-image:

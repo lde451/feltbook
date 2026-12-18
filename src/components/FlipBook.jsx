@@ -107,7 +107,7 @@ export default function FlipBook({ pages, mode, onEnd }) {
               style={{ zIndex: z, transitionDuration: `${FLIP_MS}ms` }}
             >
               <div className="leaf__face leaf__face--front">
-                <Page page={front} />
+                <Page page={front} cover={i === 0} />
               </div>
               <div className="leaf__face leaf__face--back">
                 {back ? <Page page={back} /> : <div className="leaf__blank felt-bg felt-bg--cream" />}

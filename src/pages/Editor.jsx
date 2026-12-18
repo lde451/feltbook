@@ -272,6 +272,7 @@ export default function Editor() {
           <div className="editor__page-wrap">
             <Page
               page={page}
+              cover={pageIdx === 0}
               editable
               selection={sel}
               onSelect={setSel}
@@ -525,7 +526,7 @@ export default function Editor() {
             className={`page-thumb${i === pageIdx ? ' is-active' : ''}`}
             onClick={() => goToPage(i)}
           >
-            <Page page={p} />
+            <Page page={p} cover={i === 0} />
             <span>{i === 0 ? '표지' : i}</span>
           </button>
         ))}

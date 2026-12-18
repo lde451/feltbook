@@ -122,7 +122,7 @@ export default function Books() {
         {books?.map((b) => (
           <article key={b.id} className="book-card felt-card">
             <Link to={`/edit/${b.id}`} className="book-card__cover">
-              {b.pages[0] && <Page page={b.pages[0]} />}
+              {b.pages[0] && <Page page={b.pages[0]} cover />}
             </Link>
             <h2>{b.title}</h2>
             <p className="book-card__stats">
@@ -191,7 +191,7 @@ function NewBookChooser({ groups, busy, onPick, onClose }) {
         <div className="chooser__grid">
           {covers.map((c) => (
             <button key={c.key} type="button" className="chooser__card" onClick={() => onPick(c.group)} disabled={busy}>
-              <span className="chooser__cover"><Page page={c.page} /></span>
+              <span className="chooser__cover"><Page page={c.page} cover /></span>
               <strong>{c.name}</strong>
               <span className="chooser__hint">{c.hint}</span>
             </button>
