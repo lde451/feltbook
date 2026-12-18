@@ -4,7 +4,7 @@ export function newPage(layout = 'single') {
   return {
     id: newId(),
     layout,
-    bg: { color: '#a8dcc5', pattern: 'none' },
+    bg: { color: '#fbf8f2', pattern: 'none' },
     photos: [],
     items: [],
   }
