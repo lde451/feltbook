@@ -3,7 +3,7 @@ export const LEGAL = {
   service: '펠트북',
   site: 'https://feltbook.vercel.app',
   operator: '', // 운영자 이름(개인이면 실명 또는 운영자명)
-  contactEmail: '', // 개인정보·문의 메일
+  contactEmail: 'livvy.on.it@gmail.com', // 개인정보·문의 메일
   supabaseRegion: '', // Supabase 프로젝트 리전, 예: '대한민국(서울)'
   effectiveDate: '2026년 12월 17일',
 }
