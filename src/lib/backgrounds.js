@@ -1,0 +1,39 @@
+// The small set of felt colours a page background can use.
+// Each one can have a real felt photo (a Gemini-made texture) in
+// src/assets/backgrounds/<key>.(webp|jpg|jpeg|png). Drop a file there with the
+// matching name and the next build uses it; until then the page shows the
+// flat colour with the fine noise texture, as before.
+export const BACKGROUNDS = [
+  { key: 'red', name: '빨강', color: '#c8403f' },
+  { key: 'green', name: '초록', color: '#2f6b4f' },
+  { key: 'black', name: '검정', color: '#2e2b2c' },
+  { key: 'white', name: '하양', color: '#fbf8f2' },
+  { key: 'yellow', name: '연노랑', color: '#f9e8a6' },
+  { key: 'pink', name: '연핑크', color: '#f6c8d0' },
+  { key: 'sky', name: '연하늘', color: '#bcdcf0' },
+  { key: 'navy', name: '남색', color: '#45598a' },
+]
+
+const files = import.meta.glob('../assets/backgrounds/*.{webp,jpg,jpeg,png}', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+})
+
+const byKey = {}
+for (const [path, url] of Object.entries(files)) {
+  const key = path.split('/').pop().replace(/\.[^.]+$/, '')
+  byKey[key] = url
+}
+
+const byColor = {}
+for (const bg of BACKGROUNDS) {
+  if (byKey[bg.key]) byColor[bg.color.toLowerCase()] = byKey[bg.key]
+}
+
+// URL of the felt photo for a page colour, or null when there is none
+// (colour not in the set, e.g. older pages, or its image not added yet).
+// The image is a seamless square tile; draw it one tile per page width.
+export function bgTexture(color) {
+  return (color && byColor[color.toLowerCase()]) || null
+}
