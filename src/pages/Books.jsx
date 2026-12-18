@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import Page from '../components/Page.jsx'
+import { FeltHeart } from '../components/BookStats.jsx'
 import { createBook, deleteBook, listBooks, shareUrl, uploadPhoto } from '../lib/api.js'
 import { newBook } from '../lib/book.js'
 import { templateToPage, useTemplates } from '../lib/templates.js'
 import { loadBook as loadLocalBook, saveBook as saveLocalBook } from '../lib/storage.js'
 import { dataUrlToBlob } from '../lib/image.js'
 import { supabase } from '../lib/supabase.js'
+import { myBookStats } from '../lib/stats.js'
 import { useAuth } from '../lib/auth.jsx'
 
 export default function Books() {
@@ -18,6 +20,7 @@ export default function Books() {
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
   const [copied, setCopied] = useState(null)
+  const [stats, setStats] = useState({}) // { [bookId]: { likes, views } } from the shared links
   // Arriving from "나도 펠트북 만들기" on a shared book opens the chooser right away.
   const [choosing, setChoosing] = useState(Boolean(location.state?.startNew))
   const { groups } = useTemplates()
@@ -31,6 +34,9 @@ export default function Books() {
     listBooks()
       .then(setBooks)
       .catch(() => setError('펠트북 목록을 불러오지 못했습니다.'))
+    myBookStats()
+      .then(setStats)
+      .catch(() => {})
     loadLocalBook('local')
       .then((b) => setLocalBook(b?.pages?.length && !b.importedAt ? b : null))
       .catch(() => {})
@@ -119,6 +125,11 @@ export default function Books() {
               {b.pages[0] && <Page page={b.pages[0]} />}
             </Link>
             <h2>{b.title}</h2>
+            <p className="book-card__stats">
+              <FeltHeart filled className="book-card__heart" />
+              {(stats[b.id]?.likes ?? 0).toLocaleString('ko-KR')}
+              <span>조회 {(stats[b.id]?.views ?? 0).toLocaleString('ko-KR')}</span>
+            </p>
             <p className={`book-card__share${shareOpen(b) ? '' : ' book-card__share--closed'}`}>
               {shareOpen(b) ? `공유 링크 ${formatDate(b.shareEndsAt)}까지` : '공유 기간이 끝났습니다'}
             </p>
