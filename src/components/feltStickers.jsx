@@ -456,8 +456,7 @@ export const EXTRA_STICKERS = {
     name: '체리',
     group: 'daily',
     color: PHOTO_STICKERS.cherry.main,
-    // Traced from the reference photo.
-    draw: (c) => <PhotoSticker data={PHOTO_STICKERS.cherry} c={c} />
+    ...gemini('cherry'),
   },
   apple: {
     name: '사과',
@@ -475,92 +474,79 @@ export const EXTRA_STICKERS = {
     name: '컵케이크',
     group: 'daily',
     color: PHOTO_STICKERS.cupcake.main,
-    // Traced from the reference photo.
-    draw: (c) => <PhotoSticker data={PHOTO_STICKERS.cupcake} c={c} />
+    ...gemini('cupcake'),
   },
   cloud: {
     name: '구름',
     group: 'nature',
     color: PHOTO_STICKERS.cloud.main,
-    // Traced from the reference photo.
-    draw: (c) => <PhotoSticker data={PHOTO_STICKERS.cloud} c={c} />
+    ...gemini('cloud'),
   },
   rainbow: {
     name: '무지개',
     group: 'nature',
     color: PHOTO_STICKERS.rainbow.main,
-    // Traced from the reference photo.
-    draw: (c) => <PhotoSticker data={PHOTO_STICKERS.rainbow} c={c} />
+    ...gemini('rainbow'),
   },
   moon: {
     name: '달',
     group: 'nature',
     color: PHOTO_STICKERS.moon.main,
-    // Traced from the reference photo.
-    draw: (c) => <PhotoSticker data={PHOTO_STICKERS.moon} c={c} />
+    ...gemini('moon'),
   },
   sparkle: {
     name: '반짝이',
     group: 'nature',
     color: PHOTO_STICKERS.sparkle.main,
-    // Traced from the reference photo.
-    draw: (c) => <PhotoSticker data={PHOTO_STICKERS.sparkle} c={c} />
+    ...gemini('sparkle'),
   },
   flower: {
     name: '꽃',
     group: 'nature',
     color: PHOTO_STICKERS.flower.main,
-    // Traced from the reference photo.
-    draw: (c) => <PhotoSticker data={PHOTO_STICKERS.flower} c={c} />
+    ...gemini('flower'),
   },
   clover: {
     name: '네잎클로버',
     group: 'nature',
     color: PHOTO_STICKERS.clover.main,
-    // Traced from the reference photo.
-    draw: (c) => <PhotoSticker data={PHOTO_STICKERS.clover} c={c} />
+    ...gemini('clover'),
   },
   mushroom: {
     name: '버섯',
     group: 'nature',
     color: PHOTO_STICKERS.mushroom.main,
-    // Traced from the reference photo.
-    draw: (c) => <PhotoSticker data={PHOTO_STICKERS.mushroom} c={c} />
+    ...gemini('mushroom'),
   },
   bunting: {
     name: '가랜드',
     group: 'deco',
     color: PHOTO_STICKERS.bunting.main,
-    // Traced from the reference photo.
-    draw: (c) => <PhotoSticker data={PHOTO_STICKERS.bunting} c={c} />
+    ...gemini('bunting'),
   },
   letter: {
     name: '편지',
     group: 'deco',
     color: PHOTO_STICKERS.letter.main,
-    // Traced from the reference photo.
-    draw: (c) => <PhotoSticker data={PHOTO_STICKERS.letter} c={c} />
+    ...gemini('letter'),
   },
   notes: {
     name: '음표',
     group: 'deco',
     color: PHOTO_STICKERS.notes.main,
-    // Traced from the reference photo.
-    draw: (c) => <PhotoSticker data={PHOTO_STICKERS.notes} c={c} />
+    ...gemini('notes'),
   },
   bear: {
     name: '곰돌이',
     group: 'friends',
     color: PHOTO_STICKERS.bear.main,
-    // Traced from the reference photo.
-    draw: (c) => <PhotoSticker data={PHOTO_STICKERS.bear} c={c} />,
+    ...gemini('bear'),
   },
   bunny: {
     name: '토끼',
     group: 'friends',
     color: PHOTO_STICKERS.bunny.main,
-    // Traced from the reference photo.
-    draw: (c) => <PhotoSticker data={PHOTO_STICKERS.bunny} c={c} />
+    ...gemini('bunny'),
   },
   santa: {
     name: '산타클로스',
