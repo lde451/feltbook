@@ -52,6 +52,12 @@ export default function Viewer() {
         )}
       </header>
       {book === undefined && <p className="viewer__msg">불러오는 중…</p>}
+      {book?.expired && (
+        <div className="viewer__msg">
+          <p>공유 기간(만든 날부터 1년)이 끝나 이 펠트북은 더 이상 볼 수 없습니다.</p>
+          <MakeOwnLink className="felt-button stitched viewer__make">나도 펠트북 만들기</MakeOwnLink>
+        </div>
+      )}
       {book === null && (
         <div className="viewer__msg">
           <p>펠트북을 찾을 수 없습니다. 링크를 다시 확인해 주세요.</p>
@@ -59,7 +65,7 @@ export default function Viewer() {
         </div>
       )}
       {book && book.pages.length > 0 && <FlipBook pages={book.pages} mode={mode} onEnd={onEnd} />}
-      {book && (
+      {book && !book.expired && (
         <div className="viewer__foot">
           <BookStats stats={stats} liked={liked} onLike={shareId ? like : null} />
           {shareId && (finished || liked) ? (

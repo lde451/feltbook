@@ -130,12 +130,17 @@ export default function Books() {
               {(stats[b.id]?.likes ?? 0).toLocaleString('ko-KR')}
               <span>조회 {(stats[b.id]?.views ?? 0).toLocaleString('ko-KR')}</span>
             </p>
+            <p className={`book-card__share${shareOpen(b) ? '' : ' book-card__share--closed'}`}>
+              {shareOpen(b) ? `공유 링크 ${formatDate(b.shareEndsAt)}까지` : '공유 기간이 끝났습니다'}
+            </p>
             <div className="book-card__actions">
               <Link to={`/edit/${b.id}`}>꾸미기</Link>
               <Link to={`/view/${b.id}`}>보기</Link>
-              <button type="button" onClick={() => copyLink(b)}>
-                {copied === b.id ? '복사됨!' : '공유 링크 복사'}
-              </button>
+              {shareOpen(b) && (
+                <button type="button" onClick={() => copyLink(b)}>
+                  {copied === b.id ? '복사됨!' : '공유 링크 복사'}
+                </button>
+              )}
               <button type="button" className="danger" onClick={() => remove(b)}>
                 지우기
               </button>
@@ -151,6 +156,9 @@ export default function Books() {
     </main>
   )
 }
+
+const shareOpen = (book) => book.shareEndsAt > new Date()
+const formatDate = (d) => `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}.`
 
 // Start blank, or from a book made of every page of one template theme.
 function NewBookChooser({ groups, busy, onPick, onClose }) {

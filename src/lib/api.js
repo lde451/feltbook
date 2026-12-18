@@ -4,8 +4,21 @@ import { newId } from './book.js'
 // Server-side storage for books and photos (Supabase).
 // A book in the app is { id, title, pages, shareId }; the row keeps pages in data.pages.
 
+// A share link stays open for one year from the day the book was made (see get_shared_book).
+export function shareEndsAt(createdAt) {
+  const d = new Date(createdAt)
+  d.setFullYear(d.getFullYear() + 1)
+  return d
+}
+
 function toBook(row) {
-  return { id: row.id, title: row.title, pages: row.data?.pages ?? [], shareId: row.share_id }
+  return {
+    id: row.id,
+    title: row.title,
+    pages: row.data?.pages ?? [],
+    shareId: row.share_id,
+    shareEndsAt: shareEndsAt(row.created_at),
+  }
 }
 
 function check({ data, error }) {
@@ -15,7 +28,7 @@ function check({ data, error }) {
 
 export async function listBooks() {
   const rows = check(
-    await supabase.from('books').select('id, title, share_id, data, updated_at').order('updated_at', { ascending: false }),
+    await supabase.from('books').select('id, title, share_id, data, created_at, updated_at').order('updated_at', { ascending: false }),
   )
   return rows.map((r) => ({ ...toBook(r), updatedAt: r.updated_at }))
 }
@@ -44,9 +57,12 @@ export async function deleteBook(book) {
 }
 
 // Public read through a function that only returns the one shared book.
+// An expired link comes back as { expired: true } with nothing else.
 export async function getSharedBook(shareId) {
   const rows = check(await supabase.rpc('get_shared_book', { p_share_id: shareId }))
-  return rows?.[0] ? { title: rows[0].title, pages: rows[0].data?.pages ?? [] } : null
+  if (!rows?.[0]) return null
+  if (rows[0].expired) return { expired: true, title: null, pages: [] }
+  return { title: rows[0].title, pages: rows[0].data?.pages ?? [] }
 }
 
 // Uploads a photo into the user's own folder and returns its public URL.

@@ -47,10 +47,19 @@ create trigger books_touch before update on public.books
   for each row execute function public.touch_updated_at();
 
 -- Shared links: anyone with the share id can read that one book, nothing else.
-create or replace function public.get_shared_book(p_share_id text)
-returns table (title text, data jsonb)
+-- A link closes one year after the book was made (the book stays in its owner's account);
+-- then only expired = true comes back, without the title or pages.
+drop function if exists public.get_shared_book(text);
+create function public.get_shared_book(p_share_id text)
+returns table (title text, data jsonb, expired boolean)
 language sql stable security definer set search_path = public as $$
-  select b.title, b.data from public.books b where b.share_id = p_share_id;
+  select
+    case when open then b.title end,
+    case when open then b.data end,
+    not open
+  from public.books b,
+    lateral (select b.created_at > now() - interval '1 year' as open) o
+  where b.share_id = p_share_id;
 $$;
 
 grant execute on function public.get_shared_book(text) to anon, authenticated;
@@ -134,7 +143,7 @@ create policy "users see own admin row" on public.template_admins
 -- Likes and views on shared books. Anyone who opens a share link counts as one view and can
 -- like it once, logged in or not. "Once" means once per visit: the page remembers it for the
 -- tab (a reload keeps it), and opening the link again later is a new visit. The owner's own
--- preview does not count. The numbers live in their own table so they do not touch
+-- preview and closed links do not count. The numbers live in their own table so they do not touch
 -- books.updated_at. Nobody reads or writes the table directly; only the functions below do.
 create table if not exists public.book_stats (
   book_id uuid primary key references public.books (id) on delete cascade,
@@ -155,6 +164,7 @@ language sql stable security definer set search_path = public as $$
 $$;
 
 -- p_what = 'like' or 'view': adds one and returns the new numbers.
+-- A closed link (a year after the book was made, see get_shared_book) counts nothing.
 create or replace function public.count_book(p_share_id text, p_what text)
 returns table (likes bigint, views bigint)
 language sql volatile security definer set search_path = public as $$
@@ -162,6 +172,7 @@ language sql volatile security definer set search_path = public as $$
   select b.id, (p_what = 'like')::int, (p_what = 'view')::int
   from public.books b
   where b.share_id = p_share_id and p_what in ('like', 'view')
+    and b.created_at > now() - interval '1 year'
   on conflict (book_id) do update
     set likes = s.likes + excluded.likes, views = s.views + excluded.views
   returning s.likes, s.views;
