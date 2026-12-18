@@ -22,10 +22,8 @@
   font-size: 1.5rem;
 }
 .viewer__edit {
-  color: #fff;
   font-size: 0.9rem;
   padding: 6px 12px;
-  border: 2px dashed rgba(255, 255, 255, 0.6);
   border-radius: 10px;
   text-decoration: none;
 }
@@ -141,9 +139,6 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  border: 2px dashed rgba(255, 255, 255, 0.7);
-  background: rgba(255, 255, 255, 0.15);
-  color: #fff;
   font-size: 1rem;
   cursor: pointer;
 }
@@ -167,7 +162,9 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  font-family: 'Jua', sans-serif;
+  font-family: var(--font-display);
+  font-weight: 400;
+  -webkit-text-stroke: var(--font-display-stroke);
   font-size: 0.95rem;
 }
 .book-stats b { font-weight: normal; font-variant-numeric: tabular-nums; }
@@ -179,15 +176,12 @@
   align-items: center;
   gap: 7px;
   font: inherit;
-  color: #fff;
   padding: 6px 14px 6px 10px;
   border-radius: 999px;
-  border: 2px dashed rgba(255, 255, 255, 0.7);
-  background: rgba(255, 255, 255, 0.15);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.book-stats__like:not(.is-liked):hover { background: rgba(255, 255, 255, 0.25); }
+.book-stats__like:not(.is-liked):hover { background-color: #fffaf0; }
 .book-stats__like:not(.is-liked):active { transform: scale(0.95); }
 .book-stats__like.is-liked {
   cursor: default;
