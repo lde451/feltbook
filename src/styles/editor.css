@@ -457,7 +457,7 @@
   max-width: 100%;
   overflow-x: auto;
 }
-.editor--compact .quickbar button { min-height: 40px; padding: 6px 12px; white-space: nowrap; }
+.editor--compact .quickbar button { min-height: 40px; padding: 6px 9px; white-space: nowrap; }
 .quickbar__count { font-size: 0.9rem; color: #7a6a58; white-space: nowrap; padding: 0 6px; }
 
 .drawer {
@@ -523,3 +523,4 @@
 .editor__page-wrap .page { touch-action: none; }
 .editor--drawer-full .quickbar { display: none; }
 .editor--drawer-full .editor__page-wrap { width: max(60px, min(100cqw, 100cqh - 30px)); }
+.item--editable.is-locked { pointer-events: none; }

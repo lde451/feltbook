@@ -248,6 +248,16 @@ export default function Editor() {
     })
   }
 
+  // Locked items ignore taps and drags, so taps reach what lies under them.
+  function lockItem(id) {
+    updateItem(id, { locked: true })
+    setSel(null)
+  }
+
+  function unlockAll() {
+    updatePage((p) => ({ ...p, items: p.items.map((it) => (it.locked ? { ...it, locked: false } : it)) }))
+  }
+
   function setLabelTextFor(item, text) {
     const w = labelWidth(text || ' ', item.h)
     updateItem(item.id, { text, w, x: item.x + item.w / 2 - w / 2 })
@@ -337,6 +347,7 @@ export default function Editor() {
           )}
           <div className="row">
             <button type="button" onClick={() => reorderItem(selItem.id, true)}>맨 앞으로</button>
+            <button type="button" onClick={() => lockItem(selItem.id)}>잠그기</button>
             <button type="button" onClick={() => reorderItem(selItem.id, false)}>맨 뒤로</button>
             <button type="button" onClick={() => updateItem(selItem.id, { rot: 0 })}>똑바로</button>
             <button type="button" className="danger" onClick={() => removeItem(selItem.id)}>지우기</button>
@@ -538,6 +549,8 @@ export default function Editor() {
     if (drawer === 'peek') setDrawer('half')
   }
 
+  const lockedCount = page.items.filter((it) => it.locked).length
+
   const header = (
     <header className="editor__bar felt-bg felt-bg--green">
       <Link to="/books" className="editor__home" title="내 펠트북">펠트북</Link>
@@ -585,6 +598,9 @@ export default function Editor() {
       </span>
       <button type="button" onClick={() => movePage(1)} disabled={pageIdx === book.pages.length - 1}>뒤로 ▶</button>
       <button type="button" onClick={deletePage} disabled={book.pages.length <= 1}>페이지 지우기</button>
+      {!compact && lockedCount > 0 && (
+        <button type="button" onClick={unlockAll}>잠긴 것 {lockedCount}개 풀기</button>
+      )}
     </div>
   )
 
@@ -604,6 +620,7 @@ export default function Editor() {
                 <button type="button" onClick={() => reorderItem(selItem.id, true)}>맨 앞</button>
                 <button type="button" onClick={() => reorderItem(selItem.id, false)}>맨 뒤</button>
                 <button type="button" onClick={() => updateItem(selItem.id, { rot: 0 })}>똑바로</button>
+                <button type="button" onClick={() => lockItem(selItem.id)}>잠그기</button>
                 <button type="button" className="danger" onClick={() => removeItem(selItem.id)}>지우기</button>
               </>
             ) : sel?.kind === 'slot' ? (
@@ -625,6 +642,9 @@ export default function Editor() {
                   {pageIdx === 0 ? '표지' : `${pageIdx}쪽`} · {pageIdx + 1} / {book.pages.length}
                 </span>
                 <button type="button" aria-label="다음 페이지" onClick={() => goToPage(pageIdx + 1)} disabled={pageIdx === book.pages.length - 1}>▶</button>
+                {lockedCount > 0 && (
+                  <button type="button" onClick={unlockAll}>잠금 풀기 {lockedCount}</button>
+                )}
               </>
             )}
           </div>

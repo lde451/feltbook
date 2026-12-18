@@ -15,6 +15,9 @@ export default function Transformable({ item, pageRef, pinchRef, editable, selec
       e.stopPropagation()
       e.preventDefault()
       onSelect()
+      // On touch screens a finger is imprecise, so the first tap only picks the
+      // item; it moves only once it is the selected one.
+      if (mode === 'move' && e.pointerType === 'touch' && !selected) return
       const rect = pageRef.current.getBoundingClientRect()
       const cx = rect.left + ((item.x + item.w / 2) / 100) * rect.width
       const cy = rect.top + ((item.y + item.h / 2) / 100) * rect.height
@@ -95,7 +98,7 @@ export default function Transformable({ item, pageRef, pinchRef, editable, selec
 
   return (
     <div
-      className={`item${editable ? ' item--editable' : ''}${selected ? ' is-selected' : ''}`}
+      className={`item${editable ? ' item--editable' : ''}${selected ? ' is-selected' : ''}${item.locked ? ' is-locked' : ''}`}
       style={style}
       {...handlers('move')}
     >
