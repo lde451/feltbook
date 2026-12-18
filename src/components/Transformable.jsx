@@ -6,7 +6,7 @@ const MIN = 4
 // Positions are stored as percentages of the page, so the page can be any size.
 // part="body" draws the item inside the clipped page; part="overlay" draws only the
 // outline and handles above the page, so handles stay reachable near the edges.
-export default function Transformable({ item, pageRef, editable, selected, onSelect, onChange, part = 'body', children }) {
+export default function Transformable({ item, pageRef, pinchRef, editable, selected, onSelect, onChange, part = 'body', children }) {
   const drag = useRef(null)
 
   function begin(mode) {
@@ -35,6 +35,11 @@ export default function Transformable({ item, pageRef, editable, selected, onSel
   function move(e) {
     const d = drag.current
     if (!d) return
+    // A two-finger pinch took over; this finger no longer drags.
+    if (pinchRef?.current) {
+      drag.current = null
+      return
+    }
     const { start, rect } = d
     if (d.mode === 'move') {
       const dx = ((e.clientX - d.px) / rect.width) * 100
