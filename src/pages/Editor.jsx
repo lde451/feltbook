@@ -153,6 +153,10 @@ export default function Editor() {
   }
 
   async function copyShareLink() {
+    if (book.shareEndsAt <= new Date()) {
+      alert('공유 기간(만든 날부터 1년)이 끝나 이 펠트북의 공유 링크는 더 이상 열리지 않습니다.')
+      return
+    }
     const url = shareUrl(book.shareId)
     try {
       await navigator.clipboard.writeText(url)

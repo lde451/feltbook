@@ -47,10 +47,19 @@ create trigger books_touch before update on public.books
   for each row execute function public.touch_updated_at();
 
 -- Shared links: anyone with the share id can read that one book, nothing else.
-create or replace function public.get_shared_book(p_share_id text)
-returns table (title text, data jsonb)
+-- A link closes one year after the book was made (the book stays in its owner's account);
+-- then only expired = true comes back, without the title or pages.
+drop function if exists public.get_shared_book(text);
+create function public.get_shared_book(p_share_id text)
+returns table (title text, data jsonb, expired boolean)
 language sql stable security definer set search_path = public as $$
-  select b.title, b.data from public.books b where b.share_id = p_share_id;
+  select
+    case when open then b.title end,
+    case when open then b.data end,
+    not open
+  from public.books b,
+    lateral (select b.created_at > now() - interval '1 year' as open) o
+  where b.share_id = p_share_id;
 $$;
 
 grant execute on function public.get_shared_book(text) to anon, authenticated;
