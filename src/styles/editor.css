@@ -451,13 +451,13 @@
 .quickbar {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
+  justify-content: safe center;
+  gap: 5px;
   min-height: 44px;
   max-width: 100%;
   overflow-x: auto;
 }
-.editor--compact .quickbar button { min-height: 40px; padding: 6px 9px; white-space: nowrap; }
+.editor--compact .quickbar button { min-height: 40px; padding: 6px 7px; font-size: 0.85rem; white-space: nowrap; }
 .quickbar__count { font-size: 0.9rem; color: #7a6a58; white-space: nowrap; padding: 0 6px; }
 
 .drawer {
@@ -524,3 +524,28 @@
 .editor--drawer-full .quickbar { display: none; }
 .editor--drawer-full .editor__page-wrap { width: max(60px, min(100cqw, 100cqh - 30px)); }
 .item--editable.is-locked { pointer-events: none; }
+
+/* Layer list: one row per sticker or label, front-most first. */
+.layers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.layer { display: flex; align-items: center; gap: 6px; }
+.editor .layer__pick {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  min-height: 48px;
+}
+.editor .layer.is-active .layer__pick { border-color: #c8403f; box-shadow: 0 0 0 2px #c8403f33; }
+.layer.is-locked .layer__thumb { opacity: 0.5; }
+.layer__thumb { flex: none; width: 34px; height: 34px; display: grid; place-items: center; }
+.layer__label {
+  width: 30px; height: 20px; border-radius: 5px; display: grid; place-items: center;
+  font-family: 'Jua', sans-serif; font-size: 0.75rem; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+.layer__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.editor .layer > button:not(.layer__pick) { min-width: 44px; min-height: 48px; padding: 4px 8px; }
+.layer-empty { margin: 4px 0; color: #7a6a58; font-size: 0.9rem; }
+.editor--compact .drawer__tabs { gap: 4px; }
+.editor.editor--compact .drawer__tabs button { font-size: 0.82rem; padding: 8px 0; }

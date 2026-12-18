@@ -16,6 +16,7 @@ const TABS = [
   { key: 'bg', name: '배경' },
   { key: 'sticker', name: '스티커' },
   { key: 'text', name: '글씨' },
+  { key: 'layers', name: '레이어' },
 ]
 
 export default function Editor() {
@@ -254,6 +255,18 @@ export default function Editor() {
     setSel(null)
   }
 
+  // Layer list order: dir +1 brings the item one step forward, -1 one step back.
+  function moveLayer(id, dir) {
+    updatePage((p) => {
+      const items = [...p.items]
+      const i = items.findIndex((x) => x.id === id)
+      const j = i + dir
+      if (i < 0 || j < 0 || j >= items.length) return p
+      ;[items[i], items[j]] = [items[j], items[i]]
+      return { ...p, items }
+    })
+  }
+
   function unlockAll() {
     updatePage((p) => ({ ...p, items: p.items.map((it) => (it.locked ? { ...it, locked: false } : it)) }))
   }
@@ -451,6 +464,16 @@ export default function Editor() {
             ))}
           </div>
         </>
+      )}
+
+      {tab === 'layers' && (
+        <LayerList
+          items={page.items}
+          selectedId={selItem?.id}
+          onSelect={(id) => setSel({ kind: 'item', id })}
+          onMove={moveLayer}
+          onToggleLock={(it) => updateItem(it.id, { locked: !it.locked })}
+        />
       )}
 
       {tab === 'text' && (
@@ -950,4 +973,34 @@ function useMediaQuery(query) {
     return () => mq.removeEventListener('change', onChange)
   }, [query])
   return matches
+}
+
+// Stickers and labels of the page, front-most first. Tapping a row selects the
+// item even when it is hidden under others or locked.
+function LayerList({ items, selectedId, onSelect, onMove, onToggleLock }) {
+  if (!items.length) return <p className="layer-empty">아직 붙인 스티커나 글씨가 없습니다.</p>
+  const rows = items.map((it, i) => ({ it, i })).reverse()
+  return (
+    <ul className="layers">
+      {rows.map(({ it, i }) => (
+        <li key={it.id} className={`layer${it.id === selectedId ? ' is-active' : ''}${it.locked ? ' is-locked' : ''}`}>
+          <button type="button" className="layer__pick" onClick={() => onSelect(it.id)}>
+            <span className="layer__thumb">
+              {it.type === 'label' ? (
+                <span className="layer__label" style={{ background: it.color }}>가</span>
+              ) : (
+                <Sticker kind={it.kind} color={it.color} thread={it.thread} pattern={it.pattern} border={it.border} />
+              )}
+            </span>
+            <span className="layer__name">{it.type === 'label' ? it.text || '글씨' : STICKERS[it.kind]?.name ?? '스티커'}</span>
+          </button>
+          <button type="button" aria-label="앞으로" onClick={() => onMove(it.id, 1)} disabled={i === items.length - 1}>▲</button>
+          <button type="button" aria-label="뒤로" onClick={() => onMove(it.id, -1)} disabled={i === 0}>▼</button>
+          <button type="button" className={it.locked ? 'is-active' : ''} onClick={() => onToggleLock(it)}>
+            {it.locked ? '잠김' : '잠금'}
+          </button>
+        </li>
+      ))}
+    </ul>
+  )
 }
