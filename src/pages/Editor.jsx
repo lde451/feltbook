@@ -5,6 +5,7 @@ import { DEFAULT_CROP, MAX_ZOOM } from '../components/Slot.jsx'
 import Sticker, { BUTTON_PATTERNS, STICKER_GROUPS, STICKERS, STICKER_KEYS, fixedColor, stickerGroup } from '../components/Sticker.jsx'
 import { LAYOUTS, LAYOUT_KEYS } from '../lib/layouts.js'
 import { FELT_COLORS, PATTERNS } from '../lib/colors.js'
+import { BACKGROUNDS, bgTexture } from '../lib/backgrounds.js'
 import { pageToTemplate, templateToPage, useTemplates } from '../lib/templates.js'
 import { labelWidth, newLabel, newPage, newSticker } from '../lib/book.js'
 import { getBook, saveBook, saveTemplates, shareUrl, uploadPhoto } from '../lib/api.js'
@@ -436,8 +437,7 @@ export default function Editor() {
             {tab === 'bg' && (
               <>
                 <h3>배경 색</h3>
-                <ColorPicker
-                  colors={FELT_COLORS}
+                <BgPicker
                   value={page.bg.color}
                   onChange={(color) => updatePage((p) => ({ ...p, bg: { ...p.bg, color } }))}
                 />
@@ -716,6 +716,34 @@ function CropControls({ crop, onChange }) {
 
 // Shows the felt palette. A colour already in use that the palette lacks
 // (e.g. from an older book) is shown first, so the current choice stays visible.
+// Page background: the short felt set from lib/backgrounds.js. A page that
+// still has an older colour shows it first so it stays visible as the choice.
+function BgPicker({ value, onChange }) {
+  const known = BACKGROUNDS.some((bg) => bg.color === value)
+  const shown = value && !known ? [{ key: 'current', name: '지금 색', color: value }, ...BACKGROUNDS] : BACKGROUNDS
+  return (
+    <div className="bg-swatches">
+      {shown.map((bg) => {
+        const tex = bgTexture(bg.color)
+        return (
+          <button
+            key={bg.key}
+            type="button"
+            className={`bg-swatch${value === bg.color ? ' is-active' : ''}`}
+            onClick={() => onChange(bg.color)}
+          >
+            <span
+              className="bg-swatch__chip felt-bg"
+              style={{ '--felt-bg': bg.color, ...(tex && { backgroundImage: `url("${tex}")`, backgroundSize: 'cover' }) }}
+            />
+            <span className="bg-swatch__name">{bg.name}</span>
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
 function ColorPicker({ colors, value, onChange, allowNone = false }) {
   const shown = value && !colors.includes(value) ? [value, ...colors] : colors
   return (
