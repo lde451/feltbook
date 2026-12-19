@@ -463,3 +463,134 @@
   .editor__body { grid-template-columns: 1fr; padding: 10px; }
   .editor__page-wrap { width: 100%; min-width: 0; }
 }
+
+/* ---------- Phones and portrait tablets: page on top, tools in a drawer ---------- */
+.editor--compact {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+.editor--compact .editor__bar { gap: 8px; padding: 8px 10px; }
+.editor--compact .editor__home { font-size: 1.15rem; }
+.editor--compact .editor__title { font-size: 1rem; padding: 5px 8px; }
+.editor--compact .editor__save { font-size: 0.75rem; }
+.editor.editor--compact .editor__share,
+.editor.editor--compact .editor__preview { padding: 5px 9px; font-size: 0.85rem; }
+
+.editor--compact .editor__stage {
+  flex: 1;
+  min-height: 0;
+  gap: 6px;
+  padding: 6px 10px 8px;
+  container-type: size;
+  justify-content: center;
+  overflow: hidden;
+}
+.editor--compact .editor__page-wrap {
+  /* As big as fits above the quick bar; shrinks as the drawer comes up. */
+  width: max(60px, min(100cqw, 100cqh - 84px));
+  min-width: 0;
+  padding-top: 26px;
+}
+
+.quickbar {
+  display: flex;
+  align-items: center;
+  justify-content: safe center;
+  gap: 5px;
+  min-height: 44px;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.editor--compact .quickbar button { min-height: 40px; padding: 6px 7px; font-size: 0.85rem; white-space: nowrap; }
+.quickbar__count { font-size: 0.9rem; color: #7a6a58; white-space: nowrap; padding: 0 6px; }
+
+.drawer {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  background: #f6efe2;
+  border-top: 2px dashed #d8c7ae;
+  border-radius: 18px 18px 0 0;
+  box-shadow: 0 -6px 18px rgba(59, 47, 42, 0.12);
+  padding-bottom: env(safe-area-inset-bottom);
+  transition: height 0.22s ease;
+  min-height: 0;
+}
+.drawer.is-dragging { transition: none; }
+.drawer__grip {
+  flex: none;
+  display: grid;
+  place-items: center;
+  height: 22px;
+  touch-action: none;
+  cursor: grab;
+}
+.drawer__grip span {
+  width: 44px;
+  height: 5px;
+  border-radius: 3px;
+  background: #cbb89c;
+}
+.drawer__tabs { flex: none; padding: 0 8px 8px; }
+.editor--compact .drawer__tabs button { padding: 8px 2px; font-size: 0.92rem; min-height: 40px; }
+.drawer__selhead {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px 8px;
+  font-family: 'Jua', sans-serif;
+}
+.drawer__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 8px 10px;
+}
+.drawer--peek .drawer__body { display: none; }
+.drawer__body .panel-box--selected h3:first-child { display: none; }
+.drawer__pages { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; }
+.editor--compact .sticker-grid { grid-template-columns: repeat(5, 1fr); }
+.editor--compact .sticker-grid--letters { grid-template-columns: repeat(7, 1fr); }
+
+/* Finger-sized hit areas around the resize and rotate handles. */
+@media (pointer: coarse) {
+  .item__handle::before {
+    content: '';
+    position: absolute;
+    inset: -12px;
+    border-radius: 50%;
+  }
+}
+/* Keep the browser from zooming or scrolling when a finger lands on the page being edited. */
+.editor__page-wrap .page { touch-action: none; }
+.editor--drawer-full .quickbar { display: none; }
+.editor--drawer-full .editor__page-wrap { width: max(60px, min(100cqw, 100cqh - 30px)); }
+.item--editable.is-locked { pointer-events: none; }
+
+/* Layer list: one row per sticker or label, front-most first. */
+.layers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.layer { display: flex; align-items: center; gap: 6px; }
+.editor .layer__pick {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  min-height: 48px;
+}
+.editor .layer.is-active .layer__pick { border-color: #c8403f; box-shadow: 0 0 0 2px #c8403f33; }
+.layer.is-locked .layer__thumb { opacity: 0.5; }
+.layer__thumb { flex: none; width: 34px; height: 34px; display: grid; place-items: center; }
+.layer__label {
+  width: 30px; height: 20px; border-radius: 5px; display: grid; place-items: center;
+  font-family: 'Jua', sans-serif; font-size: 0.75rem; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+.layer__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.editor .layer > button:not(.layer__pick) { min-width: 44px; min-height: 48px; padding: 4px 8px; }
+.layer-empty { margin: 4px 0; color: #7a6a58; font-size: 0.9rem; }
+.editor--compact .drawer__tabs { gap: 4px; }
+.editor.editor--compact .drawer__tabs button { font-size: 0.82rem; padding: 8px 0; }

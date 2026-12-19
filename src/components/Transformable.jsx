@@ -6,7 +6,7 @@ const MIN = 4
 // Positions are stored as percentages of the page, so the page can be any size.
 // part="body" draws the item inside the clipped page; part="overlay" draws only the
 // outline and handles above the page, so handles stay reachable near the edges.
-export default function Transformable({ item, pageRef, editable, selected, onSelect, onChange, part = 'body', children }) {
+export default function Transformable({ item, pageRef, pinchRef, editable, selected, onSelect, onChange, part = 'body', children }) {
   const drag = useRef(null)
 
   function begin(mode) {
@@ -15,6 +15,9 @@ export default function Transformable({ item, pageRef, editable, selected, onSel
       e.stopPropagation()
       e.preventDefault()
       onSelect()
+      // On touch screens a finger is imprecise, so the first tap only picks the
+      // item; it moves only once it is the selected one.
+      if (mode === 'move' && e.pointerType === 'touch' && !selected) return
       const rect = pageRef.current.getBoundingClientRect()
       const cx = rect.left + ((item.x + item.w / 2) / 100) * rect.width
       const cy = rect.top + ((item.y + item.h / 2) / 100) * rect.height
@@ -35,6 +38,11 @@ export default function Transformable({ item, pageRef, editable, selected, onSel
   function move(e) {
     const d = drag.current
     if (!d) return
+    // A two-finger pinch took over; this finger no longer drags.
+    if (pinchRef?.current) {
+      drag.current = null
+      return
+    }
     const { start, rect } = d
     if (d.mode === 'move') {
       const dx = ((e.clientX - d.px) / rect.width) * 100
@@ -90,7 +98,7 @@ export default function Transformable({ item, pageRef, editable, selected, onSel
 
   return (
     <div
-      className={`item${editable ? ' item--editable' : ''}${selected ? ' is-selected' : ''}`}
+      className={`item${editable ? ' item--editable' : ''}${selected ? ' is-selected' : ''}${item.locked ? ' is-locked' : ''}`}
       style={style}
       {...handlers('move')}
     >
