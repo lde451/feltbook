@@ -1,0 +1,53 @@
+/* Stuffed felt patches (photographed felt, generated with Gemini) for buttons.
+   The image is stretched as a 9-slice: the rounded ends keep their shape at any
+   size (border-image-width is oversized so both ends are exactly half the
+   button's height) and the straight stitched middle repeats. */
+.felt-button,
+.home .felt-button,
+.editor .felt-button,
+.editor__preview,
+.books__logout,
+.editor .editor__share,
+.viewer__edit,
+.book-stats__like {
+  background: none;
+  border: 1px solid transparent;
+  border-image: url('/patches/cream.png') 58 60 fill / 999px round;
+  box-shadow: none;
+  filter: drop-shadow(0 2px 1.5px rgba(0, 0, 0, 0.2));
+  padding: 8px 22px;
+}
+.felt-button,
+.home .felt-button,
+.editor .felt-button,
+.editor__preview {
+  color: #fff;
+  border-image-source: url('/patches/red.png');
+}
+.home .felt-button { padding: 16px 40px; }
+.felt-button.stitched::after,
+.books__logout::after,
+.editor .editor__share::after,
+.viewer__edit::after,
+.flipbook__nav button::after,
+.book-stats__like::after { display: none; }
+.felt-button:not(:disabled):active,
+.home .felt-button:not(:disabled):active,
+.editor__preview:active,
+.books__logout:active,
+.editor .editor__share:active,
+.viewer__edit:active,
+.book-stats__like:not(.is-liked):active,
+.flipbook__nav button:not(:disabled):active {
+  box-shadow: none;
+  transform: translateY(2px);
+  filter: drop-shadow(0 1px 0.5px rgba(0, 0, 0, 0.2));
+}
+.book-stats__like:not(.is-liked):hover { background: none; filter: drop-shadow(0 2px 1.5px rgba(0, 0, 0, 0.2)) brightness(1.04); }
+.book-stats__like.is-liked { background: none; }
+.flipbook__nav button {
+  border: none;
+  background: url('/patches/round.png') center / contain no-repeat;
+  box-shadow: none;
+  filter: drop-shadow(0 2px 1.5px rgba(0, 0, 0, 0.2));
+}
