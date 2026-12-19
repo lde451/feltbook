@@ -4,9 +4,12 @@ import Slot from './Slot.jsx'
 import Sticker from './Sticker.jsx'
 import FeltLabel from './FeltLabel.jsx'
 import Transformable from './Transformable.jsx'
+import { bgTexture } from '../lib/backgrounds.js'
 
-// One square felt page. Used by the editor (editable) and, later, the viewer.
-export default function Page({ page, editable = false, selection, onSelect, onSlotClick, onItemChange, onCropChange }) {
+// One square felt page. Used by the editor (editable), the viewer and thumbnails.
+// `texture` overrides the felt photo URL for the page colour (e.g. a data URL
+// when the page is drawn into an image, where outside files cannot load).
+export default function Page({ page, texture, editable = false, selection, onSelect, onSlotClick, onItemChange, onCropChange }) {
   const ref = useRef(null)
   const layout = LAYOUTS[page.layout] ?? LAYOUTS.single
   const selectedItem =
@@ -58,11 +61,13 @@ export default function Page({ page, editable = false, selection, onSelect, onSl
     if (touches.current.size < 2) pinch.current = null
   }
 
+  const tex = texture ?? bgTexture(page.bg.color)
+
   return (
     <div
       ref={ref}
-      className={`page felt-bg pattern-${page.bg.pattern}`}
-      style={{ '--felt-bg': page.bg.color }}
+      className={`page felt-bg pattern-${page.bg.pattern}${tex ? ' has-tex' : ''}`}
+      style={{ '--felt-bg': page.bg.color, ...(tex && { '--page-tex': `url("${tex}")` }) }}
       onPointerDown={editable ? () => onSelect(null) : undefined}
       onPointerDownCapture={editable ? touchDown : undefined}
       onPointerMoveCapture={editable ? touchMove : undefined}
