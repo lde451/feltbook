@@ -51,3 +51,20 @@
   box-shadow: none;
   filter: drop-shadow(0 2px 1.5px rgba(0, 0, 0, 0.2));
 }
+
+/* Home and login card: the same photographed ivory felt panel, 9-sliced so
+   the rounded corners and stitch keep their size whatever the card's height. */
+.home__card.felt-card {
+  background: none;
+  box-shadow: none;
+  border: 1px solid transparent;
+  border-image: url('/patches/card.png') 80 fill / 60px stretch;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.22));
+}
+.home__card.stitched::after { display: none; }
+.felt-logo {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.12));
+}
