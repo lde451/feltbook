@@ -5,6 +5,7 @@ import './styles/felt.css'
 import './styles/editor.css'
 import './styles/viewer.css'
 import './styles/account.css'
+import './styles/patches.css'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
