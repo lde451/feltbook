@@ -3,17 +3,18 @@ import { Link, useParams } from 'react-router-dom'
 import Page from '../components/Page.jsx'
 import { DEFAULT_CROP, MAX_ZOOM } from '../components/Slot.jsx'
 import Sticker, { BUTTON_PATTERNS, STICKER_GROUPS, STICKERS, STICKER_KEYS, fixedColor, stickerGroup } from '../components/Sticker.jsx'
-import { LAYOUTS, LAYOUT_KEYS } from '../lib/layouts.js'
+import { LAYOUTS } from '../lib/layouts.js'
+import { FRAMES, FRAME_KEYS } from '../lib/frames.js'
 import { FELT_COLORS, PATTERNS } from '../lib/colors.js'
 import { BACKGROUNDS, bgTexture } from '../lib/backgrounds.js'
 import { pageToTemplate, templateToPage, useTemplates } from '../lib/templates.js'
-import { labelWidth, newLabel, newPage, newSticker } from '../lib/book.js'
+import { labelWidth, newLabel, newPage, newPhotoFrame, newSticker } from '../lib/book.js'
 import { getBook, saveBook, saveTemplates, shareUrl, uploadPhoto } from '../lib/api.js'
 import { fileToJpegBlob } from '../lib/image.js'
 
 const TABS = [
   { key: 'template', name: '템플릿' },
-  { key: 'layout', name: '틀' },
+  { key: 'photo', name: '사진' },
   { key: 'bg', name: '배경' },
   { key: 'sticker', name: '스티커' },
   { key: 'text', name: '글씨' },
@@ -34,7 +35,8 @@ export default function Editor() {
   const [labelText, setLabelText] = useState('1월 3일 롯데월드!')
   const [labelColor, setLabelColor] = useState('#fffdf8')
   const fileRef = useRef(null)
-  const pendingSlot = useRef(null)
+  // Where the next picked photo goes: { slot: index } for an old fixed frame, { item: id } for a placed one.
+  const pendingPhoto = useRef(null)
   const loaded = useRef(false)
 
   useEffect(() => {
@@ -122,15 +124,19 @@ export default function Editor() {
   }
 
   function pickPhoto(i) {
-    pendingSlot.current = i
+    pickPhotoFor({ slot: i })
+  }
+
+  function pickPhotoFor(target) {
+    pendingPhoto.current = target
     fileRef.current.value = ''
     fileRef.current.click()
   }
 
   async function onFile(e) {
     const file = e.target.files?.[0]
-    const i = pendingSlot.current
-    if (!file || i == null) return
+    const target = pendingPhoto.current
+    if (!file || !target) return
     const pageId = page.id
     setUploading((n) => n + 1)
     try {
@@ -140,9 +146,11 @@ export default function Editor() {
         ...b,
         pages: b.pages.map((p) => {
           if (p.id !== pageId) return p
+          if (target.item)
+            return { ...p, items: p.items.map((it) => (it.id === target.item ? { ...it, photo: url, crop: undefined } : it)) }
           const photos = [...p.photos]
-          photos[i] = url
-          return { ...p, photos, crops: withCrop(p.crops, i, undefined) }
+          photos[target.slot] = url
+          return { ...p, photos, crops: withCrop(p.crops, target.slot, undefined) }
         }),
       }))
     } catch {
@@ -180,7 +188,7 @@ export default function Editor() {
   }
 
   function addPage() {
-    const p = newPage('single')
+    const p = newPage()
     setBook((b) => {
       const pages = [...b.pages]
       pages.splice(pageIdx + 1, 0, p)
@@ -191,9 +199,10 @@ export default function Editor() {
 
   // Dresses the current page in a ready-made template. Photos stay where they are.
   function applyTemplate(t) {
-    if (page.items.length && !confirm('지금 페이지의 스티커와 글씨가 템플릿 것으로 바뀝니다. 바꿀까요?')) return
+    const kept = (it) => it.type === 'photo' && it.photo
+    if (page.items.some((it) => !kept(it)) && !confirm('지금 페이지의 스티커와 글씨가 템플릿 것으로 바뀝니다. 바꿀까요?')) return
     const tp = templateToPage(t)
-    updatePage((p) => ({ ...p, layout: tp.layout, bg: tp.bg, items: tp.items, template: tp.template }))
+    updatePage((p) => ({ ...p, layout: tp.layout, bg: tp.bg, items: [...p.items.filter(kept), ...tp.items], template: tp.template }))
     setSel(null)
   }
 
@@ -228,6 +237,13 @@ export default function Editor() {
   function addItem(item) {
     updatePage((p) => ({ ...p, items: [...p.items, item] }))
     setSel({ kind: 'item', id: item.id })
+  }
+
+  // Adds the frame and opens the photo picker right away (it must open within the tap).
+  function addPhotoFrame(frame) {
+    const item = newPhotoFrame(frame)
+    addItem(item)
+    pickPhotoFor({ item: item.id })
   }
 
   function reorderItem(id, toFront) {
@@ -315,7 +331,42 @@ export default function Editor() {
               )}
               {selItem && (
                 <>
-                  <h3>{selItem.type === 'label' ? '글씨 라벨' : STICKERS[selItem.kind]?.name}</h3>
+                  <h3>
+                    {selItem.type === 'label'
+                      ? '글씨 라벨'
+                      : selItem.type === 'photo'
+                        ? FRAMES[selItem.frame]?.name
+                        : STICKERS[selItem.kind]?.name}
+                  </h3>
+                  {selItem.type === 'photo' && (
+                    <>
+                      <div className="row">
+                        <button type="button" onClick={() => pickPhotoFor({ item: selItem.id })}>
+                          {selItem.photo ? '사진 바꾸기' : '사진 넣기'}
+                        </button>
+                        {selItem.photo && (
+                          <button
+                            type="button"
+                            className={sel.crop ? 'is-active' : ''}
+                            onClick={() => setSel({ ...sel, crop: !sel.crop })}
+                          >
+                            {sel.crop ? '위치 맞추기 끝' : '사진 위치 맞추기'}
+                          </button>
+                        )}
+                        {selItem.photo && (
+                          <button type="button" onClick={() => updateItem(selItem.id, { photo: undefined, crop: undefined })}>
+                            사진 빼기
+                          </button>
+                        )}
+                      </div>
+                      {selItem.photo && sel.crop && (
+                        <CropControls
+                          crop={{ ...DEFAULT_CROP, ...selItem.crop }}
+                          onChange={(crop) => updateItem(selItem.id, { crop })}
+                        />
+                      )}
+                    </>
+                  )}
                   {selItem.type === 'label' && (
                     <input
                       className="text-input"
@@ -324,7 +375,7 @@ export default function Editor() {
                       onChange={(e) => setLabelTextFor(selItem, e.target.value)}
                     />
                   )}
-                  {!fixedColor(selItem.kind) && (
+                  {selItem.type !== 'photo' && !fixedColor(selItem.kind) && (
                     <ColorPicker
                       colors={FELT_COLORS}
                       value={selItem.color}
@@ -409,29 +460,18 @@ export default function Editor() {
               />
             )}
 
-            {tab === 'layout' && (
-              <div className="layout-grid">
-                {LAYOUT_KEYS.map((key) => (
-                  <button
-                    key={key}
-                    type="button"
-                    className={`layout-thumb${page.layout === key ? ' is-active' : ''}`}
-                    onClick={() => updatePage((p) => ({ ...p, layout: key }))}
-                    title={LAYOUTS[key].name}
-                  >
-                    <span className="layout-thumb__page">
-                      {LAYOUTS[key].slots.map((s, i) => (
-                        <span
-                          key={i}
-                          className={`layout-thumb__slot layout-thumb__slot--${s.shape}`}
-                          style={{ left: `${s.x}%`, top: `${s.y}%`, width: `${s.w}%`, height: `${s.h}%`, background: s.frame }}
-                        />
-                      ))}
-                    </span>
-                    <span className="layout-thumb__name">{LAYOUTS[key].name}</span>
-                  </button>
-                ))}
-              </div>
+            {tab === 'photo' && (
+              <>
+                <h3>사진 틀 (페이지에 놓고 사진을 넣어요)</h3>
+                <div className="frame-grid">
+                  {FRAME_KEYS.map((key) => (
+                    <button key={key} type="button" className="frame-thumb" onClick={() => addPhotoFrame(key)}>
+                      <img src={FRAMES[key].src} alt="" />
+                      <span className="frame-thumb__name">{FRAMES[key].name}</span>
+                    </button>
+                  ))}
+                </div>
+              </>
             )}
 
             {tab === 'bg' && (

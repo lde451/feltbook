@@ -3,6 +3,7 @@ import { LAYOUTS } from '../lib/layouts.js'
 import Slot from './Slot.jsx'
 import Sticker from './Sticker.jsx'
 import FeltLabel from './FeltLabel.jsx'
+import PhotoFrame from './PhotoFrame.jsx'
 import Transformable from './Transformable.jsx'
 import { bgTexture } from '../lib/backgrounds.js'
 
@@ -25,7 +26,9 @@ export default function Page({ page, texture, editable = false, selection, onSel
       onPointerDown={editable ? () => onSelect(null) : undefined}
     >
       <div className="page__clip">
-        {layout.slots.map((slot, i) => (
+        {/* Old fixed photo frames ("틀"). They are no longer offered; a page made
+            with one still shows the frames that have a photo in them. */}
+        {layout.slots.map((slot, i) => page.photos[i] && (
           <Slot
             key={`${page.layout}-${i}`}
             slot={slot}
@@ -47,7 +50,18 @@ export default function Page({ page, texture, editable = false, selection, onSel
             onSelect={() => onSelect({ kind: 'item', id: item.id })}
             onChange={(patch) => onItemChange(item.id, patch)}
           >
-            {item.type === 'label' ? <FeltLabel item={item} /> : <Sticker kind={item.kind} color={item.color} thread={item.thread} pattern={item.pattern} border={item.border} />}
+            {item.type === 'label' ? (
+              <FeltLabel item={item} />
+            ) : item.type === 'photo' ? (
+              <PhotoFrame
+                item={item}
+                editable={editable}
+                adjust={editable && selection?.kind === 'item' && selection.id === item.id && selection.crop}
+                onCropChange={onItemChange && ((crop) => onItemChange(item.id, { crop }))}
+              />
+            ) : (
+              <Sticker kind={item.kind} color={item.color} thread={item.thread} pattern={item.pattern} border={item.border} />
+            )}
           </Transformable>
         ))}
       </div>
