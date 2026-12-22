@@ -8,6 +8,13 @@ import stripWhite from '../assets/frames/strip-white.webp'
 import stripPink from '../assets/frames/strip-pink.webp'
 import stripBlack from '../assets/frames/strip-black.webp'
 import wideSky from '../assets/frames/wide-sky.webp'
+import wideWhite from '../assets/frames/wide-white.webp'
+import widePink from '../assets/frames/wide-pink.webp'
+import wideBlack from '../assets/frames/wide-black.webp'
+import printSky from '../assets/frames/print-sky.webp'
+import printWhite from '../assets/frames/print-white.webp'
+import printPink from '../assets/frames/print-pink.webp'
+import printBlack from '../assets/frames/print-black.webp'
 
 // Photo frames the user places on a page like a sticker, with photos inside.
 // Each frame is a picture with see-through windows; w/h are the picture's
@@ -101,5 +108,49 @@ FRAMES['wide-sky'] = {
     { x: 320, y: 411, w: 208, h: 295 },
   ],
 }
+
+FRAMES['wide-white'] = {
+  name: '와이드 4컷 하양',
+  src: wideWhite,
+  w: 599,
+  h: 864,
+  holes: [
+    { x: 70, y: 72, w: 207, h: 296 },
+    { x: 320, y: 72, w: 208, h: 296 },
+    { x: 70, y: 411, w: 207, h: 295 },
+    { x: 320, y: 411, w: 208, h: 295 },
+  ],
+}
+
+FRAMES['wide-pink'] = {
+  name: '와이드 4컷 진분홍',
+  src: widePink,
+  w: 601,
+  h: 865,
+  holes: [
+    { x: 72, y: 73, w: 205, h: 293 },
+    { x: 323, y: 73, w: 204, h: 293 },
+    { x: 72, y: 411, w: 205, h: 293 },
+    { x: 323, y: 411, w: 204, h: 293 },
+  ],
+}
+
+FRAMES['wide-black'] = {
+  name: '와이드 4컷 검정',
+  src: wideBlack,
+  w: 599,
+  h: 864,
+  holes: [
+    { x: 70, y: 73, w: 207, h: 295 },
+    { x: 320, y: 73, w: 207, h: 295 },
+    { x: 70, y: 411, w: 207, h: 294 },
+    { x: 320, y: 411, w: 207, h: 294 },
+  ],
+}
+
+FRAMES['print-sky'] = { name: '큰 인화지 연하늘', src: printSky, w: 599, h: 864, holes: [{ x: 70, y: 73, w: 457, h: 632 }] }
+FRAMES['print-white'] = { name: '큰 인화지 하양', src: printWhite, w: 599, h: 864, holes: [{ x: 70, y: 73, w: 457, h: 632 }] }
+FRAMES['print-pink'] = { name: '큰 인화지 진분홍', src: printPink, w: 600, h: 865, holes: [{ x: 71, y: 73, w: 456, h: 631 }] }
+FRAMES['print-black'] = { name: '큰 인화지 검정', src: printBlack, w: 599, h: 864, holes: [{ x: 69, y: 73, w: 458, h: 632 }] }
 
 export const FRAME_KEYS = Object.keys(FRAMES)
