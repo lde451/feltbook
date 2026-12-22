@@ -11,21 +11,9 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-display);
-  -webkit-text-stroke: var(--font-display-stroke);
   background-color: var(--story-bg);
   background-image: var(--felt-noise);
-  color: var(--story-ink);
 }
-.story__title {
-  max-width: 940px;
-  margin: 0 0 52px;
-  font-size: 68px;
-  line-height: 1.15;
-  text-align: center;
-  overflow-wrap: anywhere;
-}
-.story--light-ink .story__title { text-shadow: 0 4px 0 rgba(0, 0, 0, 0.14); }
 .story__page {
   width: 900px;
   border-radius: 2%;

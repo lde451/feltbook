@@ -18,17 +18,17 @@ export const CLEAR_SIZE = { w: 1080, h: 1080 }
 // and every image it uses (photos, sticker photos, page felt, logo: all
 // inlined as data URLs, since an SVG drawn as an image
 // cannot load anything), and that SVG is drawn on a canvas.
-export async function makeStoryImage(page, title, { clear = false } = {}) {
+export async function makeStoryImage(page, { clear = false } = {}) {
   const { w, h } = clear ? CLEAR_SIZE : STORY_SIZE
   // Slot needs each photo's size to place a panned/zoomed crop.
   const [, fontCss] = await Promise.all([
     Promise.all(page.photos.filter(Boolean).map(loadImageSize)),
-    embedFonts(page, clear ? '' : title),
+    embedFonts(page),
   ])
 
   const holder = document.createElement('div')
   holder.innerHTML =
-    renderToStaticMarkup(<FeltDefs />) + renderToStaticMarkup(<StoryFrame page={page} title={title} clear={clear} />)
+    renderToStaticMarkup(<FeltDefs />) + renderToStaticMarkup(<StoryFrame page={page} clear={clear} />)
   await inlineResources(holder)
   const style = document.createElement('style')
   // :root in the SVG is the <svg>, which is fine, but say it on .story too so
@@ -95,13 +95,13 @@ function loadImage(src) {
 }
 
 // Only the glyphs in use: Google Fonts' text= gives one small font file per family.
-// Itim and Poor Story (the site's display font, --font-display) for the title
-// and labels, Coiny for the felt letter stickers.
+// Itim and Poor Story (the site's display font, --font-display) for the labels,
+// Coiny for the felt letter stickers.
 // If the fonts cannot be fetched the picture is still made, with fallback fonts.
-async function embedFonts(page, title) {
+async function embedFonts(page) {
   const labels = page.items.filter((it) => it.type === 'label').map((it) => it.text)
   const letters = page.items.filter((it) => it.kind?.startsWith('letter')).map((it) => it.kind.slice(6))
-  const words = [title ?? '', ...labels].join('') + '0123456789'
+  const words = labels.join('')
   const sets = [
     ['Itim', words],
     ['Poor+Story', words],

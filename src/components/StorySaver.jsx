@@ -17,7 +17,7 @@ export default function StorySaver({ book, startPage = 0, onClose }) {
     setError('')
     // Loaded only when needed: it brings React's server renderer and the CSS as text.
     import('../lib/storyImage.jsx')
-      .then(({ makeStoryImage }) => makeStoryImage(page, book.title, { clear }))
+      .then(({ makeStoryImage }) => makeStoryImage(page, { clear }))
       .then((blob) => {
         url = URL.createObjectURL(blob)
         if (alive) setImage({ blob, url, key })
@@ -28,7 +28,7 @@ export default function StorySaver({ book, startPage = 0, onClose }) {
       alive = false
       if (url) setTimeout(() => URL.revokeObjectURL(url), 1000)
     }
-  }, [page, book.title, clear, key])
+  }, [page, clear, key])
 
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose()
