@@ -39,7 +39,8 @@ FRAMES['fourcut-sky'] = {
   ],
 }
 
-// Picture from Gemini (recoloured from 연하늘 there), green removed, light evened out.
+// Picture from Gemini (recoloured from 연하늘 there), green removed, light evened out,
+// colour brightened to #d6336c.
 FRAMES['fourcut-pink'] = {
   name: '네컷 진분홍',
   src: fourcutPink,
