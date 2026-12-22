@@ -1,5 +1,6 @@
 import polaroid from '../assets/frames/polaroid.webp'
 import fourcutWhite from '../assets/frames/fourcut-white.webp'
+import fourcutSky from '../assets/frames/fourcut-sky.webp'
 
 // Photo frames the user places on a page like a sticker, with photos inside.
 // Each frame is a picture with see-through windows; w/h are the picture's
@@ -21,5 +22,8 @@ export const FRAMES = {
     ],
   },
 }
+// Same picture as 네컷 하양, recoloured to #d2eefc (Gemini's own blue came out
+// with a rough texture), so it shares the windows.
+FRAMES['fourcut-sky'] = { ...FRAMES['fourcut-white'], name: '네컷 연하늘', src: fourcutSky }
 
 export const FRAME_KEYS = Object.keys(FRAMES)
