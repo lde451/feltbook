@@ -4,6 +4,10 @@ import fourcutSky from '../assets/frames/fourcut-sky.webp'
 import fourcutPink from '../assets/frames/fourcut-pink.webp'
 import fourcutBlack from '../assets/frames/fourcut-black.webp'
 import stripSky from '../assets/frames/strip-sky.webp'
+import stripWhite from '../assets/frames/strip-white.webp'
+import stripPink from '../assets/frames/strip-pink.webp'
+import stripBlack from '../assets/frames/strip-black.webp'
+import wideSky from '../assets/frames/wide-sky.webp'
 
 // Photo frames the user places on a page like a sticker, with photos inside.
 // Each frame is a picture with see-through windows; w/h are the picture's
@@ -78,6 +82,24 @@ FRAMES['strip-sky'] = {
   w: 420,
   h: 1188,
   holes: [{ x: 69, y: 70, w: 282, h: 939 }],
+}
+
+FRAMES['strip-white'] = { name: '스트립 하양', src: stripWhite, w: 420, h: 1187, holes: [{ x: 68, y: 70, w: 284, h: 939 }] }
+FRAMES['strip-pink'] = { name: '스트립 진분홍', src: stripPink, w: 424, h: 1190, holes: [{ x: 72, y: 72, w: 279, h: 936 }] }
+FRAMES['strip-black'] = { name: '스트립 검정', src: stripBlack, w: 420, h: 1187, holes: [{ x: 68, y: 70, w: 283, h: 938 }] }
+
+// Wide 4-cut: 2 by 2 portrait windows, one photo each.
+FRAMES['wide-sky'] = {
+  name: '와이드 4컷 연하늘',
+  src: wideSky,
+  w: 599,
+  h: 864,
+  holes: [
+    { x: 70, y: 73, w: 208, h: 294 },
+    { x: 320, y: 73, w: 208, h: 294 },
+    { x: 70, y: 411, w: 208, h: 295 },
+    { x: 320, y: 411, w: 208, h: 295 },
+  ],
 }
 
 export const FRAME_KEYS = Object.keys(FRAMES)
