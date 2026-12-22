@@ -110,7 +110,7 @@ export default function FlipBook({ pages, mode, onEnd }) {
                 <Page page={front} />
               </div>
               <div className="leaf__face leaf__face--back">
-                {back ? <Page page={back} /> : <div className="leaf__blank felt-bg felt-bg--cream" />}
+                <Page page={back ?? plainBack(front)} />
               </div>
             </div>
           )
@@ -128,6 +128,11 @@ export default function FlipBook({ pages, mode, onEnd }) {
       </div>
     </div>
   )
+}
+
+// The back of a one-page leaf: the same felt sheet with nothing sewn on it.
+function plainBack(page) {
+  return { ...page, layout: 'cover', photos: [], items: [] }
 }
 
 function pageLabel(mode, flipped, n) {
