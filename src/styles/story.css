@@ -11,7 +11,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-family: 'Jua', sans-serif;
+  font-family: var(--font-display);
+  -webkit-text-stroke: var(--font-display-stroke);
   background-color: var(--story-bg);
   background-image: var(--felt-noise);
   color: var(--story-ink);
@@ -31,7 +32,7 @@
   box-shadow: 0 12px 0 rgba(0, 0, 0, 0.06), 0 32px 68px rgba(0, 0, 0, 0.32);
 }
 .story__logo { width: 360px; margin-top: 68px; }
-.story__logo svg { display: block; width: 100%; height: auto; overflow: visible; }
+.story__logo img { display: block; width: 100%; height: auto; }
 
 .story.pattern-snow {
   background-image:

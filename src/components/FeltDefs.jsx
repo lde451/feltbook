@@ -1,4 +1,4 @@
-import feltTexture from '../assets/felt-texture.jpg?inline'
+import feltTexture from '../assets/felt-texture-sheet.jpg?inline'
 
 // Shared SVG filters, rendered once at the app root.
 // - #felt: flat shapes get a felt-fibre texture (photo frames).
@@ -61,10 +61,12 @@ export default function FeltDefs() {
           <feColorMatrix in="cut" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="a" />
           {/* Real felt: a grey tile of fibre texture taken from the reference
               photo (each pixel = its brightness / the local average, stored
-              as 0.5 + (ratio - 1) / 2), tiled and multiplied into the felt
-              colour, so any colour the user picks gets the same felt. */}
-          <feImage href={feltTexture} x="0" y="0" width={TEX} height={TEX} preserveAspectRatio="none" result="texTile" />
-          <feTile in="texTile" result="tex" />
+              as 0.5 + (ratio - 1) / 2), repeated and multiplied into the felt
+              colour, so any colour the user picks gets the same felt.
+              The image is already 9 × 9 tiles, enough to cover the filter box,
+              because Safari draws feTile with a thin seam round every tile,
+              which showed as a grid on the stickers. */}
+          <feImage href={feltTexture} x={-TEX} y={-TEX} width={TEX * 9} height={TEX * 9} preserveAspectRatio="none" result="tex" />
           <feComposite in="cut" in2="tex" operator="arithmetic" k1="2" result="woolAll" />
           <feComposite in="woolAll" in2="a" operator="in" result="wool" />
           {/* Stray fibres: a faint fuzz of the same colours just outside the edge. */}

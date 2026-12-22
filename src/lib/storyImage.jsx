@@ -15,25 +15,21 @@ export const CLEAR_SIZE = { w: 1080, h: 1080 }
 // (transparent only at its rounded corners).
 // The page is rendered with the same components as the viewer, put in an SVG
 // <foreignObject> together with the site's CSS, the felt filters, the fonts
-// and the photos (all inlined as data URLs, since an SVG drawn as an image
+// and every image it uses (photos, sticker photos, page felt, logo: all
+// inlined as data URLs, since an SVG drawn as an image
 // cannot load anything), and that SVG is drawn on a canvas.
 export async function makeStoryImage(page, title, { clear = false } = {}) {
   const { w, h } = clear ? CLEAR_SIZE : STORY_SIZE
-  const photos = page.photos.filter(Boolean)
   // Slot needs each photo's size to place a panned/zoomed crop.
-  const [dataUrls, fontCss] = await Promise.all([
-    Promise.all(photos.map((url) => loadImageSize(url).then(() => toDataUrl(url)))),
+  const [, fontCss] = await Promise.all([
+    Promise.all(page.photos.filter(Boolean).map(loadImageSize)),
     embedFonts(page, clear ? '' : title),
   ])
-  const inline = new Map(photos.map((url, i) => [url, dataUrls[i]]))
 
   const holder = document.createElement('div')
   holder.innerHTML =
     renderToStaticMarkup(<FeltDefs />) + renderToStaticMarkup(<StoryFrame page={page} title={title} clear={clear} />)
-  for (const img of holder.querySelectorAll('image')) {
-    const src = inline.get(img.getAttribute('href'))
-    if (src) img.setAttribute('href', src)
-  }
+  await inlineResources(holder)
   const style = document.createElement('style')
   // :root in the SVG is the <svg>, which is fine, but say it on .story too so
   // the felt variables are certainly there.
@@ -61,6 +57,23 @@ export async function makeStoryImage(page, title, { clear = false } = {}) {
   )
 }
 
+// Swaps every image the markup points at (SVG <image>, <img>, and url(...)
+// in inline styles such as the page's felt photo) for a data URL.
+async function inlineResources(root) {
+  const refs = []
+  for (const el of root.querySelectorAll('image')) refs.push([el, 'href', el.getAttribute('href')])
+  for (const el of root.querySelectorAll('img')) refs.push([el, 'src', el.getAttribute('src')])
+  for (const el of root.querySelectorAll('[style*="url("]')) {
+    for (const [, url] of el.getAttribute('style').matchAll(/url\(["']?([^"')]+)["']?\)/g)) refs.push([el, 'style', url])
+  }
+  const urls = [...new Set(refs.map((r) => r[2]).filter((u) => u && !u.startsWith('data:')))]
+  const data = new Map(await Promise.all(urls.map(async (u) => [u, await toDataUrl(u)])))
+  for (const [el, attr, url] of refs) {
+    if (!data.has(url)) continue
+    el.setAttribute(attr, attr === 'style' ? el.getAttribute('style').split(url).join(data.get(url)) : data.get(url))
+  }
+}
+
 async function toDataUrl(url) {
   if (url.startsWith('data:')) return url
   const blob = await (await fetch(url)).blob()
@@ -82,15 +95,18 @@ function loadImage(src) {
 }
 
 // Only the glyphs in use: Google Fonts' text= gives one small font file per family.
-// Jua for the title and labels, Coiny for the logo and felt letter stickers.
+// Itim and Poor Story (the site's display font, --font-display) for the title
+// and labels, Coiny for the felt letter stickers.
 // If the fonts cannot be fetched the picture is still made, with fallback fonts.
 async function embedFonts(page, title) {
   const labels = page.items.filter((it) => it.type === 'label').map((it) => it.text)
   const letters = page.items.filter((it) => it.kind?.startsWith('letter')).map((it) => it.kind.slice(6))
+  const words = [title ?? '', ...labels].join('') + '0123456789'
   const sets = [
-    ['Jua', [title ?? '', ...labels].join('') + '0123456789'],
-    ['Coiny', `FeltBook${letters.join('')}`],
-  ]
+    ['Itim', words],
+    ['Poor+Story', words],
+    ['Coiny', letters.join('')],
+  ].filter(([, text]) => text)
   const parts = await Promise.all(
     sets.map(async ([family, text]) => {
       try {
