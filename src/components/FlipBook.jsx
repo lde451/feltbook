@@ -6,7 +6,7 @@ const FLIP_MS = 800
 // Book made of leaves that turn around the spine.
 // spread mode: two pages side by side, each leaf holds a front and a back page.
 // single mode (phones): one page at a time, each leaf holds one page.
-export default function FlipBook({ pages, mode, onEnd }) {
+export default function FlipBook({ pages, mode, onEnd, onPage }) {
   const leaves =
     mode === 'spread'
       ? Array.from({ length: Math.ceil(pages.length / 2) }, (_, i) => [pages[2 * i], pages[2 * i + 1]])
@@ -51,6 +51,11 @@ export default function FlipBook({ pages, mode, onEnd }) {
   }, [turn])
 
   useEffect(() => () => clearTimeout(timer.current), [])
+
+  // Tell the viewer which page is open (the left one of a spread).
+  useEffect(() => {
+    onPage?.(mode === 'single' || flipped === 0 ? flipped : Math.min(2 * flipped - 1, pages.length - 1))
+  }, [flipped, mode, pages.length, onPage])
 
   // Tell the viewer once the reader has turned to the last page.
   const atEnd = flipped === maxFlip
@@ -110,7 +115,7 @@ export default function FlipBook({ pages, mode, onEnd }) {
                 <Page page={front} />
               </div>
               <div className="leaf__face leaf__face--back">
-                {back ? <Page page={back} /> : <div className="leaf__blank felt-bg felt-bg--cream" />}
+                <Page page={back ?? plainBack(front)} />
               </div>
             </div>
           )
@@ -128,6 +133,11 @@ export default function FlipBook({ pages, mode, onEnd }) {
       </div>
     </div>
   )
+}
+
+// The back of a one-page leaf: the same felt sheet with nothing sewn on it.
+function plainBack(page) {
+  return { ...page, layout: 'cover', photos: [], items: [] }
 }
 
 function pageLabel(mode, flipped, n) {
