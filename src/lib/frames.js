@@ -3,6 +3,7 @@ import fourcutWhite from '../assets/frames/fourcut-white.webp'
 import fourcutSky from '../assets/frames/fourcut-sky.webp'
 import fourcutPink from '../assets/frames/fourcut-pink.webp'
 import fourcutBlack from '../assets/frames/fourcut-black.webp'
+import stripSky from '../assets/frames/strip-sky.webp'
 
 // Photo frames the user places on a page like a sticker, with photos inside.
 // Each frame is a picture with see-through windows; w/h are the picture's
@@ -67,6 +68,16 @@ FRAMES['fourcut-black'] = {
     { x: 69, y: 574, w: 281, h: 211 },
     { x: 69, y: 825, w: 282, h: 211 },
   ],
+}
+
+// One window for a whole photo-booth strip print (window about 1:3.3; a 1:3 print is
+// trimmed a little at the ends). Gemini picture, green removed, light evened out.
+FRAMES['strip-sky'] = {
+  name: '스트립 연하늘',
+  src: stripSky,
+  w: 421,
+  h: 1189,
+  holes: [{ x: 69, y: 71, w: 282, h: 938 }],
 }
 
 export const FRAME_KEYS = Object.keys(FRAMES)
