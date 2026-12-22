@@ -15,6 +15,10 @@ import printSky from '../assets/frames/print-sky.webp'
 import printWhite from '../assets/frames/print-white.webp'
 import printPink from '../assets/frames/print-pink.webp'
 import printBlack from '../assets/frames/print-black.webp'
+import filmSky from '../assets/frames/film-sky.webp'
+import filmWhite from '../assets/frames/film-white.webp'
+import filmPink from '../assets/frames/film-pink.webp'
+import filmBlack from '../assets/frames/film-black.webp'
 
 // Photo frames the user places on a page like a sticker, with photos inside.
 // Each frame is a picture with see-through windows; w/h are the picture's
@@ -152,5 +156,9 @@ FRAMES['print-sky'] = { name: '큰 인화지 연하늘', src: printSky, w: 599, 
 FRAMES['print-white'] = { name: '큰 인화지 하양', src: printWhite, w: 599, h: 864, holes: [{ x: 70, y: 73, w: 457, h: 632 }] }
 FRAMES['print-pink'] = { name: '큰 인화지 진분홍', src: printPink, w: 600, h: 865, holes: [{ x: 71, y: 73, w: 456, h: 631 }] }
 FRAMES['print-black'] = { name: '큰 인화지 검정', src: printBlack, w: 599, h: 864, holes: [{ x: 69, y: 73, w: 458, h: 632 }] }
+FRAMES['film-sky'] = { name: '필름 연하늘', src: filmSky, w: 1112, h: 479, holes: [{ x: 71, y: 73, w: 968, h: 333 }] }
+FRAMES['film-white'] = { name: '필름 하양', src: filmWhite, w: 1112, h: 479, holes: [{ x: 71, y: 73, w: 968, h: 333 }] }
+FRAMES['film-pink'] = { name: '필름 진분홍', src: filmPink, w: 1113, h: 480, holes: [{ x: 73, y: 75, w: 966, h: 331 }] }
+FRAMES['film-black'] = { name: '필름 검정', src: filmBlack, w: 1112, h: 479, holes: [{ x: 71, y: 73, w: 968, h: 333 }] }
 
 export const FRAME_KEYS = Object.keys(FRAMES)

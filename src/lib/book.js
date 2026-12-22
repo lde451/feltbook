@@ -24,8 +24,8 @@ export function newSticker(kind, color) {
 // A photo frame placed like a sticker; the photo goes in afterwards.
 export function newPhotoFrame(frame = 'polaroid') {
   const f = FRAMES[frame]
-  // Tall strips start narrower so they fit on the page.
-  const w = f.h > f.w * 1.6 ? 26 : 40
+  // Tall strips start narrower so they fit on the page; wide film strips start wider.
+  const w = f.h > f.w * 1.6 ? 26 : f.w > f.h * 1.6 ? 60 : 40
   const h = (w * f.h) / f.w
   return { id: newId(), type: 'photo', frame, photos: [], crops: [], x: 50 - w / 2, y: Math.max(4, 50 - h / 2 - 8), w, h, rot: -3 }
 }
