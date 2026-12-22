@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import BookStats from '../components/BookStats.jsx'
 import FlipBook from '../components/FlipBook.jsx'
+import StorySaver from '../components/StorySaver.jsx'
 import { getBook, getSharedBook } from '../lib/api.js'
 import { useAuth } from '../lib/auth.jsx'
 import { useBookStats } from '../lib/stats.js'
@@ -26,6 +27,9 @@ export default function Viewer() {
   const [book, setBook] = useState(undefined)
   const [finished, setFinished] = useState(false)
   const onEnd = useCallback(() => setFinished(true), [])
+  const [pageIndex, setPageIndex] = useState(0)
+  const [saving, setSaving] = useState(false)
+  const closeSaver = useCallback(() => setSaving(false), [])
   const mode = useMode()
   // A visit to the public link counts as a view and may like once; the owner's preview only watches.
   const { stats, liked, like } = useBookStats(shareId ?? book?.shareId, { visitor: Boolean(shareId) })
@@ -43,13 +47,20 @@ export default function Viewer() {
     <main className="viewer felt-bg felt-bg--green">
       <header className="viewer__bar">
         <h1>{book?.title ?? '펠트북'}</h1>
-        {id ? (
-          <Link to={`/edit/${id}`} className="viewer__edit">
-            편집으로
-          </Link>
-        ) : (
-          <MakeOwnLink className="viewer__edit">나도 만들기</MakeOwnLink>
-        )}
+        <div className="viewer__actions">
+          {book?.pages.length > 0 && (
+            <button type="button" className="viewer__edit" onClick={() => setSaving(true)}>
+              스토리 저장
+            </button>
+          )}
+          {id ? (
+            <Link to={`/edit/${id}`} className="viewer__edit">
+              편집으로
+            </Link>
+          ) : (
+            <MakeOwnLink className="viewer__edit">나도 만들기</MakeOwnLink>
+          )}
+        </div>
       </header>
       {book === undefined && <p className="viewer__msg">불러오는 중…</p>}
       {book?.expired && (
@@ -64,7 +75,8 @@ export default function Viewer() {
           {shareId && <MakeOwnLink className="felt-button stitched viewer__make">나도 펠트북 만들기</MakeOwnLink>}
         </div>
       )}
-      {book && book.pages.length > 0 && <FlipBook pages={book.pages} mode={mode} onEnd={onEnd} />}
+      {book && book.pages.length > 0 && <FlipBook pages={book.pages} mode={mode} onEnd={onEnd} onPage={setPageIndex} />}
+      {saving && <StorySaver book={book} startPage={pageIndex} onClose={closeSaver} />}
       {book && !book.expired && (
         <div className="viewer__foot">
           <BookStats stats={stats} liked={liked} onLike={shareId ? like : null} />
