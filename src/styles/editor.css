@@ -30,30 +30,41 @@
   pointer-events: none;
 }
 
-/* Background patterns sit on top of the felt noise. */
+/* Page felt: a real felt photo (seamless tile, one per page width) when the
+   colour has one (see lib/backgrounds.js), else the fine noise over the colour.
+   Patterns sit on top of it. */
+.page.felt-bg {
+  --page-tex: var(--felt-noise);
+  --page-tex-size: auto;
+  background-image: var(--page-tex);
+  background-size: var(--page-tex-size);
+}
+.page.has-tex { --page-tex-size: 100% auto; }
 .page.pattern-snow {
   background-image:
     radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.75) 0 1.2%, transparent 1.4%),
     radial-gradient(circle at 70% 15%, rgba(255, 255, 255, 0.6) 0 0.9%, transparent 1.1%),
     radial-gradient(circle at 85% 65%, rgba(255, 255, 255, 0.7) 0 1.4%, transparent 1.6%),
     radial-gradient(circle at 40% 80%, rgba(255, 255, 255, 0.55) 0 0.8%, transparent 1%),
-    var(--felt-noise);
-  background-size: 25% 25%, 25% 25%, 25% 25%, 25% 25%, auto;
+    var(--page-tex);
+  background-size: 25% 25%, 25% 25%, 25% 25%, 25% 25%, var(--page-tex-size);
 }
 .page.pattern-dots {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.45) 0 18%, transparent 20%), var(--felt-noise);
-  background-size: 8% 8%, auto;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.45) 0 18%, transparent 20%), var(--page-tex);
+  background-size: 8% 8%, var(--page-tex-size);
 }
 .page.pattern-gingham {
   background-image:
     repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.22) 0 2.5%, transparent 2.5% 5%),
     repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.22) 0 2.5%, transparent 2.5% 5%),
-    var(--felt-noise);
+    var(--page-tex);
+  background-size: auto, auto, var(--page-tex-size);
 }
 .page.pattern-stripe {
   background-image:
     repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0 3%, transparent 3% 6%),
-    var(--felt-noise);
+    var(--page-tex);
+  background-size: auto, var(--page-tex-size);
 }
 
 .slot {
@@ -71,7 +82,11 @@
 .slot--adjust svg { cursor: grab; touch-action: none; }
 .slot--adjust svg:active { cursor: grabbing; }
 .slot__hint {
-  font-family: 'Jua', sans-serif;
+  font-family: var(--font-display);
+  font-weight: 400;
+  /* SVG text: thicken with its own stroke in the fill colour. */
+  stroke: #8a9aab;
+  stroke-width: 1.3px;
   font-size: 42px;
   fill: #8a9aab;
 }
@@ -142,7 +157,9 @@
   background-color: var(--label-bg);
   background-image: var(--felt-noise);
   box-shadow: 0 0.3cqw 0.4cqw rgba(0, 0, 0, 0.22);
-  font-family: 'Jua', sans-serif;
+  font-family: var(--font-display);
+  font-weight: 400;
+  -webkit-text-stroke: var(--font-display-stroke);
   line-height: 1;
   white-space: nowrap;
   overflow: hidden;
@@ -169,7 +186,9 @@
   display: grid;
   place-items: center;
   color: #fff;
-  font-family: 'Jua', sans-serif;
+  font-family: var(--font-display);
+  font-weight: 400;
+  -webkit-text-stroke: var(--font-display-stroke);
   font-size: 1.4rem;
 }
 .editor__bar {
@@ -180,7 +199,9 @@
   color: #fff;
 }
 .editor__home {
-  font-family: 'Jua', sans-serif;
+  font-family: var(--font-display);
+  font-weight: 400;
+  -webkit-text-stroke: var(--font-display-stroke);
   font-size: 1.4rem;
   color: #fff;
   text-decoration: none;
@@ -189,7 +210,9 @@
   flex: 1;
   min-width: 0;
   font: inherit;
-  font-family: 'Jua', sans-serif;
+  font-family: var(--font-display);
+  font-weight: 400;
+  -webkit-text-stroke: var(--font-display-stroke);
   font-size: 1.05rem;
   padding: 6px 10px;
   border: 2px dashed rgba(255, 255, 255, 0.6);
@@ -200,7 +223,9 @@
 .editor__save { font-size: 0.85rem; opacity: 0.9; white-space: nowrap; }
 .editor__preview {
   color: #fff;
-  font-family: 'Jua', sans-serif;
+  font-family: var(--font-display);
+  font-weight: 400;
+  -webkit-text-stroke: var(--font-display-stroke);
   padding: 6px 12px;
   border-radius: 10px;
   background: var(--felt-red);
@@ -249,8 +274,9 @@
 }
 .panel-box--selected { border-color: #e9b949; background: #fff6dc; }
 .panel-box h3 {
-  font-family: 'Jua', sans-serif;
-  font-weight: normal;
+  font-family: var(--font-display);
+  font-weight: 400;
+  -webkit-text-stroke: var(--font-display-stroke);
   font-size: 0.95rem;
   margin: 4px 0 8px;
 }
@@ -286,7 +312,7 @@
 .add-label { margin-top: 12px; width: 100%; }
 
 .tabs { display: flex; gap: 6px; }
-.tabs button { flex: 1; font-family: 'Jua', sans-serif; font-size: 1rem; }
+.tabs button { flex: 1; font-family: var(--font-display); font-weight: 400; -webkit-text-stroke: var(--font-display-stroke); font-size: 1rem; }
 
 .theme-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .editor .theme-chip {
@@ -317,6 +343,25 @@
   border: 2px solid rgba(0, 0, 0, 0.12);
 }
 .editor .color.is-active { border-color: #3b2f2a; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #3b2f2a; }
+.bg-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 8px; }
+.editor .bg-swatch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 2px;
+  font-size: 0.8rem;
+  background: none;
+  border: none;
+}
+.bg-swatch__chip {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  border: 2px solid rgba(0, 0, 0, 0.12);
+}
+.editor .bg-swatch.is-active { box-shadow: none; }
+.bg-swatch.is-active .bg-swatch__chip { border-color: #3b2f2a; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #3b2f2a; }
 .editor .color--none {
   background: repeating-linear-gradient(45deg, #fff 0 4px, #eee 4px 8px);
 }

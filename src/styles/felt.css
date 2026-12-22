@@ -14,6 +14,11 @@
   --felt-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 
   font-family: 'Gowun Dodum', system-ui, sans-serif;
+  /* Titles, buttons, tabs and labels: Itim for Latin letters and digits, Poor Story
+     for Hangul (Itim has none). Poor Story comes in one thin weight, so a hairline
+     stroke in the text colour thickens it to sit with Itim. */
+  --font-display: 'Itim', 'Poor Story', sans-serif;
+  --font-display-stroke: 0.03em currentColor;
   color: var(--felt-ink);
 }
 
@@ -55,14 +60,55 @@ body { margin: 0; }
 
 .felt-button {
   font: inherit;
-  font-family: 'Jua', sans-serif;
-  font-size: 1.1rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  -webkit-text-stroke: var(--font-display-stroke);
+  font-size: 1.15rem;
   color: #fff;
   background-color: var(--felt-red);
   background-image: var(--felt-noise);
   border: none;
   padding: 14px 28px;
   cursor: pointer;
+}
+
+/* Small felt patch for secondary buttons on the green bars: cream felt, a firm
+   edge, a pressed-down shadow and a running stitch, so it reads as something to
+   press rather than an empty dashed outline. */
+.felt-chip,
+.books__logout,
+.editor .editor__share,
+.viewer__edit,
+.flipbook__nav button,
+.book-stats__like {
+  position: relative;
+  color: var(--felt-ink);
+  background-color: var(--felt-cream);
+  background-image: var(--felt-noise);
+  border: 2px solid #d8c7ae;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.22), 0 5px 10px rgba(0, 0, 0, 0.15);
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+.felt-chip::after,
+.books__logout::after,
+.editor .editor__share::after,
+.viewer__edit::after,
+.flipbook__nav button::after,
+.book-stats__like::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 1.5px dashed rgba(120, 90, 70, 0.5);
+  border-radius: inherit;
+  pointer-events: none;
+}
+.felt-chip:active,
+.books__logout:active,
+.editor .editor__share:active,
+.viewer__edit:active,
+.flipbook__nav button:not(:disabled):active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.22), 0 2px 5px rgba(0, 0, 0, 0.15);
 }
 
 /* Home placeholder */
@@ -91,12 +137,9 @@ body { margin: 0; }
 .home .felt-button {
   display: inline-block;
   text-decoration: none;
-  /* Chunky hand-drawn lettering instead of Jua, which reads as a stock UI font. */
-  font-family: 'Dongle', 'Jua', sans-serif;
-  font-weight: 700;
-  font-size: 1.9rem;
-  line-height: 1;
-  padding: 12px 30px 10px;
+  font-size: 1.35rem;
+  line-height: 1.1;
+  padding: 12px 30px;
   /* A cut piece of felt: darker edge, thick layered shadow and a white running stitch. */
   border: 2px solid #9e2c2c;
   box-shadow: 0 4px 0 #8f2626, 0 8px 14px rgba(60, 30, 20, 0.25);
@@ -108,3 +151,4 @@ body { margin: 0; }
   transform: translateY(3px);
   box-shadow: 0 1px 0 #8f2626, 0 3px 8px rgba(60, 30, 20, 0.25);
 }
+

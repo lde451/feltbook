@@ -33,19 +33,16 @@
   max-width: 1100px;
   margin: 0 auto;
 }
-.books__bar h1 { margin: 0; flex: 1; font-family: 'Jua', sans-serif; font-weight: normal; }
+.books__bar h1 { margin: 0; flex: 1; font-family: var(--font-display); font-weight: 400; -webkit-text-stroke: var(--font-display-stroke); }
 .books__who { font-size: 0.85rem; opacity: 0.8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .books__logout {
   font: inherit;
   font-size: 0.85rem;
-  color: #fff;
-  background: none;
-  border: 2px dashed rgba(255, 255, 255, 0.6);
   border-radius: 10px;
-  padding: 6px 10px;
+  padding: 6px 12px;
   cursor: pointer;
 }
-.books__error, .books__msg { max-width: 1100px; margin: 8px auto; font-family: 'Jua', sans-serif; }
+.books__error, .books__msg { max-width: 1100px; margin: 8px auto; font-family: var(--font-display); font-weight: 400; -webkit-text-stroke: var(--font-display-stroke); }
 .books__error { color: #ffd2cc; }
 
 .books__grid {
@@ -58,21 +55,35 @@
 .books__new {
   min-height: 220px;
   font: inherit;
-  font-family: 'Jua', sans-serif;
-  font-size: 1.1rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  -webkit-text-stroke: var(--font-display-stroke);
+  font-size: 1.3rem;
   color: #fff;
-  background: rgba(255, 255, 255, 0.12);
-  border: none;
+  /* A big red felt patch with a white stitch, like the home button. */
+  background-color: var(--felt-red);
+  background-image: var(--felt-noise);
+  border: 2px solid #9e2c2c;
+  box-shadow: 0 4px 0 #8f2626, 0 8px 16px rgba(0, 0, 0, 0.22);
+  --stitch: rgba(255, 255, 255, 0.85);
   cursor: pointer;
+  transition: transform 0.08s, box-shadow 0.08s;
 }
+.books__new:not(:disabled):active { transform: translateY(3px); box-shadow: 0 1px 0 #8f2626, 0 3px 8px rgba(0, 0, 0, 0.22); }
 .books__new:disabled { opacity: 0.6; cursor: default; }
-.books__new--import { background: rgba(233, 185, 73, 0.35); }
+.books__new--import {
+  color: var(--felt-ink);
+  background-color: var(--felt-gold);
+  border-color: #c99a2e;
+  box-shadow: 0 4px 0 #b3882a, 0 8px 16px rgba(0, 0, 0, 0.22);
+}
 
 .book-card { padding: 12px; border-radius: 18px; color: var(--felt-ink); }
 .book-card__cover { display: block; border-radius: 8px; overflow: hidden; }
 .book-card h2 {
-  font-family: 'Jua', sans-serif;
-  font-weight: normal;
+  font-family: var(--font-display);
+  font-weight: 400;
+  -webkit-text-stroke: var(--font-display-stroke);
   font-size: 1.1rem;
   margin: 10px 2px 2px;
   overflow: hidden;
@@ -107,9 +118,6 @@
 
 /* Editor share button */
 .editor .editor__share {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.15);
-  border: 2px dashed rgba(255, 255, 255, 0.6);
   white-space: nowrap;
 }
 
@@ -132,7 +140,7 @@
   color: var(--felt-ink);
 }
 .chooser__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.chooser__head h2 { margin: 0; font-family: 'Jua', sans-serif; font-weight: normal; font-size: 1.35rem; }
+.chooser__head h2 { margin: 0; font-family: var(--font-display); font-weight: 400; -webkit-text-stroke: var(--font-display-stroke); font-size: 1.35rem; }
 .chooser__close {
   font: inherit;
   width: 36px;
@@ -161,7 +169,7 @@
 .chooser__card:disabled { opacity: 0.6; cursor: default; }
 .chooser__cover { display: block; border-radius: 8px; overflow: hidden; margin-bottom: 4px; }
 .chooser__cover .page { pointer-events: none; }
-.chooser__card strong { font-family: 'Jua', sans-serif; font-weight: normal; font-size: 1rem; }
+.chooser__card strong { font-family: var(--font-display); font-weight: 400; -webkit-text-stroke: var(--font-display-stroke); font-size: 1rem; }
 .chooser__hint { font-size: 0.75rem; color: #8a7a6c; }
 .chooser__busy { margin: 12px 0 0; text-align: center; }
 
@@ -182,7 +190,9 @@
 .agree__row input { width: 18px; height: 18px; flex: none; accent-color: var(--felt-red); margin: 0; }
 .agree__row span { flex: 1; }
 .agree__row--all {
-  font-family: 'Jua', sans-serif;
+  font-family: var(--font-display);
+  font-weight: 400;
+  -webkit-text-stroke: var(--font-display-stroke);
   font-size: 1rem;
   padding-bottom: 8px;
   border-bottom: 1.5px dashed #d8c7ae;
@@ -215,15 +225,15 @@
   font-size: 0.95rem;
 }
 .legal__back { color: var(--felt-green); font-size: 0.9rem; }
-.legal__title { font-family: 'Jua', sans-serif; font-weight: normal; color: var(--felt-red); font-size: 2rem; margin: 12px 0 0; }
+.legal__title { font-family: var(--font-display); font-weight: 400; -webkit-text-stroke: var(--font-display-stroke); color: var(--felt-red); font-size: 2rem; margin: 12px 0 0; }
 .legal__date { margin: 0 0 16px; color: #8a7a6a; font-size: 0.85rem; }
-.legal__card h2 { font-family: 'Jua', sans-serif; font-weight: normal; font-size: 1.15rem; margin: 24px 0 6px; }
+.legal__card h2 { font-family: var(--font-display); font-weight: 400; -webkit-text-stroke: var(--font-display-stroke); font-size: 1.15rem; margin: 24px 0 6px; }
 .legal__card p, .legal__card ol { margin: 6px 0; }
 .legal__card ol { padding-left: 1.3em; }
 .legal__table { width: 100%; border-collapse: collapse; background: #fff; font-size: 0.85rem; line-height: 1.45; }
 .legal__table td { overflow-wrap: anywhere; }
 .legal__table th, .legal__table td { border: 1px solid #d8c7ae; padding: 6px 8px; text-align: left; vertical-align: top; }
-.legal__table th { background: #f1e6d2; font-weight: normal; font-family: 'Jua', sans-serif; }
+.legal__table th { background: #f1e6d2; font-family: var(--font-display); font-weight: 400; -webkit-text-stroke: var(--font-display-stroke); }
 @media (max-width: 560px) {
   .legal__card { padding: 26px 18px; }
 }
