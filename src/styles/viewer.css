@@ -95,12 +95,11 @@
   height: 100%;
   transform-origin: left center;
   transform-style: preserve-3d;
-  transition-property: transform, opacity;
+  transition-property: transform;
   transition-timing-function: cubic-bezier(0.45, 0.05, 0.3, 1);
 }
 .flipbook__book--single .leaf { left: 0; width: 100%; }
 .leaf.is-flipped { transform: rotateY(-180deg); }
-.flipbook__book--single .leaf.is-flipped { opacity: 0; }
 
 .leaf__face {
   position: absolute;
@@ -111,8 +110,7 @@
 }
 .leaf__face--back { transform: rotateY(180deg); }
 .leaf__face .page { border-radius: 0 2% 2% 0; height: 100%; }
-.leaf__face--back .page, .leaf__face--back .leaf__blank { border-radius: 2% 0 0 2%; }
-.leaf__blank { width: 100%; height: 100%; }
+.leaf__face--back .page { border-radius: 2% 0 0 2%; }
 
 /* Soft shade along the spine. */
 .leaf__face::after {
