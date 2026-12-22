@@ -1,6 +1,8 @@
 import polaroid from '../assets/frames/polaroid.webp'
 import fourcutWhite from '../assets/frames/fourcut-white.webp'
 import fourcutSky from '../assets/frames/fourcut-sky.webp'
+import fourcutPink from '../assets/frames/fourcut-pink.webp'
+import fourcutBlack from '../assets/frames/fourcut-black.webp'
 
 // Photo frames the user places on a page like a sticker, with photos inside.
 // Each frame is a picture with see-through windows; w/h are the picture's
@@ -37,5 +39,21 @@ FRAMES['fourcut-sky'] = {
     { x: 62, y: 766, w: 255, h: 195 },
   ],
 }
+
+// 진분홍 is Gemini's picture (green removed, light evened out, colour matched to
+// #d6336c). 검정 is the same picture recoloured to #2e2b2c, so it shares the windows.
+FRAMES['fourcut-pink'] = {
+  name: '네컷 진분홍',
+  src: fourcutPink,
+  w: 396,
+  h: 1162,
+  holes: [
+    { x: 71, y: 74, w: 251, h: 196 },
+    { x: 72, y: 315, w: 250, h: 197 },
+    { x: 73, y: 557, w: 250, h: 196 },
+    { x: 73, y: 798, w: 251, h: 197 },
+  ],
+}
+FRAMES['fourcut-black'] = { ...FRAMES['fourcut-pink'], name: '네컷 검정', src: fourcutBlack }
 
 export const FRAME_KEYS = Object.keys(FRAMES)
