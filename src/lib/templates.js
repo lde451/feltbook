@@ -12,7 +12,7 @@ export function pageToTemplate(page) {
   return {
     layout: page.layout,
     bg: page.bg,
-    items: page.items.map((it) => (it.type === 'photo' ? { ...it, photo: undefined, crop: undefined } : it)),
+    items: page.items.map((it) => (it.type === 'photo' ? { ...it, photos: [], crops: [] } : it)),
   }
 }
 

@@ -8,7 +8,7 @@ import { FRAMES, FRAME_KEYS } from '../lib/frames.js'
 import { FELT_COLORS, PATTERNS } from '../lib/colors.js'
 import { BACKGROUNDS, bgTexture } from '../lib/backgrounds.js'
 import { pageToTemplate, templateToPage, useTemplates } from '../lib/templates.js'
-import { labelWidth, newLabel, newPage, newPhotoFrame, newSticker } from '../lib/book.js'
+import { labelWidth, newLabel, newPage, newPhotoFrame, newSticker, withIndex } from '../lib/book.js'
 import { getBook, saveBook, saveTemplates, shareUrl, uploadPhoto } from '../lib/api.js'
 import { fileToJpegBlob } from '../lib/image.js'
 
@@ -35,7 +35,7 @@ export default function Editor() {
   const [labelText, setLabelText] = useState('1월 3일 롯데월드!')
   const [labelColor, setLabelColor] = useState('#fffdf8')
   const fileRef = useRef(null)
-  // Where the next picked photo goes: { slot: index } for an old fixed frame, { item: id } for a placed one.
+  // Where the next picked photo goes: { slot: index } for an old fixed frame, { item: id, hole } for a window of a placed one.
   const pendingPhoto = useRef(null)
   const loaded = useRef(false)
 
@@ -147,7 +147,14 @@ export default function Editor() {
         pages: b.pages.map((p) => {
           if (p.id !== pageId) return p
           if (target.item)
-            return { ...p, items: p.items.map((it) => (it.id === target.item ? { ...it, photo: url, crop: undefined } : it)) }
+            return {
+              ...p,
+              items: p.items.map((it) =>
+                it.id === target.item
+                  ? { ...it, photos: withIndex(it.photos, target.hole, url), crops: withIndex(it.crops, target.hole, undefined) }
+                  : it,
+              ),
+            }
           const photos = [...p.photos]
           photos[target.slot] = url
           return { ...p, photos, crops: withCrop(p.crops, target.slot, undefined) }
@@ -199,7 +206,7 @@ export default function Editor() {
 
   // Dresses the current page in a ready-made template. Photos stay where they are.
   function applyTemplate(t) {
-    const kept = (it) => it.type === 'photo' && it.photo
+    const kept = (it) => it.type === 'photo' && it.photos?.some(Boolean)
     if (page.items.some((it) => !kept(it)) && !confirm('지금 페이지의 스티커와 글씨가 템플릿 것으로 바뀝니다. 바꿀까요?')) return
     const tp = templateToPage(t)
     updatePage((p) => ({ ...p, layout: tp.layout, bg: tp.bg, items: [...p.items.filter(kept), ...tp.items], template: tp.template }))
@@ -243,7 +250,7 @@ export default function Editor() {
   function addPhotoFrame(frame) {
     const item = newPhotoFrame(frame)
     addItem(item)
-    pickPhotoFor({ item: item.id })
+    pickPhotoFor({ item: item.id, hole: 0 })
   }
 
   function reorderItem(id, toFront) {
@@ -339,40 +346,12 @@ export default function Editor() {
                         : STICKERS[selItem.kind]?.name}
                   </h3>
                   {selItem.type === 'photo' && (
-                    <>
-                      <div className="row">
-                        <button type="button" onClick={() => pickPhotoFor({ item: selItem.id })}>
-                          {selItem.photo ? '사진 바꾸기' : '사진 넣기'}
-                        </button>
-                        {selItem.photo && (
-                          <button
-                            type="button"
-                            className={sel.crop ? 'is-active' : ''}
-                            onClick={() => setSel({ ...sel, crop: !sel.crop })}
-                          >
-                            {sel.crop ? '위치 맞추기 끝' : '사진 위치 맞추기'}
-                          </button>
-                        )}
-                        {selItem.photo && (
-                          <button type="button" onClick={() => updateItem(selItem.id, { photo: undefined, crop: undefined })}>
-                            사진 빼기
-                          </button>
-                        )}
-                      </div>
-                      {selItem.photo && sel.crop && (
-                        <CropControls
-                          crop={{ ...DEFAULT_CROP, ...selItem.crop }}
-                          onChange={(crop) => updateItem(selItem.id, { crop })}
-                        />
-                      )}
-                    </>
-                  )}
-                  {selItem.type === 'label' && (
-                    <input
-                      className="text-input"
-                      value={selItem.text}
-                      maxLength={30}
-                      onChange={(e) => setLabelTextFor(selItem, e.target.value)}
+                    <PhotoFramePanel
+                      item={selItem}
+                      sel={sel}
+                      onSel={setSel}
+                      onPick={(hole) => pickPhotoFor({ item: selItem.id, hole })}
+                      onChange={(patch) => updateItem(selItem.id, patch)}
                     />
                   )}
                   {selItem.type !== 'photo' && !fixedColor(selItem.kind) && (
@@ -719,6 +698,59 @@ function TemplateSaver({ page, pages, themes, defaultTheme, onSaved }) {
       {state === 'saved' && <p className="template-hint">저장했습니다.</p>}
       {state === 'error' && <p className="template-hint">저장하지 못했습니다.</p>}
     </div>
+  )
+}
+
+// Controls for the selected placed frame: pick a window (frames with several),
+// put in / change / take out its photo, and move or zoom the photo in it.
+function PhotoFramePanel({ item, sel, onSel, onPick, onChange }) {
+  const holes = FRAMES[item.frame]?.holes ?? [null]
+  const hole = Math.min(sel.hole ?? 0, holes.length - 1)
+  const photo = item.photos?.[hole]
+  return (
+    <>
+      {holes.length > 1 && (
+        <>
+          <p className="crop-controls__hint">틀에서 칸을 누르거나 아래에서 고르세요.</p>
+          <div className="row">
+            {holes.map((_, i) => (
+              <button
+                key={i}
+                type="button"
+                className={i === hole ? 'is-active' : ''}
+                onClick={() => onSel({ ...sel, hole: i })}
+              >
+                {i + 1}칸{item.photos?.[i] ? '' : ' (비어 있음)'}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+      <div className="row">
+        <button type="button" onClick={() => onPick(hole)}>
+          {photo ? '사진 바꾸기' : '사진 넣기'}
+        </button>
+        {photo && (
+          <button type="button" className={sel.crop ? 'is-active' : ''} onClick={() => onSel({ ...sel, crop: !sel.crop })}>
+            {sel.crop ? '위치 맞추기 끝' : '사진 위치 맞추기'}
+          </button>
+        )}
+        {photo && (
+          <button
+            type="button"
+            onClick={() => onChange({ photos: withIndex(item.photos, hole, undefined), crops: withIndex(item.crops, hole, undefined) })}
+          >
+            사진 빼기
+          </button>
+        )}
+      </div>
+      {photo && sel.crop && (
+        <CropControls
+          crop={{ ...DEFAULT_CROP, ...item.crops?.[hole] }}
+          onChange={(crop) => onChange({ crops: withIndex(item.crops, hole, crop) })}
+        />
+      )}
+    </>
   )
 }
 

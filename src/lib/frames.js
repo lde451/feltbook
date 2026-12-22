@@ -1,12 +1,25 @@
 import polaroid from '../assets/frames/polaroid.webp'
+import fourcutWhite from '../assets/frames/fourcut-white.webp'
 
-// Photo frames the user places on a page like a sticker, with a photo inside.
-// Each frame is a picture with a see-through window; w/h are the picture's
-// pixel size and `hole` is the window in those pixels. The photo is drawn
-// under the picture, filling the window.
-// polaroid.webp: the user's Gemini image (project files frames/), green screen removed.
+// Photo frames the user places on a page like a sticker, with photos inside.
+// Each frame is a picture with see-through windows; w/h are the picture's
+// pixel size and `holes` are the windows in those pixels, one photo each.
+// The photos are drawn under the picture, filling their windows.
+// The pictures are the user's Gemini images (project files frames/), green screen removed.
 export const FRAMES = {
-  polaroid: { name: '폴라로이드', src: polaroid, w: 632, h: 769, hole: { x: 42, y: 46, w: 547, h: 560 } },
+  polaroid: { name: '폴라로이드', src: polaroid, w: 632, h: 769, holes: [{ x: 42, y: 46, w: 547, h: 560 }] },
+  'fourcut-white': {
+    name: '네컷 하양',
+    src: fourcutWhite,
+    w: 368,
+    h: 1071,
+    holes: [
+      { x: 67, y: 75, w: 234, h: 178 },
+      { x: 67, y: 298, w: 234, h: 181 },
+      { x: 67, y: 519, w: 234, h: 177 },
+      { x: 67, y: 739, w: 234, h: 183 },
+    ],
+  },
 }
 
 export const FRAME_KEYS = Object.keys(FRAMES)
