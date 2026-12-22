@@ -70,14 +70,14 @@ FRAMES['fourcut-black'] = {
   ],
 }
 
-// One window for a whole photo-booth strip print (window about 1:3.3; a 1:3 print is
-// trimmed a little at the ends). Gemini picture, green removed, light evened out.
+// One window for a whole photo-booth strip print (window about 1:3.3, so a 1:3 print
+// loses a little on the left and right). Gemini picture, green removed, light evened out.
 FRAMES['strip-sky'] = {
   name: '스트립 연하늘',
   src: stripSky,
-  w: 421,
-  h: 1189,
-  holes: [{ x: 69, y: 71, w: 282, h: 938 }],
+  w: 420,
+  h: 1188,
+  holes: [{ x: 69, y: 70, w: 282, h: 939 }],
 }
 
 export const FRAME_KEYS = Object.keys(FRAMES)
