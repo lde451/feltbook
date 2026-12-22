@@ -22,8 +22,20 @@ export const FRAMES = {
     ],
   },
 }
-// Same picture as 네컷 하양, recoloured to #d2eefc (Gemini's own blue came out
-// with a rough texture), so it shares the windows.
-FRAMES['fourcut-sky'] = { ...FRAMES['fourcut-white'], name: '네컷 연하늘', src: fourcutSky }
+
+// Picture from Gemini, green removed, recoloured to #d2eefc and light evened out
+// top to bottom.
+FRAMES['fourcut-sky'] = {
+  name: '네컷 연하늘',
+  src: fourcutSky,
+  w: 378,
+  h: 1123,
+  holes: [
+    { x: 61, y: 66, w: 256, h: 193 },
+    { x: 62, y: 301, w: 254, h: 194 },
+    { x: 63, y: 533, w: 253, h: 194 },
+    { x: 62, y: 766, w: 255, h: 195 },
+  ],
+}
 
 export const FRAME_KEYS = Object.keys(FRAMES)
