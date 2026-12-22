@@ -2,6 +2,7 @@ import polaroid from '../assets/frames/polaroid.webp'
 import fourcutWhite from '../assets/frames/fourcut-white.webp'
 import fourcutSky from '../assets/frames/fourcut-sky.webp'
 import fourcutPink from '../assets/frames/fourcut-pink.webp'
+import fourcutBlack from '../assets/frames/fourcut-black.webp'
 
 // Photo frames the user places on a page like a sticker, with photos inside.
 // Each frame is a picture with see-through windows; w/h are the picture's
@@ -51,6 +52,20 @@ FRAMES['fourcut-pink'] = {
     { x: 71, y: 324, w: 279, h: 210 },
     { x: 71, y: 576, w: 279, h: 209 },
     { x: 71, y: 827, w: 280, h: 209 },
+  ],
+}
+
+// Picture from Gemini (recoloured from 연하늘 there), green removed, light evened out.
+FRAMES['fourcut-black'] = {
+  name: '네컷 검정',
+  src: fourcutBlack,
+  w: 420,
+  h: 1189,
+  holes: [
+    { x: 68, y: 72, w: 282, h: 210 },
+    { x: 68, y: 322, w: 282, h: 212 },
+    { x: 69, y: 574, w: 281, h: 211 },
+    { x: 69, y: 825, w: 282, h: 211 },
   ],
 }
 
