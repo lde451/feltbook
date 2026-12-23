@@ -12,8 +12,8 @@ const GEM = byName(import.meta.glob('../assets/stickers/*.webp', { eager: true, 
 const SHADOWS = byName(import.meta.glob('../assets/stickers/shadows/*.webp', { eager: true, import: 'default' }))
 
 // Stickers that are the Gemini photo itself, background removed (project
-// files gemini/stickers/cut/). They keep their own colours, so the colour
-// picker is hidden for them. The soft shadow is a small ready-blurred picture
+// files stickers/handcut/cut4/). They keep their own colours, so the colour
+// picker is hidden for them. The short, crisp shadow under the edge is a ready-made picture
 // (shadows/<key>.webp): a drop-shadow filter is redone on every repaint, which makes
 // moving things on a phone jerky. A sticker without that file falls back to the filter.
 const PAD = (52 / 512) * 100 // the shadow picture reaches this far past the sticker box
@@ -387,6 +387,11 @@ export const CHRISTMAS_A = {
     name: '별',
     color: PHOTO_STICKERS.star.main,
     ...gemini('star'),
+  },
+  starYellow: {
+    name: '노란 별',
+    color: '#ecd12f',
+    ...gemini('starYellow'),
   },
   snowflake: {
     name: '눈송이',

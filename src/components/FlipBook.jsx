@@ -95,7 +95,7 @@ export default function FlipBook({ pages, mode, onEnd, onPage }) {
   return (
     <div className="flipbook">
       <div
-        className={`flipbook__book flipbook__book--${mode}`}
+        className={`flipbook__book flipbook__book--${mode}${active === null ? '' : ' is-turning'}`}
         style={{ transform: `translateX(${shift}%)` }}
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
