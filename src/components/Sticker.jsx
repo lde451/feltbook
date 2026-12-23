@@ -765,12 +765,12 @@ export const stickerGroup = (kind) => STICKERS[kind].group ?? (STICKERS[kind].fe
 // Christmas stickers always keep their own colours (they're drawn from photos).
 export const fixedColor = (kind) => !!STICKERS[kind] && (stickerGroup(kind) === 'christmas' || !!STICKERS[kind].photo)
 
-export default memo(function Sticker({ kind, color, thread, pattern, border }) {
+export default memo(function Sticker({ kind, color, thread, pattern, border, rot }) {
   // Unique suffix for gradient/pattern ids, since many stickers share a page.
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
   const def = STICKERS[kind]
   if (!def) return null
-  const body = def.draw((fixedColor(kind) ? null : color) ?? def.color, uid, thread ?? def.thread, pattern, { border })
+  const body = def.draw((fixedColor(kind) ? null : color) ?? def.color, uid, thread ?? def.thread, pattern, { border, rot })
   return (
     // Buttons and felt stickers both draw their own two-layer shadow.
     <svg className={`sticker${def.photo ? '' : ' sticker--filtered'}`} viewBox="0 0 100 100" aria-label={def.name}>
