@@ -30,7 +30,8 @@ function paintOn(hex) {
   if (hue < 20 || hue >= 320) return '#fff0c9' // reds and pinks
   if (hue < 70) return max > 200 ? '#ef9c8c' : '#f7dfa6' // yellows; browns
   if (hue < 175) return '#fbe7a1' // greens
-  return hue < 255 ? '#dbe070' : '#fbe7a1' // blues; purples
+  if (hue < 255) return max < 140 ? '#9ab8d3' : '#dbe070' // navies; blues
+  return '#fbe7a1' // purples
 }
 
 // Polka dots fade on deep and dark buttons, where pale dots stand out too much.
