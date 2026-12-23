@@ -435,15 +435,60 @@ export const CHRISTMAS_A = {
     color: '#d01722',
     ...turning('chunkyStar'),
   },
+  chunkyStarWhite: {
+    name: '하얀 별',
+    color: '#eef0ea',
+    ...turning('chunkyStarWhite'),
+  },
+  chunkyStarBlack: {
+    name: '검은 별',
+    color: '#1c1c1e',
+    ...turning('chunkyStarBlack'),
+  },
+  chunkyStarYellow: {
+    name: '레몬색 별',
+    color: '#ead13a',
+    ...turning('chunkyStarYellow'),
+  },
   burstStar: {
     name: '초록 뾰족별',
     color: '#76b42a',
     ...turning('burstStar'),
   },
+  burstStarWhite: {
+    name: '하얀 뾰족별',
+    color: '#eef0ea',
+    ...turning('burstStarWhite'),
+  },
+  burstStarBlack: {
+    name: '검은 뾰족별',
+    color: '#1c1c1e',
+    ...turning('burstStarBlack'),
+  },
+  burstStarPink: {
+    name: '분홍 뾰족별',
+    color: '#de8da6',
+    ...turning('burstStarPink'),
+  },
   swirl: {
     name: '하늘색 소용돌이',
     color: '#92c9df',
     ...turning('swirl'),
+  },
+  swirlWhite: {
+    name: '하얀 소용돌이',
+    color: '#eef0ea',
+    ...turning('swirlWhite'),
+  },
+  swirlBlack: {
+    name: '검은 소용돌이',
+    color: '#1c1c1e',
+    ...turning('swirlBlack'),
+  },
+  swirlRed: {
+    name: '빨간 소용돌이',
+    color: '#b51922',
+    ...turning('swirlRed'),
   },
   snowflake: {
     name: '눈송이',
