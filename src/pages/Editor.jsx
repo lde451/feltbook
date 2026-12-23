@@ -361,14 +361,8 @@ export default function Editor() {
                       onChange={(color) => updateItem(selItem.id, { color })}
                     />
                   )}
-                  {STICKERS[selItem.kind]?.thread && (
+                  {STICKERS[selItem.kind]?.patterns && (
                     <>
-                      <h3>실 색</h3>
-                      <ColorPicker
-                        colors={FELT_COLORS}
-                        value={selItem.thread ?? STICKERS[selItem.kind].thread}
-                        onChange={(thread) => updateItem(selItem.id, { thread })}
-                      />
                       <h3>무늬</h3>
                       <div className="row">
                         {BUTTON_PATTERNS.map((pt) => (
