@@ -66,7 +66,7 @@ function PlainButton({ kind, c, uid, pattern }) {
       )}
       <path d={BUTTON_PATHS[kind]} fill={checked ? `url(#pat${uid})` : c} fillRule="evenodd" />
       {/* Paler polka dots that run on past the outline, as if the button were cut from a printed sheet. */}
-      {pattern === 'dots' && (
+      {pattern === 'dots' && BUTTON_DOTS[kind] && (
         <>
           <clipPath id={`clip${uid}`}>
             <path d={BUTTON_PATHS[kind]} clipRule="evenodd" />
@@ -82,8 +82,7 @@ function PlainButton({ kind, c, uid, pattern }) {
 }
 
 // Stripes brushed across the rim by hand: a separate set of pictures, with the
-// bristle marks in the light and shade. Only the round and heart buttons come
-// striped; a saved stripe on any other button shows as plain.
+// bristle marks in the light and shade.
 function StripedButton({ kind, c }) {
   const { body, paint } = BUTTON_STRIPES[kind]
   return (
@@ -95,8 +94,11 @@ function StripedButton({ kind, c }) {
   )
 }
 
+// Dots and stripes only come on some shapes; a saved one on any other shape shows as plain.
+const patternsFor = (shape) => BUTTON_PATTERNS.filter(({ key }) => (key !== 'dots' || BUTTON_DOTS[shape]) && (key !== 'stripe' || BUTTON_STRIPES[shape]))
+
 const plain = (kind, name, color, shape = kind) => ({
-  [kind]: { name, color, felt: false, patterns: BUTTON_PATTERNS.filter((p) => p.key !== 'stripe' || BUTTON_STRIPES[shape]), draw: (c, uid, thread, pattern) => pattern === 'stripe' && BUTTON_STRIPES[shape] ? <StripedButton kind={shape} c={c} /> : <PlainButton kind={shape} c={c} uid={uid} pattern={pattern} /> },
+  [kind]: { name, color, felt: false, patterns: patternsFor(shape), draw: (c, uid, thread, pattern) => pattern === 'stripe' && BUTTON_STRIPES[shape] ? <StripedButton kind={shape} c={c} /> : <PlainButton kind={shape} c={c} uid={uid} pattern={pattern} /> },
 })
 const printed = (kind, name) => ({
   [kind]: { name, group: 'button', felt: false, photo: true, draw: () => <Picture kind={kind} /> },
