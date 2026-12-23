@@ -5,7 +5,7 @@
 //   colour or print, and the picture on top holds only its shade and light, so
 //   any colour works.
 // - Printed buttons (peppermint, apple, mitten, acorn, ...): the picture itself.
-import { BUTTON_DOTS, BUTTON_PATHS, BUTTON_STRIPES } from './buttonShapes.js'
+import { BUTTON_CHECKS, BUTTON_DOTS, BUTTON_PATHS, BUTTON_STRIPES } from './buttonShapes.js'
 
 const PICTURES = Object.fromEntries(
   Object.entries(import.meta.glob('../assets/buttons/*.webp', { eager: true, import: 'default' }))
@@ -104,8 +104,27 @@ function StripedButton({ kind, c }) {
 // Dots and stripes only come on some shapes; a saved one on any other shape shows as plain.
 const patternsFor = (shape) => BUTTON_PATTERNS.filter(({ key }) => (key !== 'dots' || BUTTON_DOTS[shape]) && (key !== 'stripe' || BUTTON_STRIPES[shape]))
 
+// The gingham: resin buttons with checked cloth inside. The picture lies over a
+// deep shade of the picked colour and lets it through where the cloth is dyed.
+function ResinButton({ kind, c }) {
+  return (
+    <>
+      <path d={BUTTON_CHECKS[kind]} fill={deepen(c)} fillRule="evenodd" />
+      <Picture kind={`${kind}Check`} />
+    </>
+  )
+}
+
+// Light colours get a stronger dye, or the checks would barely show.
+function deepen(hex) {
+  const rgb = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+  const lum = 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]
+  const t = Math.min(1, Math.max(0, (lum - 110) / 60))
+  return `rgb(${rgb.map((v) => Math.round(v + t * ((v * v) / 255 - v))).join(' ')})`
+}
+
 const plain = (kind, name, color, shape = kind) => ({
-  [kind]: { name, color, felt: false, patterns: patternsFor(shape), draw: (c, uid, thread, pattern) => pattern === 'stripe' && BUTTON_STRIPES[shape] ? <StripedButton kind={shape} c={c} /> : <PlainButton kind={shape} c={c} uid={uid} pattern={pattern} /> },
+  [kind]: { name, color, felt: false, patterns: patternsFor(shape), draw: (c, uid, thread, pattern) => pattern === 'gingham' && BUTTON_CHECKS[shape] ? <ResinButton kind={shape} c={c} /> : pattern === 'stripe' && BUTTON_STRIPES[shape] ? <StripedButton kind={shape} c={c} /> : <PlainButton kind={shape} c={c} uid={uid} pattern={pattern} /> },
 })
 const printed = (kind, name) => ({
   [kind]: { name, group: 'button', felt: false, photo: true, draw: () => <Picture kind={kind} /> },
