@@ -108,6 +108,8 @@ export const BUTTONS = {
   ...plain('btnFlower', '꽃 단추', '#f0e2c8'),
   ...plain('btnStar', '별 단추', '#a5d3bd'),
   ...plain('btnStarPink', '분홍 별 단추', '#f4c9d0', 'btnStar'),
+  ...plain('btnStarBlue', '파란 별 단추', '#a9cbea', 'btnStar'),
+  ...plain('btnStarYellow', '노란 별 단추', '#fbe7a4', 'btnStar'),
   ...plain('btnSquare', '네모 단추', '#f6bfa3'),
   ...plain('btnClover', '클로버 단추', '#a3b58a'),
   ...plain('btnBear', '곰돌이 단추', '#b97c45'),
