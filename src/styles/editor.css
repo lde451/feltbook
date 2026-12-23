@@ -537,13 +537,22 @@
 }
 .panzoom__layer { transition: transform 0.2s ease; }
 .panzoom__layer.is-moving { transition: none; }
-/* A layer of its own is moved without being redrawn. Zoomed in it would stay blurry, so
-   there it is one only while it moves. */
+/* A layer of its own is moved without being redrawn, but Safari draws it at its unzoomed
+   size, so zoomed in it is blurry: there the book is one only while it moves. */
 .panzoom__layer.is-moving,
 .panzoom__layer.is-flat,
-.panzoom__layer.is-flat .page__overlay,
-.page__clip:has(> .is-dragging) + .page__overlay,
-.item--editable.is-dragging { will-change: transform; }
+.panzoom__layer.is-flat .page__overlay { will-change: transform; }
+/* A dragged item is redrawn on every step, which keeps it sharp. Only stickers with live
+   filters are too slow for that: they become a layer, laid out as big as they look on the
+   screen and scaled back, so it is sharp too (up to 3x, to keep the layer small). */
+.item--editable.is-dragging > .sticker--filtered {
+  --sharp: min(var(--zoom, 1), 3);
+  width: calc(100% * var(--sharp));
+  height: calc(100% * var(--sharp));
+  transform: scale(calc(1 / var(--sharp)));
+  transform-origin: 0 0;
+  will-change: transform;
+}
 .panzoom__layer.is-zooming .page__overlay { visibility: hidden; }
 
 .quickbar {

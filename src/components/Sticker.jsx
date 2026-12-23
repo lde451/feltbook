@@ -771,7 +771,7 @@ export default memo(function Sticker({ kind, color, thread, pattern, border }) {
   const body = def.draw((fixedColor(kind) ? null : color) ?? def.color, uid, thread ?? def.thread, pattern, { border })
   return (
     // Buttons and felt stickers both draw their own two-layer shadow.
-    <svg className="sticker" viewBox="0 0 100 100" aria-label={def.name}>
+    <svg className={`sticker${def.photo ? '' : ' sticker--filtered'}`} viewBox="0 0 100 100" aria-label={def.name}>
       {def.felt === false ? body : <g filter="url(#feltSticker)">{body}</g>}
     </svg>
   )
