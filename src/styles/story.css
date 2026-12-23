@@ -22,29 +22,10 @@
 .story__logo { width: 360px; margin-top: 68px; }
 .story__logo img { display: block; width: 100%; height: auto; }
 
-.story.pattern-snow {
-  background-image:
-    radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.75) 0 1.2%, transparent 1.4%),
-    radial-gradient(circle at 70% 15%, rgba(255, 255, 255, 0.6) 0 0.9%, transparent 1.1%),
-    radial-gradient(circle at 85% 65%, rgba(255, 255, 255, 0.7) 0 1.4%, transparent 1.6%),
-    radial-gradient(circle at 40% 80%, rgba(255, 255, 255, 0.55) 0 0.8%, transparent 1%),
-    var(--felt-noise);
-  background-size: 225px 225px, 225px 225px, 225px 225px, 225px 225px, auto;
-}
-.story.pattern-dots {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.3) 0 18%, transparent 20%), var(--felt-noise);
-  background-size: 72px 72px, auto;
-}
-.story.pattern-gingham {
-  background-image:
-    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.18) 0 22.5px, transparent 22.5px 45px),
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.18) 0 22.5px, transparent 22.5px 45px),
-    var(--felt-noise);
-}
-.story.pattern-stripe {
-  background-image:
-    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0 27px, transparent 27px 54px),
-    var(--felt-noise);
+.story.has-pattern {
+  background-image: var(--page-pattern), var(--felt-noise);
+  background-size: 900px auto, auto;
+  background-position: center, 0 0;
 }
 
 /* Transparent version: just the page, edge to edge (1080 × 1080, no margin or shadow). */

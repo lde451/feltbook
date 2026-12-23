@@ -1,3 +1,5 @@
+import snow from '../assets/patterns/snow.webp'
+
 // The small set of felt colours a page background can use.
 // Each one can have a real felt photo (a Gemini-made texture) in
 // src/assets/backgrounds/<key>.(webp|jpg|jpeg|png). Drop a file there with the
@@ -36,4 +38,12 @@ for (const bg of BACKGROUNDS) {
 // The image is a seamless square tile; draw it one tile per page width.
 export function bgTexture(color) {
   return (color && byColor[color.toLowerCase()]) || null
+}
+
+// See-through picture laid over the felt for a page pattern (white wool motifs
+// with their own shadows, so it works on every colour), or null for plain felt.
+// Drawn one tile per page width, like the felt photo.
+const PATTERN_IMAGES = { snow }
+export function bgPattern(key) {
+  return PATTERN_IMAGES[key] ?? null
 }

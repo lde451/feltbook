@@ -1,5 +1,6 @@
 import FeltLogo from './FeltLogo.jsx'
 import Page from './Page.jsx'
+import { bgPattern } from '../lib/backgrounds.js'
 
 // The Instagram Story picture of one page (1080 × 1920, see story.css):
 // the page on its own felt with the logo under it, no title (user's call).
@@ -15,8 +16,12 @@ export default function StoryFrame({ page, clear = false }) {
       </div>
     )
   }
+  const pattern = bgPattern(page.bg.pattern)
   return (
-    <div className={`story pattern-${page.bg.pattern}`} style={{ '--story-bg': storyBackground(page.bg.color) }}>
+    <div
+      className={`story${pattern ? ' has-pattern' : ''}`}
+      style={{ '--story-bg': storyBackground(page.bg.color), ...(pattern && { '--page-pattern': `url("${pattern}")` }) }}
+    >
       <div className="story__page">
         <Page page={page} />
       </div>

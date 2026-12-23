@@ -35,36 +35,14 @@
    Patterns sit on top of it. */
 .page.felt-bg {
   --page-tex: var(--felt-noise);
-  --page-tex-size: calc(160px * var(--size, 1));
+  --page-tex-size: auto;
   background-image: var(--page-tex);
   background-size: var(--page-tex-size);
 }
 .page.has-tex { --page-tex-size: 100% auto; }
-.page.pattern-snow {
-  background-image:
-    radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.75) 0 1.2%, transparent 1.4%),
-    radial-gradient(circle at 70% 15%, rgba(255, 255, 255, 0.6) 0 0.9%, transparent 1.1%),
-    radial-gradient(circle at 85% 65%, rgba(255, 255, 255, 0.7) 0 1.4%, transparent 1.6%),
-    radial-gradient(circle at 40% 80%, rgba(255, 255, 255, 0.55) 0 0.8%, transparent 1%),
-    var(--page-tex);
-  background-size: 25% 25%, 25% 25%, 25% 25%, 25% 25%, var(--page-tex-size);
-}
-.page.pattern-dots {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.45) 0 18%, transparent 20%), var(--page-tex);
-  background-size: 8% 8%, var(--page-tex-size);
-}
-.page.pattern-gingham {
-  background-image:
-    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.22) 0 2.5%, transparent 2.5% 5%),
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.22) 0 2.5%, transparent 2.5% 5%),
-    var(--page-tex);
-  background-size: auto, auto, var(--page-tex-size);
-}
-.page.pattern-stripe {
-  background-image:
-    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0 3%, transparent 3% 6%),
-    var(--page-tex);
-  background-size: auto, var(--page-tex-size);
+.page.has-pattern {
+  background-image: var(--page-pattern), var(--page-tex);
+  background-size: 100% auto, var(--page-tex-size);
 }
 
 .slot {
