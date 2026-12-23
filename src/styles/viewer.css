@@ -77,11 +77,13 @@
   position: relative;
   height: var(--P);
   width: calc(var(--P) * 2);
-  perspective: calc(var(--P) * 5);
   transition: transform 0.8s ease;
   touch-action: pan-y;
   cursor: pointer;
 }
+/* Only while a leaf turns: with perspective on, the browser draws the pages at a lower
+   resolution on screens scaled to 125% or 150%, and a book at rest looked blurry. */
+.flipbook__book.is-turning { perspective: calc(var(--P) * 5); }
 .flipbook__book--single {
   --P: min(92vw, calc(100dvh - 190px));
   width: var(--P);

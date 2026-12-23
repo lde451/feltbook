@@ -10,7 +10,11 @@
 .editor .editor__share,
 .viewer__edit,
 .book-stats__like {
-  background: none;
+  /* The colour shows through the hairline gaps the browser leaves between the
+     slices on screens scaled to 125% or 150%. */
+  --patch: #e6d7bf;
+  background: linear-gradient(var(--patch), var(--patch)) center / calc(100% - 8px) calc(100% - 8px) no-repeat;
+  border-radius: 999px;
   border: 1px solid transparent;
   border-image: url('/patches/cream.png') 58 60 fill / 999px round;
   box-shadow: none;
@@ -21,6 +25,7 @@
 .home .felt-button,
 .editor .felt-button,
 .editor__preview {
+  --patch: #b41a2a;
   color: #fff;
   border-image-source: url('/patches/red.png');
 }
@@ -55,7 +60,8 @@
 /* Home and login card: the same photographed ivory felt panel, 9-sliced so
    the rounded corners and stitch keep their size whatever the card's height. */
 .home__card.felt-card {
-  background: none;
+  background: linear-gradient(#e4dac5, #e4dac5) center / calc(100% - 12px) calc(100% - 12px) no-repeat;
+  border-radius: 92px;
   box-shadow: none;
   border: 1px solid transparent;
   border-image: url('/patches/card.png') 80 fill / 60px stretch;
