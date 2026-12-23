@@ -64,10 +64,11 @@ $$;
 
 grant execute on function public.get_shared_book(text) to anon, authenticated;
 
--- Photos: public-read bucket; each user writes only inside a folder named after their user id.
+-- Photos: private bucket; each user writes only inside a folder named after their user id.
+-- The app shows photos through signed addresses that stop working after a day.
 insert into storage.buckets (id, name, public)
-values ('photos', 'photos', true)
-on conflict (id) do nothing;
+values ('photos', 'photos', false)
+on conflict (id) do update set public = false;
 
 drop policy if exists "users upload own photos" on storage.objects;
 create policy "users upload own photos" on storage.objects
@@ -84,6 +85,31 @@ drop policy if exists "users delete own photos" on storage.objects;
 create policy "users delete own photos" on storage.objects
   for delete to authenticated
   using (bucket_id = 'photos' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- Photos of a book whose share link is open may be opened by anyone who knows their exact path
+-- (the shared page gets the paths from get_shared_book). Only making a signed address is
+-- allowed this way: nobody can list or search other people's photos.
+create or replace function public.photo_is_shared(p_name text) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from public.books b
+    where b.owner::text = split_part(p_name, '/', 1)
+      and b.created_at > now() - interval '1 year'
+      and position(p_name in b.data::text) > 0
+  );
+$$;
+
+revoke execute on function public.photo_is_shared(text) from public;
+grant execute on function public.photo_is_shared(text) to anon, authenticated;
+
+drop policy if exists "anyone opens photos of shared books" on storage.objects;
+create policy "anyone opens photos of shared books" on storage.objects
+  for select to anon, authenticated
+  using (
+    bucket_id = 'photos'
+    and storage.allow_any_operation(array['object.sign', 'object.sign_many'])
+    and public.photo_is_shared(name)
+  );
 
 -- Templates: ready-made pages (layout, background, stickers, labels; no photos).
 -- Everyone can read them, including logged-out visitors. Only people listed in
@@ -194,3 +220,33 @@ revoke execute on function public.my_book_stats() from public;
 grant execute on function public.get_book_stats(text) to anon, authenticated;
 grant execute on function public.count_book(text, text) to anon, authenticated;
 grant execute on function public.my_book_stats() to authenticated;
+
+-- Deleting one's own account ("탈퇴하기" on the book list). Books, likes and logins go with it
+-- (on delete cascade). Files are deleted through the Storage API, not SQL, so while the user still has photo files
+-- it does nothing and returns false; the page deletes them and asks again.
+create or replace function public.delete_my_account() returns boolean
+language plpgsql volatile security definer set search_path = '' as $$
+declare
+  me uuid := auth.uid();
+begin
+  if me is null then
+    raise exception 'not logged in';
+  end if;
+  if exists (
+    select 1 from storage.objects
+    where bucket_id = 'photos' and name like me::text || '/%'
+  ) then
+    return false;
+  end if;
+  -- The login history table keeps the email address and is not linked to the user.
+  begin
+    delete from auth.audit_log_entries where payload->>'actor_id' = me::text;
+  exception when insufficient_privilege or undefined_table then
+    null;
+  end;
+  delete from auth.users where id = me;
+  return true;
+end $$;
+
+revoke execute on function public.delete_my_account() from public, anon;
+grant execute on function public.delete_my_account() to authenticated;
