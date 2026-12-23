@@ -1,9 +1,12 @@
 import FeltLogo from './FeltLogo.jsx'
 import Page from './Page.jsx'
-import { bgPattern } from '../lib/backgrounds.js'
+import { bgPattern, bgTexture } from '../lib/backgrounds.js'
+import storySnow from '../assets/patterns/story-snow.webp'
 
 // The Instagram Story picture of one page (1080 × 1920, see story.css):
-// the page on its own felt with the logo under it, no title (user's call).
+// the page on dark navy felt with the logo under it, no title (user's call).
+// A snow page gets a light snowfall around it; a plain page gets a straight
+// row of stitches near the top and bottom edges instead, never both.
 // clear: only the page, no margin or shadow, for people who put their own
 // background behind it.
 export default function StoryFrame({ page, clear = false }) {
@@ -16,12 +19,17 @@ export default function StoryFrame({ page, clear = false }) {
       </div>
     )
   }
-  const pattern = bgPattern(page.bg.pattern)
+  const snow = Boolean(bgPattern(page.bg.pattern))
+  const red = isNavy(page.bg.color)
   return (
     <div
-      className={`story${pattern ? ' has-pattern' : ''}`}
-      style={{ '--story-bg': storyBackground(page.bg.color), ...(pattern && { '--page-pattern': `url("${pattern}")` }) }}
+      className={`story${red ? ' story--red' : ''}${snow ? ' story--snow' : ''}`}
+      style={{
+        '--story-tex': `url("${bgTexture(red ? '#c8403f' : '#45598a')}")`,
+        ...(snow && { '--story-snow': `url("${storySnow}")` }),
+      }}
     >
+      {!snow && <StitchRows />}
       <div className="story__page">
         <Page page={page} />
       </div>
@@ -32,36 +40,26 @@ export default function StoryFrame({ page, clear = false }) {
   )
 }
 
-// The page's colour a shade darker and a little greyer, so the page still
-// stands out on it.
-// Very dark pages get a lighter shade instead.
-export function storyBackground(hex) {
+// Cream running stitch across the whole width: soft shadow, thread, light top edge.
+function StitchRows() {
+  return (
+    <svg className="story__stitch" width="1080" height="1920" fill="none" strokeLinecap="round" strokeDasharray="30 30">
+      {[72, 1848].map((y) => (
+        <g key={y}>
+          <path d={`M-15 ${y + 4}H1100`} stroke="rgba(10, 8, 20, 0.35)" strokeWidth="10" />
+          <path d={`M-15 ${y}H1100`} stroke="#f7efe2" strokeWidth="9" />
+          <path d={`M-15 ${y - 2}H1100`} stroke="rgba(255, 255, 255, 0.35)" strokeWidth="3" />
+        </g>
+      ))}
+    </svg>
+  )
+}
+
+// A darker blue page would blend into the navy felt, so it goes on red instead.
+function isNavy(hex) {
   const n = parseInt(hex.slice(1), 16)
-  const [h, s, l] = rgbToHsl((n >> 16) & 255, (n >> 8) & 255, n & 255)
-  return l < 0.22 ? hslToHex(h, s, l + 0.1) : hslToHex(h, s * 0.7, l * 0.83)
-}
-
-function rgbToHsl(r, g, b) {
-  r /= 255
-  g /= 255
-  b /= 255
-  const max = Math.max(r, g, b)
-  const min = Math.min(r, g, b)
-  const l = (max + min) / 2
-  if (max === min) return [0, 0, l]
-  const d = max - min
-  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min)
-  const h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4
-  return [h / 6, s, l]
-}
-
-function hslToHex(h, s, l) {
-  const q = l < 0.5 ? l * (1 + s) : l + s - l * s
-  const p = 2 * l - q
-  const ch = (t) => {
-    t = (t + 1) % 1
-    const v = t < 1 / 6 ? p + (q - p) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p
-    return Math.round(v * 255).toString(16).padStart(2, '0')
-  }
-  return `#${ch(h + 1 / 3)}${ch(h)}${ch(h - 1 / 3)}`
+  const r = (n >> 16) & 255
+  const g = (n >> 8) & 255
+  const b = n & 255
+  return b === Math.max(r, g, b) && b - r > 30 && (r + g + b) / 3 < 125
 }

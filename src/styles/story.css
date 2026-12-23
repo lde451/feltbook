@@ -1,8 +1,8 @@
-/* Instagram Story image (1080 × 1920): one page on its own felt, in a shade
-   darker than the page's colour, with the same pattern. Drawn at real pixel
-   size; the viewer shows it scaled down. The page is 900px wide, so pattern
-   tiles below are the page's own pattern sizes at that scale. */
+/* Instagram Story image (1080 × 1920): one page on dark navy felt (red for a
+   navy page), with a light snowfall or a row of stitches (StoryFrame.jsx).
+   Drawn at real pixel size; the viewer shows it scaled down. */
 .story {
+  --story-shade: rgba(8, 12, 38, 0.42);
   position: relative;
   width: 1080px;
   height: 1920px;
@@ -11,9 +11,15 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background-color: var(--story-bg);
-  background-image: var(--felt-noise);
+  background-image: linear-gradient(var(--story-shade), var(--story-shade)), var(--story-tex);
+  background-size: auto, 1080px auto;
 }
+.story--red { --story-shade: rgba(40, 6, 12, 0.3); }
+.story--snow {
+  background-image: var(--story-snow), linear-gradient(var(--story-shade), var(--story-shade)), var(--story-tex);
+  background-size: 1080px 1920px, auto, 1080px auto;
+}
+.story__stitch { position: absolute; inset: 0; }
 .story__page {
   width: 900px;
   border-radius: 2%;
@@ -21,12 +27,6 @@
 }
 .story__logo { width: 360px; margin-top: 68px; }
 .story__logo img { display: block; width: 100%; height: auto; }
-
-.story.has-pattern {
-  background-image: var(--page-pattern), var(--felt-noise);
-  background-size: 900px auto, auto;
-  background-position: center, 0 0;
-}
 
 /* Transparent version: just the page, edge to edge (1080 × 1080, no margin or shadow). */
 .story.story--clear {

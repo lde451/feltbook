@@ -58,7 +58,7 @@ export default function StorySaver({ book, startPage = 0, onClose }) {
         </header>
 
         <div className="story-saver__modes" role="radiogroup" aria-label="배경">
-          {[[false, '페이지 색 배경'], [true, '투명 배경']].map(([v, label]) => (
+          {[[false, '펠트 배경'], [true, '투명 배경']].map(([v, label]) => (
             <button key={label} type="button" role="radio" aria-checked={clear === v} className={clear === v ? 'is-on' : ''} onClick={() => setClear(v)}>
               {label}
             </button>
