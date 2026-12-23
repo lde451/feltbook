@@ -22,23 +22,18 @@ import filmBlack from '../assets/frames/film-black.webp'
 import fourcutNavy from '../assets/frames/fourcut-navy.webp'
 import fourcutLightPink from '../assets/frames/fourcut-lightpink.webp'
 import fourcutLightYellow from '../assets/frames/fourcut-lightyellow.webp'
-import fourcutYellow from '../assets/frames/fourcut-yellow.webp'
 import stripNavy from '../assets/frames/strip-navy.webp'
 import stripLightPink from '../assets/frames/strip-lightpink.webp'
 import stripLightYellow from '../assets/frames/strip-lightyellow.webp'
-import stripYellow from '../assets/frames/strip-yellow.webp'
 import wideNavy from '../assets/frames/wide-navy.webp'
 import wideLightPink from '../assets/frames/wide-lightpink.webp'
 import wideLightYellow from '../assets/frames/wide-lightyellow.webp'
-import wideYellow from '../assets/frames/wide-yellow.webp'
 import printNavy from '../assets/frames/print-navy.webp'
 import printLightPink from '../assets/frames/print-lightpink.webp'
 import printLightYellow from '../assets/frames/print-lightyellow.webp'
-import printYellow from '../assets/frames/print-yellow.webp'
 import filmNavy from '../assets/frames/film-navy.webp'
 import filmLightPink from '../assets/frames/film-lightpink.webp'
 import filmLightYellow from '../assets/frames/film-lightyellow.webp'
-import filmYellow from '../assets/frames/film-yellow.webp'
 
 // Photo frames the user places on a page like a sticker, with photos inside.
 // Each frame is a picture with see-through windows; w/h are the picture's
@@ -140,18 +135,6 @@ FRAMES['fourcut-lightyellow'] = {
     { x: 69, y: 900, w: 327, h: 233 },
   ],
 }
-FRAMES['fourcut-yellow'] = {
-  name: '네컷 진노랑',
-  src: fourcutYellow,
-  w: 466,
-  h: 1199,
-  holes: [
-    { x: 69, y: 71, w: 326, h: 230 },
-    { x: 69, y: 348, w: 328, h: 230 },
-    { x: 69, y: 624, w: 328, h: 230 },
-    { x: 70, y: 900, w: 327, h: 232 },
-  ],
-}
 
 // One window for a whole photo-booth strip print (window about 1:3.3, so a 1:3 print
 // loses a little on the left and right). Gemini picture, green removed, light evened out.
@@ -191,15 +174,6 @@ FRAMES['strip-lightyellow'] = {
   h: 1199,
   holes: [
     { x: 69, y: 71, w: 328, h: 1062 },
-  ],
-}
-FRAMES['strip-yellow'] = {
-  name: '스트립 진노랑',
-  src: stripYellow,
-  w: 466,
-  h: 1199,
-  holes: [
-    { x: 69, y: 71, w: 328, h: 1061 },
   ],
 }
 
@@ -291,18 +265,6 @@ FRAMES['wide-lightyellow'] = {
     { x: 320, y: 467, w: 199, h: 341 },
   ],
 }
-FRAMES['wide-yellow'] = {
-  name: '와이드 4컷 진노랑',
-  src: wideYellow,
-  w: 590,
-  h: 878,
-  holes: [
-    { x: 70, y: 72, w: 198, h: 340 },
-    { x: 321, y: 71, w: 198, h: 341 },
-    { x: 70, y: 467, w: 199, h: 341 },
-    { x: 321, y: 467, w: 199, h: 340 },
-  ],
-}
 
 FRAMES['print-sky'] = {
   name: '큰 인화지 연하늘',
@@ -367,15 +329,6 @@ FRAMES['print-lightyellow'] = {
     { x: 70, y: 72, w: 450, h: 738 },
   ],
 }
-FRAMES['print-yellow'] = {
-  name: '큰 인화지 진노랑',
-  src: printYellow,
-  w: 590,
-  h: 880,
-  holes: [
-    { x: 70, y: 73, w: 449, h: 737 },
-  ],
-}
 FRAMES['film-sky'] = {
   name: '필름 연하늘',
   src: filmSky,
@@ -437,15 +390,6 @@ FRAMES['film-lightyellow'] = {
   h: 461,
   holes: [
     { x: 71, y: 69, w: 855, h: 324 },
-  ],
-}
-FRAMES['film-yellow'] = {
-  name: '필름 진노랑',
-  src: filmYellow,
-  w: 993,
-  h: 462,
-  holes: [
-    { x: 72, y: 69, w: 852, h: 324 },
   ],
 }
 
