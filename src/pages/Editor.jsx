@@ -32,7 +32,6 @@ export default function Editor() {
   const [sel, setSel] = useState(null)
   const [tab, setTab] = useState('template')
   const [saveState, setSaveState] = useState('saved')
-  const [stickerColor, setStickerColor] = useState(null)
   const [stickerTab, setStickerTab] = useState(STICKER_GROUPS[0].key)
   const [labelText, setLabelText] = useState('1월 3일 롯데월드!')
   const [labelColor, setLabelColor] = useState('#fffdf8')
@@ -465,12 +464,6 @@ export default function Editor() {
 
       {tab === 'sticker' && (
         <>
-          {stickerTab !== 'christmas' && (
-            <>
-              <h3>스티커 색 (고르지 않으면 기본 색)</h3>
-              <ColorPicker colors={FELT_COLORS} value={stickerColor} onChange={setStickerColor} allowNone />
-            </>
-          )}
           <div className="sticker-groups">
             {STICKER_GROUPS.map((g) => (
               <button
@@ -489,9 +482,9 @@ export default function Editor() {
                 key={k}
                 type="button"
                 title={STICKERS[k].name}
-                onClick={() => addItem(newSticker(k, (fixedColor(k) ? null : stickerColor) ?? STICKERS[k].color))}
+                onClick={() => addItem(newSticker(k, STICKERS[k].color))}
               >
-                <Sticker kind={k} color={stickerColor ?? STICKERS[k].color} />
+                <Sticker kind={k} color={STICKERS[k].color} />
               </button>
             ))}
           </div>
@@ -1052,18 +1045,10 @@ function BgPicker({ value, onChange }) {
   )
 }
 
-function ColorPicker({ colors, value, onChange, allowNone = false }) {
+function ColorPicker({ colors, value, onChange }) {
   const shown = value && !colors.includes(value) ? [value, ...colors] : colors
   return (
     <div className="colors">
-      {allowNone && (
-        <button
-          type="button"
-          className={`color color--none${value == null ? ' is-active' : ''}`}
-          onClick={() => onChange(null)}
-          title="기본 색"
-        />
-      )}
       {shown.map((c) => (
         <button
           key={c}

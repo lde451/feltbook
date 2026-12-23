@@ -69,7 +69,7 @@ export const STICKERS = {
 export const STICKER_KEYS = Object.keys(STICKERS)
 
 // Sections of the sticker panel. Stickers without a group are the original
-// Christmas set, or buttons when they are not felt.
+// Christmas set.
 export const STICKER_GROUPS = [
   { key: 'christmas', name: '크리스마스' },
   { key: 'daily', name: '과일·디저트' },
@@ -79,7 +79,7 @@ export const STICKER_GROUPS = [
   { key: 'letters', name: '글자' },
   { key: 'button', name: '단추' },
 ]
-export const stickerGroup = (kind) => STICKERS[kind].group ?? (STICKERS[kind].felt === false ? 'button' : 'christmas')
+export const stickerGroup = (kind) => STICKERS[kind].group ?? 'christmas'
 // Christmas stickers always keep their own colours (they're drawn from photos).
 export const fixedColor = (kind) => !!STICKERS[kind] && (stickerGroup(kind) === 'christmas' || !!STICKERS[kind].photo)
 

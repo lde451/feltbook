@@ -106,6 +106,7 @@ function dye(hex) {
 const plain = (kind, name, color, shape = kind) => ({
   [kind]: {
     name,
+    group: 'button',
     color,
     felt: false,
     patterns: patternsFor(shape),
