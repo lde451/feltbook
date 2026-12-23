@@ -82,22 +82,25 @@ function StripedButton({ kind, c }) {
 const patternsFor = (shape) => BUTTON_PATTERNS.filter(({ key }) => (key !== 'dots' || BUTTON_DOTS[shape]) && (key !== 'stripe' || BUTTON_STRIPES[shape]))
 
 // The gingham: resin buttons with checked cloth inside. The picture lies over a
-// deep shade of the picked colour and lets it through where the cloth is dyed.
+// soft dye of the picked colour and lets it through where the cloth is dyed.
 function ResinButton({ kind, c }) {
   return (
     <>
-      <path d={BUTTON_CHECKS[kind]} fill={deepen(c)} fillRule="evenodd" />
+      <path d={BUTTON_CHECKS[kind]} fill={dye(c)} fillRule="evenodd" />
       <Picture kind={`${kind}Check`} />
     </>
   )
 }
 
-// Light colours get a stronger dye, or the checks would barely show.
-function deepen(hex) {
+// Light colours get a stronger dye, or the checks would barely show; then every
+// dye is thinned with white, so the checks stay pale, and freshened a little.
+function dye(hex) {
   const rgb = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
-  const lum = 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]
-  const t = Math.min(1, Math.max(0, (lum - 110) / 60))
-  return `rgb(${rgb.map((v) => Math.round(v + t * ((v * v) / 255 - v))).join(' ')})`
+  const lum = ([r, g, b]) => 0.299 * r + 0.587 * g + 0.114 * b
+  const t = Math.min(1, Math.max(0, (lum(rgb) - 110) / 60))
+  const pale = rgb.map((v) => 255 - 0.66 * (255 - v - t * ((v * v) / 255 - v)))
+  const grey = lum(pale)
+  return `rgb(${pale.map((v) => Math.round(Math.min(255, grey + (v - grey) * 1.25))).join(' ')})`
 }
 
 const plain = (kind, name, color, shape = kind) => ({
