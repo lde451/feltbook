@@ -10,7 +10,7 @@ const BLEED = 3
 // `hole` is the window picked in the editor (outlined when the frame has more
 // than one). With `adjust`, dragging, pinching or the mouse wheel moves and
 // zooms the photo in that window instead of moving the item.
-export default function PhotoFrame({ item, editable, selected, hole = 0, adjust, onCropChange, onHoleSelect }) {
+export default function PhotoFrame({ item, editable, tapSelect, selected, hole = 0, adjust, onCropChange, onHoleSelect }) {
   const f = FRAMES[item.frame] ?? FRAMES.polaroid
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
   const svgRef = useRef(null)
@@ -37,7 +37,7 @@ export default function PhotoFrame({ item, editable, selected, hole = 0, adjust,
           crop={item.crops?.[i]}
           clipId={`pf${uid}h${i}`}
           hint={editable}
-          onPointerDown={editable && onHoleSelect ? () => onHoleSelect(i) : undefined}
+          {...(editable && onHoleSelect && { [tapSelect ? 'onClick' : 'onPointerDown']: () => onHoleSelect(i) })}
         />
       ))}
       <image href={f.src} x="0" y="0" width={f.w} height={f.h} preserveAspectRatio="none" pointerEvents="none" />
@@ -54,12 +54,12 @@ export default function PhotoFrame({ item, editable, selected, hole = 0, adjust,
   )
 }
 
-function FrameHole({ box, photo, crop, clipId, hint, onPointerDown }) {
+function FrameHole({ box, photo, crop, clipId, hint, ...on }) {
   const size = useImageSize(photo)
   const c = { ...DEFAULT_CROP, ...crop }
   const pb = size && photoBox(size, box.w, box.h, c)
   return (
-    <g onPointerDown={onPointerDown}>
+    <g {...on}>
       <defs>
         <clipPath id={clipId}>
           <rect x={box.x} y={box.y} width={box.w} height={box.h} />

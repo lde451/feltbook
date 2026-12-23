@@ -7,21 +7,26 @@
 
 import { stitchPath } from './stitchPath.js'
 import { PHOTO_STICKERS } from './photoStickers.js'
-const GEM = Object.fromEntries(
-  Object.entries(import.meta.glob('../assets/stickers/*.webp', { eager: true, import: 'default' }))
-    .map(([p, url]) => [p.match(/([^/]+)\.webp$/)[1], url]),
-)
+const byName = (files) => Object.fromEntries(Object.entries(files).map(([p, url]) => [p.match(/([^/]+)\.webp$/)[1], url]))
+const GEM = byName(import.meta.glob('../assets/stickers/*.webp', { eager: true, import: 'default' }))
+const SHADOWS = byName(import.meta.glob('../assets/stickers/shadows/*.webp', { eager: true, import: 'default' }))
 
 // Stickers that are the Gemini photo itself, background removed (project
 // files gemini/stickers/cut/). They keep their own colours, so the colour
-// picker is hidden for them, and draw their own soft shadow.
-function GeminiSticker({ src }) {
+// picker is hidden for them. The soft shadow is a small ready-blurred picture
+// (shadows/<key>.webp): a drop-shadow filter is redone on every repaint, which makes
+// moving things on a phone jerky. A sticker without that file falls back to the filter.
+const PAD = (52 / 512) * 100 // the shadow picture reaches this far past the sticker box
+function GeminiSticker({ src, shadow }) {
   return (
-    <image href={src} x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid meet"
-      style={{ filter: 'drop-shadow(0 1.2px 1.2px rgba(60, 40, 20, 0.28))' }} />
+    <>
+      {shadow && <image href={shadow} x={-PAD} y={-PAD} width={100 + PAD * 2} height={100 + PAD * 2} />}
+      <image href={src} x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid meet"
+        style={shadow ? undefined : { filter: 'drop-shadow(0 1.2px 1.2px rgba(60, 40, 20, 0.28))' }} />
+    </>
   )
 }
-const gemini = (key) => ({ photo: true, felt: false, draw: () => <GeminiSticker src={GEM[key]} /> })
+const gemini = (key) => ({ photo: true, felt: false, draw: () => <GeminiSticker src={GEM[key]} shadow={SHADOWS[key]} /> })
 
 // ---- Colours ----
 export const CREAM = '#f8f1e3'
