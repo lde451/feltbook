@@ -4,12 +4,14 @@ export const LEGAL = {
   site: 'https://feltbook.vercel.app',
   operator: '이다은', // 운영자 이름
   contactEmail: 'livvy.on.it@gmail.com', // 개인정보·문의 메일
-  supabaseRegion: '대한민국 서울(AWS ap-northeast-2)에 보관, 운영사는 싱가포르 법인', // Supabase 프로젝트 리전
-  effectiveDate: '2026년 12월 18일',
+  effectiveDate: '2027년 1월 1일',
+  previousDate: '2026년 12월 18일', // 바로 앞 판: public/legal/*-2026-12-18.html
 }
 
-// Bump a version when its text changes in a way people must agree to again.
-export const TERMS_VERSION = '2026-12-18'
-export const PRIVACY_VERSION = '2026-12-18'
+// The notice of the coming change shows until this day (Korean time).
+export const CHANGE_STARTS = new Date('2027-01-01T00:00:00+09:00')
 
-export const fill = (value, label) => value || `[${label} 미정]`
+// Bump a version when its text changes. Announce a change 7 days ahead (30 when it is worse for
+// users): set the dates above, keep the old text in public/legal and list what changed in Legal.jsx.
+export const TERMS_VERSION = '2027-01-01'
+export const PRIVACY_VERSION = '2027-01-01'

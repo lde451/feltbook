@@ -246,3 +246,25 @@
   color: var(--felt-green);
 }
 .agree__details .legal__promise { padding: 8px 10px; font-size: 0.8rem; }
+
+/* What changed since the last version, and the notice of a coming change */
+.legal__changes { margin: 0 0 16px; padding: 10px 14px; border: 1.5px solid #d8c7ae; border-radius: 12px; background: rgba(255, 255, 255, 0.6); font-size: 0.88rem; }
+.legal__changes summary { cursor: pointer; }
+.legal__card ul { margin: 6px 0; padding-left: 1.3em; }
+.legal__notice { margin: 10px 0 0; font-size: 0.82rem; color: #8a7a6a; }
+.legal__notice a, .books__notice a { color: inherit; }
+.books__notice { max-width: 1100px; margin: 0 auto 14px; font-size: 0.85rem; opacity: 0.9; }
+
+/* Bottom of the book list: terms, privacy policy, delete account */
+.books__foot { max-width: 1100px; margin: 34px auto 0; text-align: center; font-size: 0.82rem; }
+.books__foot .legal__links, .viewer__legal { color: rgba(255, 255, 255, 0.8); }
+.books__foot .legal__links strong, .viewer__legal strong { color: inherit; }
+.books__foot button { margin-top: 8px; padding: 6px 10px; font: inherit; color: rgba(255, 255, 255, 0.8); background: none; border: none; text-decoration: underline; cursor: pointer; }
+.viewer__legal { margin: 0 0 12px; font-size: 0.75rem; }
+
+.leave { width: min(440px, 100%); }
+.leave p { margin: 12px 0 0; line-height: 1.6; overflow-wrap: anywhere; }
+.leave__actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+.leave__actions button { font: inherit; padding: 9px 14px; border-radius: 12px; border: 1.5px solid #d8c7ae; background: #fff; color: inherit; cursor: pointer; }
+.leave__actions .leave__go { background: var(--felt-red); border-color: #9e2c2c; color: #fff; }
+.leave__actions button:disabled { opacity: 0.6; cursor: default; }

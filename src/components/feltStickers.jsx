@@ -13,7 +13,7 @@ const SHADOWS = byName(import.meta.glob('../assets/stickers/shadows/*.webp', { e
 
 // Stickers that are the Gemini photo itself, background removed (project
 // files stickers/handcut/cut4/). They keep their own colours, so the colour
-// picker is hidden for them. The soft shadow is a small ready-blurred picture
+// picker is hidden for them. The short, crisp shadow under the edge is a ready-made picture
 // (shadows/<key>.webp): a drop-shadow filter is redone on every repaint, which makes
 // moving things on a phone jerky. A sticker without that file falls back to the filter.
 const PAD = (52 / 512) * 100 // the shadow picture reaches this far past the sticker box
