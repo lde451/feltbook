@@ -53,14 +53,14 @@ function PlainButton({ kind, c, uid, pattern }) {
         </defs>
       )}
       <path d={BUTTON_PATHS[kind]} fill={cloth ? `url(#pat${uid})` : c} fillRule="evenodd" />
-      {/* Big, plump dots, placed so that none runs into a hole. */}
+      {/* Plump, well-spaced dots in a paler shade of the button, placed so that none runs into a hole. */}
       {pattern === 'dots' && (
         <>
           <clipPath id={`clip${uid}`}>
             <path d={BUTTON_PATHS[kind]} clipRule="evenodd" />
           </clipPath>
-          <g clipPath={`url(#clip${uid})`} fill="#fffdf8">
-            {BUTTON_DOTS[kind].map(([x, y]) => <circle key={`${x},${y}`} cx={x} cy={y} r="6.4" />)}
+          <g clipPath={`url(#clip${uid})`} fill="#fffdf8" opacity="0.6">
+            {BUTTON_DOTS[kind].map(([x, y]) => <circle key={`${x},${y}`} cx={x} cy={y} r="5" />)}
           </g>
         </>
       )}
