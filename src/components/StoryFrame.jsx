@@ -1,11 +1,34 @@
 import FeltLogo from './FeltLogo.jsx'
 import Page from './Page.jsx'
+import { BACKGROUNDS, bgPattern, bgTexture } from '../lib/backgrounds.js'
+import stitchCream from '../assets/patterns/stitch-cream.webp'
+import stitchWhite from '../assets/patterns/stitch-white.webp'
+import stitchWhiteSoft from '../assets/patterns/stitch-white-soft.webp'
+import storySnow from '../assets/patterns/story-snow.webp'
+
+// How much the outer felt is darkened, so a page of the same colour still
+// stands out on it. Thread is white, but cream on the pure white felt, where white would vanish.
+// The pale felts use thread with a lighter shadow.
+const FELTS = {
+  navy: { shade: 'rgba(8, 12, 38, 0.42)' },
+  red: { shade: 'rgba(40, 6, 12, 0.3)' },
+  green: { shade: 'rgba(4, 20, 12, 0.3)' },
+  black: { shade: 'rgba(0, 0, 0, 0.2)' },
+  purewhite: { shade: 'rgba(60, 50, 40, 0.02)', thread: stitchCream },
+  white: { shade: 'rgba(70, 45, 20, 0.07)', thread: stitchWhiteSoft },
+  yellow: { shade: 'rgba(90, 50, 0, 0.08)', thread: stitchWhiteSoft },
+  pink: { shade: 'rgba(90, 10, 30, 0.12)', thread: stitchWhiteSoft },
+  sky: { shade: 'rgba(10, 40, 90, 0.14)', thread: stitchWhiteSoft },
+}
 
 // The Instagram Story picture of one page (1080 × 1920, see story.css):
-// the page on its own felt with the logo under it, no title (user's call).
+// the page on a larger sheet of felt with the logo under it, no title (user's call).
+// felt: key of the outer felt colour (BACKGROUNDS).
+// A snow page gets a light snowfall around it; a plain page gets a straight
+// row of stitches near the top and bottom edges instead, never both.
 // clear: only the page, no margin or shadow, for people who put their own
 // background behind it.
-export default function StoryFrame({ page, clear = false }) {
+export default function StoryFrame({ page, felt = defaultStoryFelt(page), clear = false }) {
   if (clear) {
     return (
       <div className="story story--clear">
@@ -15,8 +38,24 @@ export default function StoryFrame({ page, clear = false }) {
       </div>
     )
   }
+  const snow = Boolean(bgPattern(page.bg.pattern))
+  const { shade, thread = stitchWhite } = FELTS[felt]
+  const row = { backgroundImage: `url("${thread}")` }
   return (
-    <div className={`story pattern-${page.bg.pattern}`} style={{ '--story-bg': storyBackground(page.bg.color) }}>
+    <div
+      className={`story${snow ? ' story--snow' : ''}`}
+      style={{
+        '--story-shade': shade,
+        '--story-tex': `url("${bgTexture(BACKGROUNDS.find((bg) => bg.key === felt).color)}")`,
+        ...(snow && { '--story-snow': `url("${storySnow}")` }),
+      }}
+    >
+      {!snow && (
+        <>
+          <div className="story__stitch story__stitch--top" style={row} />
+          <div className="story__stitch story__stitch--bottom" style={row} />
+        </>
+      )}
       <div className="story__page">
         <Page page={page} />
       </div>
@@ -27,36 +66,12 @@ export default function StoryFrame({ page, clear = false }) {
   )
 }
 
-// The page's colour a shade darker and a little greyer, so the page still
-// stands out on it.
-// Very dark pages get a lighter shade instead.
-export function storyBackground(hex) {
-  const n = parseInt(hex.slice(1), 16)
-  const [h, s, l] = rgbToHsl((n >> 16) & 255, (n >> 8) & 255, n & 255)
-  return l < 0.22 ? hslToHex(h, s, l + 0.1) : hslToHex(h, s * 0.7, l * 0.83)
-}
-
-function rgbToHsl(r, g, b) {
-  r /= 255
-  g /= 255
-  b /= 255
-  const max = Math.max(r, g, b)
-  const min = Math.min(r, g, b)
-  const l = (max + min) / 2
-  if (max === min) return [0, 0, l]
-  const d = max - min
-  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min)
-  const h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4
-  return [h / 6, s, l]
-}
-
-function hslToHex(h, s, l) {
-  const q = l < 0.5 ? l * (1 + s) : l + s - l * s
-  const p = 2 * l - q
-  const ch = (t) => {
-    t = (t + 1) % 1
-    const v = t < 1 / 6 ? p + (q - p) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p
-    return Math.round(v * 255).toString(16).padStart(2, '0')
-  }
-  return `#${ch(h + 1 / 3)}${ch(h)}${ch(h - 1 / 3)}`
+// The outer felt until the user picks one: navy, or red for a darker blue page,
+// which would blend into the navy.
+export function defaultStoryFelt(page) {
+  const n = parseInt(page.bg.color.slice(1), 16)
+  const r = (n >> 16) & 255
+  const g = (n >> 8) & 255
+  const b = n & 255
+  return b === Math.max(r, g, b) && b - r > 30 && (r + g + b) / 3 < 125 ? 'red' : 'navy'
 }

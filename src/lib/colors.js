@@ -24,12 +24,11 @@ export const FELT_COLORS = [
   '#fffdf8', '#f7f0e1', '#4a4a52',
 ]
 
+// Page patterns. Older pages may still carry a removed one (dots, gingham,
+// stripe); they show as plain felt.
 export const PATTERNS = [
   { key: 'none', name: '민무늬' },
   { key: 'snow', name: '눈송이' },
-  { key: 'dots', name: '물방울' },
-  { key: 'gingham', name: '체크' },
-  { key: 'stripe', name: '줄무늬' },
 ]
 
 // Text colour that stays readable on a given felt colour.
