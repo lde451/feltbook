@@ -13,7 +13,7 @@ const PICTURES = Object.fromEntries(
 )
 const PAD = 6
 
-export const BUTTON_PATTERNS = [
+const BUTTON_PATTERNS = [
   { key: 'none', name: '민무늬' },
   { key: 'gingham', name: '체크' },
   { key: 'dots', name: '물방울' },
@@ -82,7 +82,8 @@ function PlainButton({ kind, c, uid, pattern }) {
 }
 
 // Stripes brushed across the rim by hand: a separate set of pictures, with the
-// bristle marks in the light and shade.
+// bristle marks in the light and shade. Only the round and heart buttons come
+// striped; a saved stripe on any other button shows as plain.
 function StripedButton({ kind, c }) {
   const { body, paint } = BUTTON_STRIPES[kind]
   return (
@@ -95,7 +96,7 @@ function StripedButton({ kind, c }) {
 }
 
 const plain = (kind, name, color, shape = kind) => ({
-  [kind]: { name, color, felt: false, patterns: true, draw: (c, uid, thread, pattern) => pattern === 'stripe' ? <StripedButton kind={shape} c={c} /> : <PlainButton kind={shape} c={c} uid={uid} pattern={pattern} /> },
+  [kind]: { name, color, felt: false, patterns: BUTTON_PATTERNS.filter((p) => p.key !== 'stripe' || BUTTON_STRIPES[shape]), draw: (c, uid, thread, pattern) => pattern === 'stripe' && BUTTON_STRIPES[shape] ? <StripedButton kind={shape} c={c} /> : <PlainButton kind={shape} c={c} uid={uid} pattern={pattern} /> },
 })
 const printed = (kind, name) => ({
   [kind]: { name, group: 'button', felt: false, photo: true, draw: () => <Picture kind={kind} /> },

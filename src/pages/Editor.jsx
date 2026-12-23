@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import Page from '../components/Page.jsx'
 import { DEFAULT_CROP, MAX_ZOOM } from '../components/Slot.jsx'
-import Sticker, { BUTTON_PATTERNS, STICKER_GROUPS, STICKERS, STICKER_KEYS, fixedColor, stickerGroup } from '../components/Sticker.jsx'
+import Sticker, { STICKER_GROUPS, STICKERS, STICKER_KEYS, fixedColor, stickerGroup } from '../components/Sticker.jsx'
 import { LAYOUTS } from '../lib/layouts.js'
 import { FRAMES, FRAME_KEYS } from '../lib/frames.js'
 import { FELT_COLORS, PATTERNS } from '../lib/colors.js'
@@ -365,7 +365,7 @@ export default function Editor() {
                     <>
                       <h3>무늬</h3>
                       <div className="row">
-                        {BUTTON_PATTERNS.map((pt) => (
+                        {STICKERS[selItem.kind].patterns.map((pt) => (
                           <button
                             key={pt.key}
                             type="button"

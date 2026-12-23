@@ -6,8 +6,6 @@ import { useId } from 'react'
 import { CHRISTMAS_A, CHRISTMAS_B, EXTRA_STICKERS, Run, flossFor } from './feltStickers.jsx'
 import { BUTTONS } from './buttons.jsx'
 
-export { BUTTON_PATTERNS } from './buttons.jsx'
-
 // ---- Felt letters and numbers ----
 // Capital letters and digits cut from felt in a round, chunky font (Coiny, loaded in
 // index.html). The glyph is drawn with a thick round stroke of its own colour
