@@ -11,12 +11,6 @@ export const BUTTON_PATHS = {
 }
 
 // Polka dots [x, y] for the 물방울 print, placed clear of the holes. Generated too.
-
-// Polka dots [x, y] for the 물방울 print, placed clear of the holes. Generated too.
-
-// Polka dots [x, y] for the 물방울 print, placed clear of the holes. Generated too.
-
-// Polka dots [x, y] for the 물방울 print, placed clear of the holes. Generated too.
 export const BUTTON_DOTS = {
   button: [[11.4, 53.5], [37.4, 8.5], [24.4, 31.0], [24.4, 76.1], [63.4, 8.5], [50.4, 31.0], [50.4, 76.1], [76.4, 31.0], [89.4, 53.5], [76.4, 76.1]],
   btnHeart: [[11.0, 33.5], [24.0, 11.0], [37.0, 33.5], [24.0, 56.1], [37.0, 78.6], [63.0, 33.5], [50.0, 56.1], [63.0, 78.6], [76.0, 11.0], [89.0, 33.5], [76.0, 56.1]],
