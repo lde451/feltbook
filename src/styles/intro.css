@@ -6,10 +6,13 @@
   color: #fff; text-decoration: none; white-space: nowrap;
   font-family: var(--font-display); -webkit-text-stroke: var(--font-display-stroke); font-size: 1.1rem;
 }
+/* Real thread (Gemini photo, felt cut away): the picture holds 6 stitches, 80 × 1100px. */
 .home__more::after, .intro__steps::before, .intro__end::before {
-  content: ''; display: block; width: 0; height: 64px; margin: 10px auto 0;
-  border-left: 3px dashed rgba(255, 255, 255, 0.8);
+  --stitches: 3;
+  content: ''; display: block; width: 22px; height: calc(var(--stitches) * 50.4px); margin: 10px auto 0;
+  background: url('../assets/stitch-line.webp') top center / 22px auto;
 }
+.home__more::after { --stitches: 2; }
 .intro { color: #fff; text-align: center; word-break: keep-all; }
 .intro h2, .intro h3 {
   margin: 0; font-family: var(--font-display); font-weight: 400;

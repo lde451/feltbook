@@ -23,7 +23,7 @@ export default function Intro({ startLink }) {
   return (
     <div className="intro" id="intro">
       <section className="intro__book">
-        <h2>사진에 펠트를 붙여 만드는 책이에요</h2>
+        <h2>펠트 위에 사진을 붙이고 꾸미는 포토북이에요</h2>
         <p>연인, 친구, 가족과 보낸 날들을 한{'\u00a0'}권으로 엮어 링크로 선물하세요.</p>
         <FlipBook pages={SAMPLE_BOOK} mode={phone ? 'single' : 'spread'} />
         <p className="intro__hint">책장을 눌러서 넘겨 보세요</p>
