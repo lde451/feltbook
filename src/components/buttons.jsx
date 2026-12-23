@@ -41,37 +41,14 @@ function dotOpacity(hex) {
   return Math.min(0.6, Math.max(0.3, 0.3 + (lum - 90) / 200)).toFixed(2)
 }
 
-// Gingham to match the print on the apple button: same cell size, softly tinted
-// white, half-tone bands, and crossings in a deeper shade of the button's colour.
-function Gingham({ id, c }) {
-  const rgb = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16))
-  const lum = 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]
-  const t = Math.min(1, Math.max(0, (lum - 110) / 60)) // dark colours are deep enough already
-  const deep = rgb.map((v) => v + t * ((v * v) / 255 - v))
-  const mix = (k) => `rgb(${deep.map((v, i) => Math.round([255, 252, 250][i] * (1 - k) + v * k)).join(' ')})`
-  return (
-    <pattern id={id} patternUnits="userSpaceOnUse" x="53.7" y="48.3" width="14.8" height="14.8">
-      <rect width="14.8" height="14.8" fill={mix(0.13)} />
-      <path d="M0 0H14.8V7.4H7.4V14.8H0Z" fill={mix(0.5)} />
-      <rect width="7.4" height="7.4" fill={mix(0.88)} />
-    </pattern>
-  )
-}
-
 function Picture({ kind }) {
   return <image href={PICTURES[kind]} x={-PAD} y={-PAD} width={100 + PAD * 2} height={100 + PAD * 2} />
 }
 
 function PlainButton({ kind, c, uid, pattern }) {
-  const checked = pattern === 'gingham'
   return (
     <>
-      {checked && (
-        <defs>
-          <Gingham id={`pat${uid}`} c={c} />
-        </defs>
-      )}
-      <path d={BUTTON_PATHS[kind]} fill={checked ? `url(#pat${uid})` : c} fillRule="evenodd" />
+      <path d={BUTTON_PATHS[kind]} fill={c} fillRule="evenodd" />
       {/* Paler polka dots that run on past the outline, as if the button were cut from a printed sheet. */}
       {pattern === 'dots' && BUTTON_DOTS[kind] && (
         <>
@@ -124,7 +101,17 @@ function deepen(hex) {
 }
 
 const plain = (kind, name, color, shape = kind) => ({
-  [kind]: { name, color, felt: false, patterns: patternsFor(shape), draw: (c, uid, thread, pattern) => pattern === 'gingham' && BUTTON_CHECKS[shape] ? <ResinButton kind={shape} c={c} /> : pattern === 'stripe' && BUTTON_STRIPES[shape] ? <StripedButton kind={shape} c={c} /> : <PlainButton kind={shape} c={c} uid={uid} pattern={pattern} /> },
+  [kind]: {
+    name,
+    color,
+    felt: false,
+    patterns: patternsFor(shape),
+    draw: (c, uid, thread, pattern) => {
+      if (pattern === 'gingham') return <ResinButton kind={shape} c={c} />
+      if (pattern === 'stripe' && BUTTON_STRIPES[shape]) return <StripedButton kind={shape} c={c} />
+      return <PlainButton kind={shape} c={c} uid={uid} pattern={pattern} />
+    },
+  },
 })
 const printed = (kind, name) => ({
   [kind]: { name, group: 'button', felt: false, photo: true, draw: () => <Picture kind={kind} /> },
