@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import Page from '../components/Page.jsx'
+import PanZoom from '../components/PanZoom.jsx'
 import { DEFAULT_CROP, MAX_ZOOM } from '../components/Slot.jsx'
 import Sticker, { BUTTON_PATTERNS, STICKER_GROUPS, STICKERS, STICKER_KEYS, fixedColor, stickerGroup } from '../components/Sticker.jsx'
 import { LAYOUTS } from '../lib/layouts.js'
@@ -18,6 +19,7 @@ const TABS = [
   { key: 'bg', name: '배경' },
   { key: 'sticker', name: '스티커' },
   { key: 'text', name: '글씨' },
+  { key: 'layers', name: '레이어' },
 ]
 
 export default function Editor() {
@@ -35,6 +37,7 @@ export default function Editor() {
   const [labelText, setLabelText] = useState('1월 3일 롯데월드!')
   const [labelColor, setLabelColor] = useState('#fffdf8')
   const fileRef = useRef(null)
+  const pageWrap = useRef(null)
   // Where the next picked photo goes: { slot: index } for an old fixed frame, { item: id, hole } for a window of a placed one.
   const pendingPhoto = useRef(null)
   const loaded = useRef(false)
@@ -99,6 +102,19 @@ export default function Editor() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [sel, removeItem])
+
+  // Phones and portrait tablets get the page on top and the tools in a drawer
+  // that slides up from the bottom (peek = tab bar only, half, full).
+  const compact = useMediaQuery('(max-width: 820px)')
+  const [drawer, setDrawer] = useState('peek')
+  const [drawerView, setDrawerView] = useState('tabs') // 'tabs' or 'sel' (options of the selection)
+  const [drawerDrag, setDrawerDrag] = useState(null) // live height in px while the grip is dragged
+  const grip = useRef(null)
+  const gripMoved = useRef(false)
+
+  useEffect(() => {
+    if (!sel) setDrawerView('tabs')
+  }, [sel])
 
   if (loadError)
     return (
@@ -211,6 +227,7 @@ export default function Editor() {
     const tp = templateToPage(t)
     updatePage((p) => ({ ...p, layout: tp.layout, bg: tp.bg, items: [...p.items.filter(kept), ...tp.items], template: tp.template }))
     setSel(null)
+    if (compact) setDrawer('peek')
   }
 
   function addTemplatePage(t) {
@@ -241,9 +258,23 @@ export default function Editor() {
     goToPage(j)
   }
 
-  function addItem(item) {
+  // How far (in % of the page) the middle of the screen is from the middle of the page
+  // when the book has been moved or zoomed, so new items land where the user is looking.
+  function viewOffset() {
+    const box = pageWrap.current.closest('.panzoom')?.getBoundingClientRect()
+    if (!box) return [0, 0]
+    const r = pageWrap.current.querySelector('.page').getBoundingClientRect()
+    const off = (mid, start) => Math.min(40, Math.max(-40, ((mid - start) / r.width) * 100 - 50))
+    const d = [off(box.left + box.width / 2, r.left), off(box.top + box.height / 2, r.top)]
+    return d.some((v) => Math.abs(v) > 10) ? d : [0, 0]
+  }
+
+  function addItem(newItem) {
+    const [dx, dy] = viewOffset()
+    const item = { ...newItem, x: newItem.x + dx, y: newItem.y + dy }
     updatePage((p) => ({ ...p, items: [...p.items, item] }))
     setSel({ kind: 'item', id: item.id })
+    if (compact) setDrawer('peek')
   }
 
   // Adds the frame and opens the photo picker right away (it must open within the tap).
@@ -261,83 +292,56 @@ export default function Editor() {
     })
   }
 
+  // Locked items ignore taps and drags, so taps reach what lies under them.
+  function lockItem(id) {
+    updateItem(id, { locked: true })
+    setSel(null)
+  }
+
+  // Layer list order: dir +1 brings the item one step forward, -1 one step back.
+  function moveLayer(id, dir) {
+    updatePage((p) => {
+      const items = [...p.items]
+      const i = items.findIndex((x) => x.id === id)
+      const j = i + dir
+      if (i < 0 || j < 0 || j >= items.length) return p
+      ;[items[i], items[j]] = [items[j], items[i]]
+      return { ...p, items }
+    })
+  }
+
+  function unlockAll() {
+    updatePage((p) => ({ ...p, items: p.items.map((it) => (it.locked ? { ...it, locked: false } : it)) }))
+  }
+
   function setLabelTextFor(item, text) {
     const w = labelWidth(text || ' ', item.h)
     updateItem(item.id, { text, w, x: item.x + item.w / 2 - w / 2 })
   }
 
-  return (
-    <div className="editor">
-      <header className="editor__bar felt-bg felt-bg--green">
-        <Link to="/books" className="editor__home" title="내 펠트북">펠트북</Link>
-        <input
-          className="editor__title"
-          value={book.title}
-          onChange={(e) => setBook((b) => ({ ...b, title: e.target.value }))}
-          aria-label="펠트북 제목"
-        />
-        <span className={`editor__save editor__save--${saveState}`}>
-          {uploading
-            ? '사진 올리는 중…'
-            : saveState === 'saving'
-              ? '저장 중…'
-              : saveState === 'error'
-                ? '저장 실패'
-                : '저장됨'}
-        </span>
-        <button type="button" className="editor__share" onClick={copyShareLink}>
-          {copied ? '복사됨!' : '공유 링크'}
-        </button>
-        <Link to={`/view/${book.id}`} className="editor__preview">미리보기</Link>
-      </header>
-
-      <div className="editor__body">
-        <section className="editor__stage">
-          <div className="editor__page-wrap">
-            <Page
-              page={page}
-              editable
-              selection={sel}
-              onSelect={setSel}
-              onSlotClick={onSlotClick}
-              onItemChange={updateItem}
-              onCropChange={setCrop}
+  const selPanel = sel && (
+    <div className="panel-box panel-box--selected">
+      {sel.kind === 'slot' && (
+        <>
+          <h3>사진 틀</h3>
+          <div className="row">
+            <button type="button" onClick={() => pickPhoto(sel.index)}>
+              {page.photos[sel.index] ? '사진 바꾸기' : '사진 넣기'}
+            </button>
+            {page.photos[sel.index] && (
+              <button type="button" onClick={() => removePhoto(sel.index)}>사진 빼기</button>
+            )}
+          </div>
+          {page.photos[sel.index] && (
+            <CropControls
+              crop={{ ...DEFAULT_CROP, ...page.crops?.[sel.index] }}
+              onChange={(crop) => setCrop(sel.index, crop)}
             />
-          </div>
-          <div className="editor__page-tools">
-            <button type="button" onClick={() => movePage(-1)} disabled={pageIdx === 0}>◀ 앞으로</button>
-            <span>
-              {pageIdx + 1} / {book.pages.length}
-            </span>
-            <button type="button" onClick={() => movePage(1)} disabled={pageIdx === book.pages.length - 1}>뒤로 ▶</button>
-            <button type="button" onClick={deletePage} disabled={book.pages.length <= 1}>페이지 지우기</button>
-          </div>
-        </section>
-
-        <aside className="editor__panel">
-          {sel && (
-            <div className="panel-box panel-box--selected">
-              {sel.kind === 'slot' && (
-                <>
-                  <h3>사진 틀</h3>
-                  <div className="row">
-                    <button type="button" onClick={() => pickPhoto(sel.index)}>
-                      {page.photos[sel.index] ? '사진 바꾸기' : '사진 넣기'}
-                    </button>
-                    {page.photos[sel.index] && (
-                      <button type="button" onClick={() => removePhoto(sel.index)}>사진 빼기</button>
-                    )}
-                  </div>
-                  {page.photos[sel.index] && (
-                    <CropControls
-                      crop={{ ...DEFAULT_CROP, ...page.crops?.[sel.index] }}
-                      onChange={(crop) => setCrop(sel.index, crop)}
-                    />
-                  )}
-                </>
-              )}
-              {selItem && (
-                <>
+          )}
+        </>
+      )}
+      {selItem && (
+        <>
                   <h3>
                     {selItem.type === 'label'
                       ? '글씨 라벨'
@@ -352,68 +356,425 @@ export default function Editor() {
                       onSel={setSel}
                       onPick={(hole) => pickPhotoFor({ item: selItem.id, hole })}
                       onChange={(patch) => updateItem(selItem.id, patch)}
-                    />
-                  )}
-                  {selItem.type !== 'photo' && !fixedColor(selItem.kind) && (
-                    <ColorPicker
-                      colors={FELT_COLORS}
-                      value={selItem.color}
-                      onChange={(color) => updateItem(selItem.id, { color })}
-                    />
-                  )}
-                  {STICKERS[selItem.kind]?.thread && (
-                    <>
-                      <h3>실 색</h3>
-                      <ColorPicker
-                        colors={FELT_COLORS}
-                        value={selItem.thread ?? STICKERS[selItem.kind].thread}
-                        onChange={(thread) => updateItem(selItem.id, { thread })}
-                      />
-                      <h3>무늬</h3>
-                      <div className="row">
-                        {BUTTON_PATTERNS.map((pt) => (
-                          <button
-                            key={pt.key}
-                            type="button"
-                            className={(selItem.pattern ?? 'none') === pt.key ? 'is-active' : ''}
-                            onClick={() => updateItem(selItem.id, { pattern: pt.key })}
-                          >
-                            {pt.name}
-                          </button>
-                        ))}
-                      </div>
-                    </>
-                  )}
-                  {STICKERS[selItem.kind]?.group === 'letters' && (
-                    <>
-                      <h3>흰 테두리</h3>
-                      <div className="row">
-                        {[
-                          [false, '없음'],
-                          [true, '있음'],
-                        ].map(([on, name]) => (
-                          <button
-                            key={name}
-                            type="button"
-                            className={Boolean(selItem.border) === on ? 'is-active' : ''}
-                            onClick={() => updateItem(selItem.id, { border: on })}
-                          >
-                            {name}
-                          </button>
-                        ))}
-                      </div>
-                    </>
-                  )}
-                  <div className="row">
-                    <button type="button" onClick={() => reorderItem(selItem.id, true)}>맨 앞으로</button>
-                    <button type="button" onClick={() => reorderItem(selItem.id, false)}>맨 뒤로</button>
-                    <button type="button" onClick={() => updateItem(selItem.id, { rot: 0 })}>똑바로</button>
-                    <button type="button" className="danger" onClick={() => removeItem(selItem.id)}>지우기</button>
-                  </div>
-                </>
-              )}
-            </div>
+            />
           )}
+                  {selItem.type !== 'photo' && !fixedColor(selItem.kind) && (
+            <ColorPicker
+              colors={FELT_COLORS}
+              value={selItem.color}
+              onChange={(color) => updateItem(selItem.id, { color })}
+            />
+          )}
+          {STICKERS[selItem.kind]?.thread && (
+            <>
+              <h3>실 색</h3>
+              <ColorPicker
+                colors={FELT_COLORS}
+                value={selItem.thread ?? STICKERS[selItem.kind].thread}
+                onChange={(thread) => updateItem(selItem.id, { thread })}
+              />
+              <h3>무늬</h3>
+              <div className="row">
+                {BUTTON_PATTERNS.map((pt) => (
+                  <button
+                    key={pt.key}
+                    type="button"
+                    className={(selItem.pattern ?? 'none') === pt.key ? 'is-active' : ''}
+                    onClick={() => updateItem(selItem.id, { pattern: pt.key })}
+                  >
+                    {pt.name}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+          {STICKERS[selItem.kind]?.group === 'letters' && (
+            <>
+              <h3>흰 테두리</h3>
+              <div className="row">
+                {[
+                  [false, '없음'],
+                  [true, '있음'],
+                ].map(([on, name]) => (
+                  <button
+                    key={name}
+                    type="button"
+                    className={Boolean(selItem.border) === on ? 'is-active' : ''}
+                    onClick={() => updateItem(selItem.id, { border: on })}
+                  >
+                    {name}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+          <div className="row">
+            <button type="button" onClick={() => reorderItem(selItem.id, true)}>맨 앞으로</button>
+            <button type="button" onClick={() => lockItem(selItem.id)}>잠그기</button>
+            <button type="button" onClick={() => reorderItem(selItem.id, false)}>맨 뒤로</button>
+            <button type="button" onClick={() => updateItem(selItem.id, { rot: 0 })}>똑바로</button>
+            <button type="button" className="danger" onClick={() => removeItem(selItem.id)}>지우기</button>
+          </div>
+        </>
+      )}
+    </div>
+  )
+
+  const tabPanel = (
+    <div className="panel-box">
+      {tab === 'template' && (
+        <TemplatePicker
+          page={page}
+          pages={book.pages}
+          defaultTheme={book.title}
+          onApply={applyTemplate}
+          onAdd={addTemplatePage}
+        />
+      )}
+
+            {tab === 'photo' && (
+              <>
+                <h3>사진 틀 (페이지에 놓고 사진을 넣어요)</h3>
+                <div className="frame-grid">
+                  {FRAME_KEYS.map((key) => (
+                    <button key={key} type="button" className="frame-thumb" onClick={() => addPhotoFrame(key)}>
+                      <img src={FRAMES[key].src} alt="" />
+                      <span className="frame-thumb__name">{FRAMES[key].name}</span>
+                    </button>
+                  ))}
+                </div>
+              </>
+      )}
+
+      {tab === 'bg' && (
+        <>
+          <h3>배경 색</h3>
+          <BgPicker
+            value={page.bg.color}
+            onChange={(color) => updatePage((p) => ({ ...p, bg: { ...p.bg, color } }))}
+          />
+          <h3>무늬</h3>
+          <div className="row">
+            {PATTERNS.map((pt) => (
+              <button
+                key={pt.key}
+                type="button"
+                className={page.bg.pattern === pt.key ? 'is-active' : ''}
+                onClick={() => updatePage((p) => ({ ...p, bg: { ...p.bg, pattern: pt.key } }))}
+              >
+                {pt.name}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+
+      {tab === 'sticker' && (
+        <>
+          {stickerTab !== 'christmas' && (
+            <>
+              <h3>스티커 색 (고르지 않으면 기본 색)</h3>
+              <ColorPicker colors={FELT_COLORS} value={stickerColor} onChange={setStickerColor} allowNone />
+            </>
+          )}
+          <div className="sticker-groups">
+            {STICKER_GROUPS.map((g) => (
+              <button
+                key={g.key}
+                type="button"
+                className={`theme-chip${g.key === stickerTab ? ' is-active' : ''}`}
+                onClick={() => setStickerTab(g.key)}
+              >
+                {g.name}
+              </button>
+            ))}
+          </div>
+          <div className={`sticker-grid${stickerTab === 'letters' ? ' sticker-grid--letters' : ''}`}>
+            {STICKER_KEYS.filter((k) => stickerGroup(k) === stickerTab).map((k) => (
+              <button
+                key={k}
+                type="button"
+                title={STICKERS[k].name}
+                onClick={() => addItem(newSticker(k, (fixedColor(k) ? null : stickerColor) ?? STICKERS[k].color))}
+              >
+                <Sticker kind={k} color={stickerColor ?? STICKERS[k].color} />
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+
+      {tab === 'layers' && (
+        <LayerList
+          items={page.items}
+          selectedId={selItem?.id}
+          onSelect={(id) => setSel({ kind: 'item', id })}
+          onMove={moveLayer}
+          onToggleLock={(it) => updateItem(it.id, { locked: !it.locked })}
+        />
+      )}
+
+      {tab === 'text' && (
+        <>
+          <h3>라벨에 쓸 글</h3>
+          <input
+            className="text-input"
+            value={labelText}
+            maxLength={30}
+            onChange={(e) => setLabelText(e.target.value)}
+          />
+          <h3>라벨 색</h3>
+          <ColorPicker colors={FELT_COLORS} value={labelColor} onChange={setLabelColor} />
+          <button
+            type="button"
+            className="felt-button stitched add-label"
+            disabled={!labelText.trim()}
+            onClick={() => addItem(newLabel(labelText.trim(), labelColor))}
+          >
+            라벨 붙이기
+          </button>
+        </>
+      )}
+    </div>
+  )
+
+  const pageThumbs = (
+    <>
+      {book.pages.map((p, i) => (
+        <button
+          key={p.id}
+          type="button"
+          className={`page-thumb${i === pageIdx ? ' is-active' : ''}`}
+          onClick={() => goToPage(i)}
+        >
+          <Page page={p} />
+          <span>{i === 0 ? '표지' : i}</span>
+        </button>
+      ))}
+      <button type="button" className="page-thumb page-thumb--add" onClick={addPage}>
+        + 페이지
+      </button>
+    </>
+  )
+
+  const drawerHeight =
+    drawerDrag != null ? `${drawerDrag}px` : drawer === 'half' ? '46dvh' : drawer === 'full' ? '80dvh' : undefined
+
+  function gripDown(e) {
+    grip.current = { y: e.clientY, h: e.currentTarget.parentElement.offsetHeight }
+    gripMoved.current = false
+    e.currentTarget.setPointerCapture(e.pointerId)
+  }
+
+  function gripMove(e) {
+    const g = grip.current
+    if (!g) return
+    const dy = e.clientY - g.y
+    if (Math.abs(dy) > 6) gripMoved.current = true
+    if (gripMoved.current) setDrawerDrag(Math.max(64, Math.min(window.innerHeight * 0.9, g.h - dy)))
+  }
+
+  function gripUp(e) {
+    const g = grip.current
+    grip.current = null
+    if (!g || !gripMoved.current) return
+    const h = g.h - (e.clientY - g.y)
+    const vh = window.innerHeight
+    const stops = [
+      ['peek', 90],
+      ['half', vh * 0.46],
+      ['full', vh * 0.8],
+    ]
+    const [nearest] = stops.reduce((a, b) => (Math.abs(b[1] - h) < Math.abs(a[1] - h) ? b : a))
+    setDrawer(nearest)
+    setDrawerDrag(null)
+  }
+
+  function gripClick() {
+    if (gripMoved.current) return
+    setDrawer((d) => (d === 'peek' ? 'half' : 'peek'))
+  }
+
+  function onTabClick(key) {
+    setDrawerView('tabs')
+    if (tab === key && drawer !== 'peek') {
+      setDrawer('peek')
+      return
+    }
+    setTab(key)
+    if (drawer === 'peek') setDrawer('half')
+  }
+
+  function openSelPanel() {
+    setDrawerView('sel')
+    if (drawer === 'peek') setDrawer('half')
+  }
+
+  const lockedCount = page.items.filter((it) => it.locked).length
+
+  const header = (
+    <header className="editor__bar felt-bg felt-bg--green">
+      <Link to="/books" className="editor__home" title="내 펠트북">펠트북</Link>
+      <input
+        className="editor__title"
+        value={book.title}
+        onChange={(e) => setBook((b) => ({ ...b, title: e.target.value }))}
+        aria-label="펠트북 제목"
+      />
+      <span className={`editor__save editor__save--${saveState}`}>
+        {uploading
+          ? '사진 올리는 중…'
+          : saveState === 'saving'
+            ? '저장 중…'
+            : saveState === 'error'
+              ? '저장 실패'
+              : '저장됨'}
+      </span>
+      <button type="button" className="editor__share" onClick={copyShareLink}>
+        {copied ? '복사됨!' : compact ? '공유' : '공유 링크'}
+      </button>
+      <Link to={`/view/${book.id}`} className="editor__preview">미리보기</Link>
+    </header>
+  )
+
+  const pageView = (
+    <div ref={pageWrap} className="editor__page-wrap">
+      <Page
+        page={page}
+        editable
+        tapSelect={compact}
+        selection={sel}
+        onSelect={setSel}
+        onSlotClick={onSlotClick}
+        onItemChange={updateItem}
+        onCropChange={setCrop}
+      />
+    </div>
+  )
+
+  const pageOrderTools = (
+    <div className="editor__page-tools">
+      <button type="button" onClick={() => movePage(-1)} disabled={pageIdx === 0}>◀ 앞으로</button>
+      <span>
+        {pageIdx + 1} / {book.pages.length}
+      </span>
+      <button type="button" onClick={() => movePage(1)} disabled={pageIdx === book.pages.length - 1}>뒤로 ▶</button>
+      <button type="button" onClick={deletePage} disabled={book.pages.length <= 1}>페이지 지우기</button>
+      {!compact && lockedCount > 0 && (
+        <button type="button" onClick={unlockAll}>잠긴 것 {lockedCount}개 풀기</button>
+      )}
+    </div>
+  )
+
+  if (compact) {
+    const showSel = drawerView === 'sel' && selPanel
+    return (
+      <div className={`editor editor--compact editor--drawer-${drawer}`}>
+        {header}
+        <section className="editor__stage">
+          <PanZoom resetKey={page.id}>{pageView}</PanZoom>
+          <div className="quickbar">
+            {selItem ? (
+              <>
+                <button type="button" onClick={() => openSelPanel()}>
+                  {selItem.type === 'photo' ? '사진' : fixedColor(selItem.kind) && selItem.type !== 'label' ? '꾸미기' : '색·꾸미기'}
+                </button>
+                <button type="button" onClick={() => reorderItem(selItem.id, true)}>맨 앞</button>
+                <button type="button" onClick={() => reorderItem(selItem.id, false)}>맨 뒤</button>
+                <button type="button" onClick={() => updateItem(selItem.id, { rot: 0 })}>똑바로</button>
+                <button type="button" onClick={() => lockItem(selItem.id)}>잠그기</button>
+                <button type="button" className="danger" onClick={() => removeItem(selItem.id)}>지우기</button>
+              </>
+            ) : sel?.kind === 'slot' ? (
+              <>
+                <button type="button" onClick={() => pickPhoto(sel.index)}>
+                  {page.photos[sel.index] ? '사진 바꾸기' : '사진 넣기'}
+                </button>
+                {page.photos[sel.index] && (
+                  <>
+                    <button type="button" onClick={() => openSelPanel()}>위치·확대</button>
+                    <button type="button" className="danger" onClick={() => removePhoto(sel.index)}>사진 빼기</button>
+                  </>
+                )}
+              </>
+            ) : (
+              <>
+                <button type="button" aria-label="이전 페이지" onClick={() => goToPage(pageIdx - 1)} disabled={pageIdx === 0}>◀</button>
+                <span className="quickbar__count">
+                  {pageIdx === 0 ? '표지' : `${pageIdx}쪽`} · {pageIdx + 1} / {book.pages.length}
+                </span>
+                <button type="button" aria-label="다음 페이지" onClick={() => goToPage(pageIdx + 1)} disabled={pageIdx === book.pages.length - 1}>▶</button>
+                {lockedCount > 0 && (
+                  <button type="button" onClick={unlockAll}>잠금 풀기 {lockedCount}</button>
+                )}
+              </>
+            )}
+          </div>
+        </section>
+
+        <div className={`drawer drawer--${drawer}${drawerDrag != null ? ' is-dragging' : ''}`} style={{ height: drawerHeight }}>
+          <div
+            className="drawer__grip"
+            onPointerDown={gripDown}
+            onPointerMove={gripMove}
+            onPointerUp={gripUp}
+            onPointerCancel={gripUp}
+            onClick={gripClick}
+            role="button"
+            aria-label="서랍 올리고 내리기"
+          >
+            <span />
+          </div>
+          {showSel ? (
+            <div className="drawer__selhead">
+              <strong>{sel.kind === 'slot' ? '사진 틀' : selItem?.type === 'label' ? '글씨 라벨' : selItem?.type === 'photo' ? FRAMES[selItem.frame]?.name : STICKERS[selItem?.kind]?.name}</strong>
+              <button type="button" onClick={() => setDrawerView('tabs')}>완료</button>
+            </div>
+          ) : (
+            <nav className="tabs drawer__tabs">
+              {[...TABS, { key: 'pages', name: '페이지' }].map((t) => (
+                <button
+                  key={t.key}
+                  type="button"
+                  className={tab === t.key && drawer !== 'peek' ? 'is-active' : ''}
+                  onClick={() => onTabClick(t.key)}
+                >
+                  {t.name}
+                </button>
+              ))}
+            </nav>
+          )}
+          <div className="drawer__body">
+            {showSel
+              ? selPanel
+              : tab === 'pages'
+                ? (
+                  <div className="panel-box">
+                    <div className="drawer__pages">{pageThumbs}</div>
+                    {pageOrderTools}
+                  </div>
+                  )
+                : tabPanel}
+          </div>
+        </div>
+
+        <input ref={fileRef} type="file" accept="image/*" hidden onChange={onFile} />
+      </div>
+    )
+  }
+
+  return (
+    <div className="editor">
+      {header}
+
+      <div className="editor__body">
+        <section className="editor__stage">
+          {pageView}
+          {pageOrderTools}
+        </section>
+
+        <aside className="editor__panel">
+          {selPanel}
 
           <nav className="tabs">
             {TABS.map((t) => (
@@ -428,130 +789,11 @@ export default function Editor() {
             ))}
           </nav>
 
-          <div className="panel-box">
-            {tab === 'template' && (
-              <TemplatePicker
-                page={page}
-                pages={book.pages}
-                defaultTheme={book.title}
-                onApply={applyTemplate}
-                onAdd={addTemplatePage}
-              />
-            )}
-
-            {tab === 'photo' && (
-              <>
-                <h3>사진 틀 (페이지에 놓고 사진을 넣어요)</h3>
-                <div className="frame-grid">
-                  {FRAME_KEYS.map((key) => (
-                    <button key={key} type="button" className="frame-thumb" onClick={() => addPhotoFrame(key)}>
-                      <img src={FRAMES[key].src} alt="" />
-                      <span className="frame-thumb__name">{FRAMES[key].name}</span>
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-
-            {tab === 'bg' && (
-              <>
-                <h3>배경 색</h3>
-                <BgPicker
-                  value={page.bg.color}
-                  onChange={(color) => updatePage((p) => ({ ...p, bg: { ...p.bg, color } }))}
-                />
-                <h3>무늬</h3>
-                <div className="row">
-                  {PATTERNS.map((pt) => (
-                    <button
-                      key={pt.key}
-                      type="button"
-                      className={page.bg.pattern === pt.key ? 'is-active' : ''}
-                      onClick={() => updatePage((p) => ({ ...p, bg: { ...p.bg, pattern: pt.key } }))}
-                    >
-                      {pt.name}
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-
-            {tab === 'sticker' && (
-              <>
-                {stickerTab !== 'christmas' && (
-                  <>
-                    <h3>스티커 색 (고르지 않으면 기본 색)</h3>
-                    <ColorPicker colors={FELT_COLORS} value={stickerColor} onChange={setStickerColor} allowNone />
-                  </>
-                )}
-                <div className="sticker-groups">
-                  {STICKER_GROUPS.map((g) => (
-                    <button
-                      key={g.key}
-                      type="button"
-                      className={`theme-chip${g.key === stickerTab ? ' is-active' : ''}`}
-                      onClick={() => setStickerTab(g.key)}
-                    >
-                      {g.name}
-                    </button>
-                  ))}
-                </div>
-                <div className={`sticker-grid${stickerTab === 'letters' ? ' sticker-grid--letters' : ''}`}>
-                  {STICKER_KEYS.filter((k) => stickerGroup(k) === stickerTab).map((k) => (
-                    <button
-                      key={k}
-                      type="button"
-                      title={STICKERS[k].name}
-                      onClick={() => addItem(newSticker(k, (fixedColor(k) ? null : stickerColor) ?? STICKERS[k].color))}
-                    >
-                      <Sticker kind={k} color={stickerColor ?? STICKERS[k].color} />
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-
-            {tab === 'text' && (
-              <>
-                <h3>라벨에 쓸 글</h3>
-                <input
-                  className="text-input"
-                  value={labelText}
-                  maxLength={30}
-                  onChange={(e) => setLabelText(e.target.value)}
-                />
-                <h3>라벨 색</h3>
-                <ColorPicker colors={FELT_COLORS} value={labelColor} onChange={setLabelColor} />
-                <button
-                  type="button"
-                  className="felt-button stitched add-label"
-                  disabled={!labelText.trim()}
-                  onClick={() => addItem(newLabel(labelText.trim(), labelColor))}
-                >
-                  라벨 붙이기
-                </button>
-              </>
-            )}
-          </div>
+          {tabPanel}
         </aside>
       </div>
 
-      <footer className="editor__pages">
-        {book.pages.map((p, i) => (
-          <button
-            key={p.id}
-            type="button"
-            className={`page-thumb${i === pageIdx ? ' is-active' : ''}`}
-            onClick={() => goToPage(i)}
-          >
-            <Page page={p} />
-            <span>{i === 0 ? '표지' : i}</span>
-          </button>
-        ))}
-        <button type="button" className="page-thumb page-thumb--add" onClick={addPage}>
-          + 페이지
-        </button>
-      </footer>
+      <footer className="editor__pages">{pageThumbs}</footer>
 
       <input ref={fileRef} type="file" accept="image/*" hidden onChange={onFile} />
     </div>
@@ -631,7 +873,7 @@ function TemplatePicker({ page, pages, defaultTheme, onApply, onAdd }) {
                   title={t.name}
                 >
                   <span className="template-card__page">
-                    <Page page={{ ...t.page, photos: [] }} />
+                    <TemplateThumb template={t} />
                   </span>
                   <span className="template-card__name">{t.name}</span>
                 </button>
@@ -839,5 +1081,53 @@ function ColorPicker({ colors, value, onChange, allowNone = false }) {
         />
       ))}
     </div>
+  )
+}
+
+function useMediaQuery(query) {
+  const [matches, setMatches] = useState(() => window.matchMedia(query).matches)
+  useEffect(() => {
+    const mq = window.matchMedia(query)
+    const onChange = () => setMatches(mq.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [query])
+  return matches
+}
+
+// Remembered, so the thumbnails are not redone on every step of a drag.
+const TemplateThumb = memo(function TemplateThumb({ template }) {
+  return <Page page={{ ...template.page, photos: [] }} />
+})
+
+// Stickers and labels of the page, front-most first. Tapping a row selects the
+// item even when it is hidden under others or locked.
+function LayerList({ items, selectedId, onSelect, onMove, onToggleLock }) {
+  if (!items.length) return <p className="layer-empty">아직 붙인 스티커나 글씨가 없습니다.</p>
+  const rows = items.map((it, i) => ({ it, i })).reverse()
+  return (
+    <ul className="layers">
+      {rows.map(({ it, i }) => (
+        <li key={it.id} className={`layer${it.id === selectedId ? ' is-active' : ''}${it.locked ? ' is-locked' : ''}`}>
+          <button type="button" className="layer__pick" onClick={() => onSelect(it.id)}>
+            <span className="layer__thumb">
+              {it.type === 'label' ? (
+                <span className="layer__label" style={{ background: it.color }}>가</span>
+              ) : it.type === 'photo' ? (
+                <img className="layer__frame" src={FRAMES[it.frame]?.src} alt="" />
+              ) : (
+                <Sticker kind={it.kind} color={it.color} thread={it.thread} pattern={it.pattern} border={it.border} />
+              )}
+            </span>
+            <span className="layer__name">{it.type === 'label' ? it.text || '글씨' : it.type === 'photo' ? FRAMES[it.frame]?.name ?? '사진 틀' : STICKERS[it.kind]?.name ?? '스티커'}</span>
+          </button>
+          <button type="button" aria-label="앞으로" onClick={() => onMove(it.id, 1)} disabled={i === items.length - 1}>▲</button>
+          <button type="button" aria-label="뒤로" onClick={() => onMove(it.id, -1)} disabled={i === 0}>▼</button>
+          <button type="button" className={it.locked ? 'is-active' : ''} onClick={() => onToggleLock(it)}>
+            {it.locked ? '잠김' : '잠금'}
+          </button>
+        </li>
+      ))}
+    </ul>
   )
 }
