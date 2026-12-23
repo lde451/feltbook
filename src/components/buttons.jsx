@@ -4,8 +4,8 @@
 // - One-colour buttons: the outline (buttonShapes.js) is filled with the picked
 //   colour or print, and the picture on top holds only its shade and light, so
 //   any colour works.
-// - Printed buttons (peppermint, apple, mitten): the picture itself.
-import { BUTTON_PATHS } from './buttonShapes.js'
+// - Printed buttons (peppermint, apple, mitten, acorn, ...): the picture itself.
+import { BUTTON_DOTS, BUTTON_PATHS } from './buttonShapes.js'
 
 const PICTURES = Object.fromEntries(
   Object.entries(import.meta.glob('../assets/buttons/*.webp', { eager: true, import: 'default' }))
@@ -31,15 +31,6 @@ function ButtonPattern({ id, kind, c }) {
       </pattern>
     )
   }
-  if (kind === 'dots') {
-    return (
-      <pattern id={id} patternUnits="userSpaceOnUse" width="14" height="14">
-        <rect width="14" height="14" fill={c} />
-        <circle cx="3.5" cy="3.5" r="2.6" fill="#fffdf8" />
-        <circle cx="10.5" cy="10.5" r="2.6" fill="#fffdf8" />
-      </pattern>
-    )
-  }
   return (
     <pattern id={id} patternUnits="userSpaceOnUse" y="-4" width="18" height="18">
       <rect width="18" height="18" fill={c} />
@@ -53,15 +44,26 @@ function Picture({ kind }) {
 }
 
 function PlainButton({ kind, c, uid, pattern }) {
-  const patterned = Boolean(pattern && pattern !== 'none')
+  const cloth = pattern === 'gingham' || pattern === 'stripe'
   return (
     <>
-      {patterned && (
+      {cloth && (
         <defs>
           <ButtonPattern id={`pat${uid}`} kind={pattern} c={c} />
         </defs>
       )}
-      <path d={BUTTON_PATHS[kind]} fill={patterned ? `url(#pat${uid})` : c} fillRule="evenodd" />
+      <path d={BUTTON_PATHS[kind]} fill={cloth ? `url(#pat${uid})` : c} fillRule="evenodd" />
+      {/* Big, plump dots, placed so that none runs into a hole. */}
+      {pattern === 'dots' && (
+        <>
+          <clipPath id={`clip${uid}`}>
+            <path d={BUTTON_PATHS[kind]} clipRule="evenodd" />
+          </clipPath>
+          <g clipPath={`url(#clip${uid})`} fill="#fffdf8">
+            {BUTTON_DOTS[kind].map(([x, y]) => <circle key={`${x},${y}`} cx={x} cy={y} r="6.4" />)}
+          </g>
+        </>
+      )}
       <Picture kind={kind} />
     </>
   )
@@ -85,4 +87,8 @@ export const BUTTONS = {
   ...printed('btnMint', '박하사탕 단추'),
   ...printed('btnApple', '체크 사과 단추'),
   ...printed('btnMitten', '벙어리장갑 단추'),
+  ...printed('btnAcorn', '도토리 단추'),
+  ...printed('btnLeaf', '단풍잎 단추'),
+  ...printed('btnStrawberry', '딸기 단추'),
+  ...printed('btnMushroom', '버섯 단추'),
 }
