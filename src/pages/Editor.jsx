@@ -359,7 +359,7 @@ export default function Editor() {
           )}
                   {selItem.type !== 'photo' && !fixedColor(selItem.kind) && (
             <ColorPicker
-              colors={FELT_COLORS}
+              colors={STICKERS[selItem.kind]?.colors ?? FELT_COLORS}
               value={selItem.color}
               onChange={(color) => updateItem(selItem.id, { color })}
             />
@@ -376,26 +376,6 @@ export default function Editor() {
                     onClick={() => updateItem(selItem.id, { pattern: pt.key })}
                   >
                     {pt.name}
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
-          {STICKERS[selItem.kind]?.group === 'letters' && (
-            <>
-              <h3>흰 테두리</h3>
-              <div className="row">
-                {[
-                  [false, '없음'],
-                  [true, '있음'],
-                ].map(([on, name]) => (
-                  <button
-                    key={name}
-                    type="button"
-                    className={Boolean(selItem.border) === on ? 'is-active' : ''}
-                    onClick={() => updateItem(selItem.id, { border: on })}
-                  >
-                    {name}
                   </button>
                 ))}
               </div>
@@ -1095,7 +1075,7 @@ function LayerList({ items, selectedId, onSelect, onMove, onToggleLock }) {
               ) : it.type === 'photo' ? (
                 <img className="layer__frame" src={FRAMES[it.frame]?.src} alt="" />
               ) : (
-                <Sticker kind={it.kind} color={it.color} thread={it.thread} pattern={it.pattern} border={it.border} />
+                <Sticker kind={it.kind} color={it.color} thread={it.thread} pattern={it.pattern} />
               )}
             </span>
             <span className="layer__name">{it.type === 'label' ? it.text || '글씨' : it.type === 'photo' ? FRAMES[it.frame]?.name ?? '사진 틀' : STICKERS[it.kind]?.name ?? '스티커'}</span>

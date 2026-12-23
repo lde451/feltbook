@@ -8,7 +8,6 @@ import pageCss from '../styles/editor.css?inline'
 import storyCss from '../styles/story.css?inline'
 import itimCss from '@fontsource/itim/400.css?inline'
 import poorStoryCss from '@fontsource/poor-story/400.css?inline'
-import coinyCss from '@fontsource/coiny/400.css?inline'
 
 // Story picture, and the transparent page-only picture.
 export const STORY_SIZE = { w: 1080, h: 1920 }
@@ -101,17 +100,13 @@ function loadImage(src) {
 
 // Only the font files in use: each family is split into files by unicode-range,
 // and the ones holding a character of the page are put in as data URLs.
-// Itim and Poor Story (the site's display font, --font-display) for the labels,
-// Coiny for the felt letter stickers.
+// Itim and Poor Story (the site's display font, --font-display) for the labels.
 // If a font cannot be fetched the picture is still made, with fallback fonts.
 async function embedFonts(page) {
-  const labels = page.items.filter((it) => it.type === 'label').map((it) => it.text)
-  const letters = page.items.filter((it) => it.kind?.startsWith('letter')).map((it) => it.kind.slice(6))
-  const words = labels.join('')
+  const words = page.items.filter((it) => it.type === 'label').map((it) => it.text).join('')
   const sets = [
     [itimCss, words],
     [poorStoryCss, words],
-    [coinyCss, letters.join('')],
   ]
   const faces = sets.flatMap(([css, text]) => {
     const codes = [...new Set(text)].map((ch) => ch.codePointAt(0))

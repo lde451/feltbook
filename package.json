@@ -9,7 +9,6 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@fontsource/coiny": "^5.3.1",
     "@fontsource/gowun-dodum": "^5.3.1",
     "@fontsource/itim": "^5.3.1",
     "@fontsource/poor-story": "^5.3.1",
