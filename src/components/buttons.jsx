@@ -33,6 +33,13 @@ function paintOn(hex) {
   return hue < 255 ? '#dbe070' : '#fbe7a1' // blues; purples
 }
 
+// Polka dots fade on deep and dark buttons, where pale dots stand out too much.
+function dotOpacity(hex) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+  const lum = 0.299 * r + 0.587 * g + 0.114 * b
+  return Math.min(0.6, Math.max(0.3, 0.3 + (lum - 90) / 200)).toFixed(2)
+}
+
 function Gingham({ id, c }) {
   // White cloth with see-through bands of the colour; crossings come out deeper.
   return (
@@ -64,7 +71,7 @@ function PlainButton({ kind, c, uid, pattern }) {
           <clipPath id={`clip${uid}`}>
             <path d={BUTTON_PATHS[kind]} clipRule="evenodd" />
           </clipPath>
-          <g clipPath={`url(#clip${uid})`} fill="#fffdf8" opacity="0.6">
+          <g clipPath={`url(#clip${uid})`} fill="#fffdf8" opacity={dotOpacity(c)}>
             {BUTTON_DOTS[kind].map(([x, y]) => <circle key={`${x},${y}`} cx={x} cy={y} r="5" />)}
           </g>
         </>
