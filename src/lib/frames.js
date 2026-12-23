@@ -91,13 +91,13 @@ FRAMES['strip-sky'] = {
   name: '스트립 연하늘',
   src: stripSky,
   w: 420,
-  h: 1188,
-  holes: [{ x: 69, y: 70, w: 282, h: 939 }],
+  h: 1187,
+  holes: [{ x: 68, y: 70, w: 283, h: 965 }],
 }
 
-FRAMES['strip-white'] = { name: '스트립 하양', src: stripWhite, w: 420, h: 1187, holes: [{ x: 68, y: 70, w: 284, h: 939 }] }
-FRAMES['strip-pink'] = { name: '스트립 진분홍', src: stripPink, w: 424, h: 1190, holes: [{ x: 72, y: 72, w: 279, h: 936 }] }
-FRAMES['strip-black'] = { name: '스트립 검정', src: stripBlack, w: 420, h: 1187, holes: [{ x: 68, y: 70, w: 283, h: 938 }] }
+FRAMES['strip-white'] = { name: '스트립 하양', src: stripWhite, w: 420, h: 1187, holes: [{ x: 68, y: 70, w: 283, h: 965 }] }
+FRAMES['strip-pink'] = { name: '스트립 진분홍', src: stripPink, w: 424, h: 1192, holes: [{ x: 73, y: 74, w: 277, h: 960 }] }
+FRAMES['strip-black'] = { name: '스트립 검정', src: stripBlack, w: 421, h: 1188, holes: [{ x: 69, y: 71, w: 281, h: 964 }] }
 
 // Wide 4-cut: 2 by 2 portrait windows, one photo each.
 FRAMES['wide-sky'] = {
