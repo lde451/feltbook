@@ -26,7 +26,29 @@ function GeminiSticker({ src, shadow }) {
     </>
   )
 }
+// Same shadow for stickers that are often turned: it always falls down the page,
+// whatever the sticker's angle. Here shadows/<key>.webp is only the dark outline;
+// copies of it are moved down the page (`rot` = the sticker's turn in degrees).
+function TurningSticker({ src, shadow, rot }) {
+  const a = (rot * Math.PI) / 180
+  const copy = (d) => {
+    const x = d * 0.35 * Math.cos(a) + d * Math.sin(a)
+    const y = d * Math.cos(a) - d * 0.35 * Math.sin(a)
+    return <image key={d} href={shadow} x={x - PAD} y={y - PAD} width={100 + PAD * 2} height={100 + PAD * 2} />
+  }
+  return (
+    <>
+      <g opacity="0.28">{[0.9, 1.7, 2.5].map(copy)}</g>
+      <g opacity="0.26">{copy(1.2)}</g>
+      <image href={src} x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid meet" />
+    </>
+  )
+}
 const gemini = (key) => ({ photo: true, felt: false, draw: () => <GeminiSticker src={GEM[key]} shadow={SHADOWS[key]} /> })
+const turning = (key) => ({
+  photo: true, felt: false, turns: true,
+  draw: (c, uid, thread, pattern, { rot = 0 }) => <TurningSticker src={GEM[key]} shadow={SHADOWS[key]} rot={rot} />,
+})
 
 // ---- Colours ----
 export const CREAM = '#f8f1e3'
@@ -396,17 +418,17 @@ export const CHRISTMAS_A = {
   cometWhite: {
     name: '하얀 꼬리별',
     color: '#eef0ea',
-    ...gemini('cometWhite'),
+    ...turning('cometWhite'),
   },
   cometBlack: {
     name: '검은 꼬리별',
     color: '#1c1c1e',
-    ...gemini('cometBlack'),
+    ...turning('cometBlack'),
   },
   cometYellow: {
     name: '노란 꼬리별',
     color: '#ecd12f',
-    ...gemini('cometYellow'),
+    ...turning('cometYellow'),
   },
   snowflake: {
     name: '눈송이',

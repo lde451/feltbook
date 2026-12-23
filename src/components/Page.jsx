@@ -1,7 +1,7 @@
 import { memo, useRef } from 'react'
 import { LAYOUTS } from '../lib/layouts.js'
 import Slot from './Slot.jsx'
-import Sticker from './Sticker.jsx'
+import Sticker, { STICKERS } from './Sticker.jsx'
 import FeltLabel from './FeltLabel.jsx'
 import PhotoFrame from './PhotoFrame.jsx'
 import Transformable from './Transformable.jsx'
@@ -125,7 +125,8 @@ export default memo(function Page({ page, texture, editable = false, tapSelect =
                 onHoleSelect={(hole) => onSelect((s) => ({ kind: 'item', id: item.id, hole, crop: s?.id === item.id && s.crop }))}
               />
             ) : (
-              <Sticker kind={item.kind} color={item.color} thread={item.thread} pattern={item.pattern} border={item.border} />
+              <Sticker kind={item.kind} color={item.color} thread={item.thread} pattern={item.pattern} border={item.border}
+                rot={STICKERS[item.kind]?.turns ? item.rot : undefined} />
             )}
           </Transformable>
         ))}
