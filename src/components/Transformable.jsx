@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 
 const MIN = 4
 const STICK = 25 // px from the item's edge to the middle of the rotate handle
@@ -13,6 +13,13 @@ export default function Transformable({ item, pageRef, pinchRef, tapSelect, edit
   const drag = useRef(null)
   const [dragging, setDragging] = useState(false)
   const spots = useRef(null) // where the handles sit, kept while one of them is dragged
+  const [, setPlaced] = useState(false)
+
+  // The page element is not there yet when an item is already picked as the page first
+  // appears (the editor switches layout, e.g. a tablet is turned), so place the handles then.
+  useLayoutEffect(() => {
+    if (part === 'overlay' && !spots.current) setPlaced(true)
+  }, [part])
 
   function begin(mode) {
     return (e) => {
@@ -98,8 +105,8 @@ export default function Transformable({ item, pageRef, pinchRef, tapSelect, edit
   }
 
   if (part === 'overlay') {
-    if (!drag.current || !spots.current) spots.current = pickSpots(item, pageRef.current)
-    const { corner, side } = spots.current
+    if (pageRef.current && (!drag.current || !spots.current)) spots.current = pickSpots(item, pageRef.current)
+    const { corner, side } = spots.current ?? { corner: CORNERS[0], side: SIDES[0] }
     return (
       <>
         <div className="page__clip">
