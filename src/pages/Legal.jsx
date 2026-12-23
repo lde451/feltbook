@@ -105,7 +105,7 @@ function LegalPage({ title, changes, previous, children }) {
           </p>
         </details>
         {children}
-        <LegalLinks />
+        <LegalLinks notice={false} />
       </article>
     </main>
   )
@@ -121,15 +121,19 @@ export function LegalNotice({ className = 'legal__notice' }) {
   )
 }
 
-export function LegalLinks({ className = 'legal__links' }) {
+// notice: also say when these texts are about to change (home and login).
+export function LegalLinks({ className = 'legal__links', notice = true }) {
   return (
-    <nav className={className}>
-      <Link to="/terms">이용약관</Link>
-      <span aria-hidden="true">·</span>
-      <Link to="/privacy">
-        <strong>개인정보 처리방침</strong>
-      </Link>
-    </nav>
+    <>
+      <nav className={className}>
+        <Link to="/terms">이용약관</Link>
+        <span aria-hidden="true">·</span>
+        <Link to="/privacy">
+          <strong>개인정보 처리방침</strong>
+        </Link>
+      </nav>
+      {notice && <LegalNotice />}
+    </>
   )
 }
 

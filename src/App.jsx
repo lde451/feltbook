@@ -5,7 +5,7 @@ import Editor from './pages/Editor.jsx'
 import Viewer from './pages/Viewer.jsx'
 import Login from './pages/Login.jsx'
 import Books from './pages/Books.jsx'
-import { LegalLinks, LegalNotice, Privacy, Terms } from './pages/Legal.jsx'
+import { LegalLinks, Privacy, Terms } from './pages/Legal.jsx'
 import { AuthProvider, RequireAuth, useAuth } from './lib/auth.jsx'
 
 function Home() {
@@ -19,7 +19,6 @@ function Home() {
           펠트북 만들기
         </Link>
         <LegalLinks />
-        <LegalNotice />
       </section>
     </main>
   )

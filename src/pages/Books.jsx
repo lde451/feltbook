@@ -159,7 +159,7 @@ export default function Books() {
       )}
 
       <footer className="books__foot">
-        <LegalLinks />
+        <LegalLinks notice={false} />
         <button type="button" onClick={() => setLeaving(true)}>
           탈퇴하기
         </button>

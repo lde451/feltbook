@@ -91,7 +91,7 @@ export default function Viewer() {
           )}
         </div>
       )}
-      {shareId && <LegalLinks className="legal__links viewer__legal" />}
+      {shareId && <LegalLinks className="legal__links viewer__legal" notice={false} />}
     </main>
   )
 }
