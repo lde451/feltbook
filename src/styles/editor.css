@@ -20,7 +20,7 @@
   pointer-events: none;
   z-index: 2;
 }
-.item--overlay .item__handle { pointer-events: auto; }
+.page__overlay .item__handle { pointer-events: auto; }
 .page::after {
   content: '';
   position: absolute;
@@ -35,7 +35,7 @@
    Patterns sit on top of it. */
 .page.felt-bg {
   --page-tex: var(--felt-noise);
-  --page-tex-size: auto;
+  --page-tex-size: calc(160px * var(--size, 1));
   background-image: var(--page-tex);
   background-size: var(--page-tex-size);
 }
@@ -142,6 +142,7 @@
   position: absolute;
   width: 22px;
   height: 22px;
+  margin: -11px 0 0 -11px; /* left/top give its middle */
   border-radius: 50%;
   background: #fff;
   border: 2px solid #3b2f2a;
@@ -149,14 +150,9 @@
   touch-action: none;
 }
 .item__handle--resize {
-  right: -11px;
-  bottom: -11px;
   cursor: nwse-resize;
 }
 .item__handle--rotate {
-  left: 50%;
-  top: -36px;
-  margin-left: -11px;
   cursor: grab;
   background: #e9b949;
 }
@@ -188,6 +184,7 @@
   border-radius: 0.5em;
   background-color: var(--label-bg);
   background-image: var(--felt-noise);
+  background-size: calc(160px * var(--size, 1));
   box-shadow: 0 0.3cqw 0.4cqw rgba(0, 0, 0, 0.22);
   font-family: var(--font-display);
   font-weight: 400;
@@ -212,6 +209,8 @@
   display: flex;
   flex-direction: column;
   background: #efe7d8;
+  /* Nothing may widen the screen: phones zoom the whole page out when it gets wider. */
+  overflow-x: clip;
 }
 .editor-loading {
   min-height: 100dvh;
@@ -520,10 +519,31 @@
 }
 .editor--compact .editor__page-wrap {
   /* As big as fits above the quick bar; shrinks as the drawer comes up. */
-  width: max(60px, min(100cqw, 100cqh - 84px));
+  width: calc(max(60px, min(100cqw, 100cqh - 84px)) * var(--size, 1));
   min-width: 0;
-  padding-top: 26px;
+  padding-top: calc(26px * var(--size, 1));
 }
+
+/* The room the book moves in, out to the sides of the screen. */
+.panzoom {
+  flex: 1;
+  min-height: 0;
+  align-self: stretch;
+  margin: 0 -10px;
+  display: grid;
+  grid-template: 100% / 100%; /* a zoomed page stays centred instead of stretching the grid */
+  place-items: center;
+  overflow: hidden;
+  touch-action: none;
+}
+/* Zooming lays the page out bigger (--size, see PanZoom.jsx), so this layer is always drawn
+   at the size it is seen: sharp, and moved without being redrawn. */
+.panzoom__layer,
+.panzoom .page__overlay { will-change: transform; }
+.panzoom__layer.is-returning { transition: transform 0.2s ease; }
+.panzoom__layer.is-zooming .page__overlay { visibility: hidden; }
+/* Live filters are too slow to be redrawn on every step of a drag. */
+.item--editable.is-dragging > .sticker--filtered { will-change: transform; }
 
 .quickbar {
   display: flex;
@@ -599,7 +619,7 @@
 /* Keep the browser from zooming or scrolling when a finger lands on the page being edited. */
 .editor__page-wrap .page { touch-action: none; }
 .editor--drawer-full .quickbar { display: none; }
-.editor--drawer-full .editor__page-wrap { width: max(60px, min(100cqw, 100cqh - 30px)); }
+.editor--drawer-full .editor__page-wrap { width: calc(max(60px, min(100cqw, 100cqh - 30px)) * var(--size, 1)); }
 .item--editable.is-locked { pointer-events: none; }
 
 /* Layer list: one row per sticker or label, front-most first. */
