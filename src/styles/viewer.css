@@ -197,10 +197,11 @@
   cursor: pointer;
 }
 .story-saver__modes button.is-on { background: #fff; color: var(--felt-ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15); }
-.story-saver__felts { display: flex; justify-content: space-between; margin: 0 4px 12px; }
+.story-saver__felts { display: flex; justify-content: space-between; gap: 4px; margin: 0 4px 12px; }
 .story-saver__felts button {
-  width: 34px;
-  height: 34px;
+  flex: 0 1 34px;
+  min-width: 0;
+  aspect-ratio: 1;
   padding: 0;
   border: 2px solid rgba(0, 0, 0, 0.12);
   border-radius: 50%;
