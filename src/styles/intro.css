@@ -1,8 +1,12 @@
 /* Service introduction under the start card. One running stitch leads the reader down. */
-.home__first { min-height: 100dvh; width: 100%; display: grid; place-items: center; padding: 24px; position: relative; }
-.home--intro { display: block; padding: 0; min-height: 0; overflow-x: clip; }
+.home--intro {
+  grid-template: minmax(100dvh, auto) auto / minmax(0, 1fr);
+  padding: 0;
+  overflow-x: clip;
+}
+.home--intro .home__card { grid-area: 1 / 1; width: min(420px, 100% - 48px); margin: 24px 0 140px; }
 .home__more {
-  position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
+  grid-area: 1 / 1; align-self: end;
   color: #fff; text-decoration: none; white-space: nowrap;
   font-family: var(--font-display); -webkit-text-stroke: var(--font-display-stroke); font-size: 1.1rem;
 }
@@ -11,7 +15,7 @@
   content: ''; display: block; width: 12px; height: 78.3px; margin: 10px auto 0;
   background: url('../assets/stitch-line.webp') top center / 12px auto no-repeat;
 }
-.intro { color: #fff; text-align: center; word-break: keep-all; }
+.intro { grid-area: 2 / 1; width: 100%; color: #fff; text-align: center; word-break: keep-all; }
 .intro h2, .intro h3 {
   margin: 0; font-family: var(--font-display); font-weight: 400;
   -webkit-text-stroke: var(--font-display-stroke); text-wrap: balance; line-height: 1.3;

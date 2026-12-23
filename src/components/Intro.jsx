@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import FlipBook from './FlipBook.jsx'
 import Page from './Page.jsx'
 import { COVER, DECORATED_PAGE, PLAIN_PAGE, SAMPLE_BOOK } from '../lib/sampleBook.js'
+import { useAuth } from '../lib/auth.jsx'
 import '../styles/intro.css'
 
 const PHONE = '(max-width: 760px)'
@@ -18,7 +20,8 @@ function usePhone() {
 }
 
 // What the service is, below the start card: a book to turn, how one is made, and the way in.
-export default function Intro({ startLink }) {
+export default function Intro() {
+  const { session } = useAuth()
   const phone = usePhone()
   return (
     <div className="intro" id="intro">
@@ -49,7 +52,9 @@ export default function Intro({ startLink }) {
 
       <section className="intro__end">
         <h2>누구에게 만들어 줄까요?</h2>
-        {startLink}
+        <Link className="felt-button stitched" to={session ? '/books' : '/login'}>
+          펠트북 만들기
+        </Link>
       </section>
     </div>
   )
