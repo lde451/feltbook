@@ -388,6 +388,11 @@ export const CHRISTMAS_A = {
     color: PHOTO_STICKERS.star.main,
     ...gemini('star'),
   },
+  starYellow: {
+    name: '노란 별',
+    color: '#ecd12f',
+    ...gemini('starYellow'),
+  },
   snowflake: {
     name: '눈송이',
     color: PHOTO_STICKERS.snowflake.main,
