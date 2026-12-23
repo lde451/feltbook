@@ -41,13 +41,19 @@ function dotOpacity(hex) {
   return Math.min(0.6, Math.max(0.3, 0.3 + (lum - 90) / 200)).toFixed(2)
 }
 
+// Gingham to match the print on the apple button: same cell size, softly tinted
+// white, half-tone bands, and crossings in a deeper shade of the button's colour.
 function Gingham({ id, c }) {
-  // White cloth with see-through bands of the colour; crossings come out deeper.
+  const rgb = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16))
+  const lum = 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]
+  const t = Math.min(1, Math.max(0, (lum - 110) / 60)) // dark colours are deep enough already
+  const deep = rgb.map((v) => v + t * ((v * v) / 255 - v))
+  const mix = (k) => `rgb(${deep.map((v, i) => Math.round([255, 252, 250][i] * (1 - k) + v * k)).join(' ')})`
   return (
-    <pattern id={id} patternUnits="userSpaceOnUse" x="-5.5" y="-5.5" width="22" height="22">
-      <rect width="22" height="22" fill="#fffdf8" />
-      <rect width="11" height="22" fill={c} opacity="0.5" />
-      <rect width="22" height="11" fill={c} opacity="0.5" />
+    <pattern id={id} patternUnits="userSpaceOnUse" x="53.7" y="48.3" width="14.8" height="14.8">
+      <rect width="14.8" height="14.8" fill={mix(0.13)} />
+      <path d="M0 0H14.8V7.4H7.4V14.8H0Z" fill={mix(0.5)} />
+      <rect width="7.4" height="7.4" fill={mix(0.88)} />
     </pattern>
   )
 }
