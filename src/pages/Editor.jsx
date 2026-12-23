@@ -471,7 +471,7 @@ export default function Editor() {
 
       {tab === 'sticker' && (
         <>
-          {stickerTab !== 'christmas' && (
+          {stickerTab !== 'christmas' && stickerTab !== 'stitch' && (
             <>
               <h3>스티커 색 (고르지 않으면 기본 색)</h3>
               <ColorPicker colors={FELT_COLORS} value={stickerColor} onChange={setStickerColor} allowNone />
