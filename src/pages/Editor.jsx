@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import Page from '../components/Page.jsx'
 import PanZoom from '../components/PanZoom.jsx'
@@ -873,7 +873,7 @@ function TemplatePicker({ page, pages, defaultTheme, onApply, onAdd }) {
                   title={t.name}
                 >
                   <span className="template-card__page">
-                    <Page page={{ ...t.page, photos: [] }} />
+                    <TemplateThumb template={t} />
                   </span>
                   <span className="template-card__name">{t.name}</span>
                 </button>
@@ -1094,6 +1094,11 @@ function useMediaQuery(query) {
   }, [query])
   return matches
 }
+
+// Remembered, so the thumbnails are not redone on every step of a drag.
+const TemplateThumb = memo(function TemplateThumb({ template }) {
+  return <Page page={{ ...template.page, photos: [] }} />
+})
 
 // Stickers and labels of the page, front-most first. Tapping a row selects the
 // item even when it is hidden under others or locked.

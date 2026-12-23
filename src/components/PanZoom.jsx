@@ -16,13 +16,14 @@ export default function PanZoom({ resetKey, children }) {
   const boxRef = useRef(null)
   const layerRef = useRef(null)
   const [view, setView] = useState(FIT)
-  const [moving, setMoving] = useState(false)
+  const [moving, setMoving] = useState(null) // 'move' | 'zoom' while fingers move the book
   const latest = useRef(view)
   latest.current = view
   const touches = useRef(new Map())
   const gesture = useRef(null)
   const moved = useRef(false)
   const lastTap = useRef(null)
+  const zoomVar = useRef(1)
 
   useEffect(() => setView(FIT), [resetKey])
 
@@ -64,7 +65,7 @@ export default function PanZoom({ resetKey, children }) {
     touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY, picked: onPicked(e.target) })
     if ([...touches.current.values()].some((t) => t.picked)) {
       gesture.current = null
-      setMoving(false)
+      setMoving(null)
     } else start()
   }
 
@@ -79,9 +80,9 @@ export default function PanZoom({ resetKey, children }) {
     if (!moved.current) {
       if (f.dist === 0 && Math.hypot(f.x - g.x, f.y - g.y) < SLOP) return
       moved.current = true
-      setMoving(true)
       if (e.pointerType === 'mouse') boxRef.current.setPointerCapture(e.pointerId)
     }
+    setMoving(g.dist ? 'zoom' : 'move')
     const z = g.dist ? clamp(g.view.z * (f.dist / g.dist), MIN_ZOOM, MAX_ZOOM) : g.view.z
     const k = z / g.view.z
     // The spot between the fingers stays between the fingers.
@@ -99,7 +100,7 @@ export default function PanZoom({ resetKey, children }) {
     if (touches.current.size && gesture.current) start()
     else {
       gesture.current = null
-      setMoving(false)
+      setMoving(null)
     }
   }
 
@@ -118,6 +119,10 @@ export default function PanZoom({ resetKey, children }) {
     }
   }
 
+  // Changing --zoom redraws the page, so it waits until the fingers are done
+  // (the outline and handles that use it are hidden meanwhile).
+  if (moving !== 'zoom') zoomVar.current = view.z
+
   return (
     <div
       ref={boxRef}
@@ -130,8 +135,8 @@ export default function PanZoom({ resetKey, children }) {
     >
       <div
         ref={layerRef}
-        className={`panzoom__layer${moving ? ' is-moving' : ''}`}
-        style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.z})`, '--zoom': view.z }}
+        className={`panzoom__layer${moving ? ' is-moving' : ''}${moving === 'zoom' ? ' is-zooming' : ''}${view.z <= 1 ? ' is-flat' : ''}`}
+        style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.z})`, '--zoom': zoomVar.current }}
       >
         {children}
       </div>

@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { memo, useId } from 'react'
 
 // Stickers. Each draws in a 100×100 box; `color` is the main colour the
 // user picks. The felt stickers live in feltStickers.jsx; this file adds the
@@ -763,7 +763,7 @@ export const stickerGroup = (kind) => STICKERS[kind].group ?? (STICKERS[kind].fe
 // Christmas stickers always keep their own colours (they're drawn from photos).
 export const fixedColor = (kind) => !!STICKERS[kind] && (stickerGroup(kind) === 'christmas' || !!STICKERS[kind].photo)
 
-export default function Sticker({ kind, color, thread, pattern, border }) {
+export default memo(function Sticker({ kind, color, thread, pattern, border }) {
   // Unique suffix for gradient/pattern ids, since many stickers share a page.
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
   const def = STICKERS[kind]
@@ -775,4 +775,4 @@ export default function Sticker({ kind, color, thread, pattern, border }) {
       {def.felt === false ? body : <g filter="url(#feltSticker)">{body}</g>}
     </svg>
   )
-}
+})

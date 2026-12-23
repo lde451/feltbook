@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 
 const MIN = 4
 const STICK = 25 // px from the item's edge to the middle of the rotate handle
@@ -11,6 +11,7 @@ const ABOVE = 15 // px a handle may stick out above the page, where there is roo
 // fall off the page moves to another corner or side of the item, so it stays reachable.
 export default function Transformable({ item, pageRef, pinchRef, tapSelect, editable, selected, onSelect, onChange, part = 'body', children }) {
   const drag = useRef(null)
+  const [dragging, setDragging] = useState(false)
   const spots = useRef(null) // where the handles sit, kept while one of them is dragged
 
   function begin(mode) {
@@ -40,6 +41,7 @@ export default function Transformable({ item, pageRef, pinchRef, tapSelect, edit
         angle0: Math.atan2(e.clientY - cy, e.clientX - cx),
       }
       e.currentTarget.setPointerCapture(e.pointerId)
+      setDragging(true)
     }
   }
 
@@ -77,6 +79,7 @@ export default function Transformable({ item, pageRef, pinchRef, tapSelect, edit
 
   function end() {
     drag.current = null
+    setDragging(false)
   }
 
   const handlers = (mode) => ({
@@ -117,7 +120,7 @@ export default function Transformable({ item, pageRef, pinchRef, tapSelect, edit
 
   return (
     <div
-      className={`item${editable ? ' item--editable' : ''}${selected ? ' is-selected' : ''}${item.locked ? ' is-locked' : ''}`}
+      className={`item${editable ? ' item--editable' : ''}${selected ? ' is-selected' : ''}${item.locked ? ' is-locked' : ''}${dragging ? ' is-dragging' : ''}`}
       style={style}
       {...handlers('move')}
       onClick={editable && tapSelect ? onSelect : undefined}

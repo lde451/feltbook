@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { memo, useRef } from 'react'
 import { LAYOUTS } from '../lib/layouts.js'
 import Slot from './Slot.jsx'
 import Sticker from './Sticker.jsx'
@@ -13,7 +13,7 @@ import { withIndex } from '../lib/book.js'
 // `texture` overrides the felt photo URL for the page colour (e.g. a data URL
 // when the page is drawn into an image, where outside files cannot load).
 // `tapSelect`: the page sits in a PanZoom, so items are picked by a tap, not by touching down.
-export default function Page({ page, texture, editable = false, tapSelect = false, selection, onSelect, onSlotClick, onItemChange, onCropChange }) {
+export default memo(function Page({ page, texture, editable = false, tapSelect = false, selection, onSelect, onSlotClick, onItemChange, onCropChange }) {
   const ref = useRef(null)
   const layout = LAYOUTS[page.layout] ?? LAYOUTS.single
   const selectedItem =
@@ -146,4 +146,4 @@ export default function Page({ page, texture, editable = false, tapSelect = fals
       )}
     </div>
   )
-}
+})

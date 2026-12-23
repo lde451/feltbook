@@ -536,7 +536,15 @@
   touch-action: none;
 }
 .panzoom__layer { transition: transform 0.2s ease; }
-.panzoom__layer.is-moving { transition: none; will-change: transform; }
+.panzoom__layer.is-moving { transition: none; }
+/* A layer of its own is moved without being redrawn. Zoomed in it would stay blurry, so
+   there it is one only while it moves. */
+.panzoom__layer.is-moving,
+.panzoom__layer.is-flat,
+.panzoom__layer.is-flat .page__overlay,
+.page__clip:has(> .is-dragging) + .page__overlay,
+.item--editable.is-dragging { will-change: transform; }
+.panzoom__layer.is-zooming .page__overlay { visibility: hidden; }
 
 .quickbar {
   display: flex;
