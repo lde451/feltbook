@@ -3,7 +3,7 @@ import { memo, useId } from 'react'
 // Stickers. Each draws in a 100×100 box; `color` is the main colour the
 // user picks. The felt stickers live in feltStickers.jsx; this file adds the
 // plastic sewing buttons and the felt letters.
-import { CHRISTMAS_A, CHRISTMAS_B, EXTRA_STICKERS, HEART, Run, flossFor, starPath } from './feltStickers.jsx'
+import { CHRISTMAS_A, CHRISTMAS_B, EXTRA_STICKERS, STITCH_STICKERS, HEART, Run, flossFor, starPath } from './feltStickers.jsx'
 
 // Highlight tone for a coloured surface: same hue family and saturation,
 // lifted in lightness and nudged slightly toward warm yellow, so light
@@ -743,6 +743,7 @@ export const STICKERS = {
   },
   ...CHRISTMAS_B,
   ...EXTRA_STICKERS,
+  ...STITCH_STICKERS,
   ...LETTER_STICKERS,
 }
 
@@ -756,6 +757,7 @@ export const STICKER_GROUPS = [
   { key: 'nature', name: '자연' },
   { key: 'deco', name: '소품' },
   { key: 'friends', name: '동물' },
+  { key: 'stitch', name: '스티치' },
   { key: 'letters', name: '글자' },
   { key: 'button', name: '단추' },
 ]

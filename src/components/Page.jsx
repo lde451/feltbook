@@ -6,7 +6,7 @@ import FeltLabel from './FeltLabel.jsx'
 import PhotoFrame from './PhotoFrame.jsx'
 import Transformable from './Transformable.jsx'
 import { onPicked } from './PanZoom.jsx'
-import { bgTexture } from '../lib/backgrounds.js'
+import { bgPattern, bgTexture } from '../lib/backgrounds.js'
 import { withIndex } from '../lib/book.js'
 
 // One square felt page. Used by the editor (editable), the viewer and thumbnails.
@@ -69,13 +69,14 @@ export default memo(function Page({ page, texture, editable = false, tapSelect =
   }
 
   const tex = texture ?? bgTexture(page.bg.color)
+  const pattern = bgPattern(page.bg.pattern)
   const isSel = (item) => Boolean(editable && selection?.kind === 'item' && selection.id === item.id)
 
   return (
     <div
       ref={ref}
-      className={`page felt-bg pattern-${page.bg.pattern}${tex ? ' has-tex' : ''}`}
-      style={{ '--felt-bg': page.bg.color, ...(tex && { '--page-tex': `url("${tex}")` }) }}
+      className={`page felt-bg${tex ? ' has-tex' : ''}${pattern ? ' has-pattern' : ''}`}
+      style={{ '--felt-bg': page.bg.color, ...(tex && { '--page-tex': `url("${tex}")` }), ...(pattern && { '--page-pattern': `url("${pattern}")` }) }}
       onPointerDown={editable && !tapSelect ? () => onSelect(null) : undefined}
       onClick={editable && tapSelect ? (e) => !e.target.closest('.item, .slot, .item__handle') && onSelect(null) : undefined}
       onPointerDownCapture={editable ? touchDown : undefined}

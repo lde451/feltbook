@@ -710,3 +710,27 @@ export const EXTRA_STICKERS = {
     ...gemini('mug'),
   },
 }
+
+// Shapes sewn in thread only, without felt (Gemini photos, project files
+// stickers/embroidery/v1/), each in three thread colours.
+const THREADS = [
+  { key: 'Cream', name: '크림', color: '#e9e1d0' },
+  { key: 'Red', name: '빨강', color: '#d8403c' },
+  { key: 'Navy', name: '남색', color: '#3f4f80' },
+]
+const STITCHED = [
+  ['Sparkle', '섬광'],
+  ['Sparkles', '반짝임'],
+  ['Heart', '하트'],
+  ['Star', '별'],
+  ['Snowflake', '눈송이'],
+  ['Xoxo', 'XOXO'],
+]
+export const STITCH_STICKERS = Object.fromEntries(
+  THREADS.flatMap((t) =>
+    STITCHED.map(([shape, name]) => {
+      const key = `stitch${shape}${t.key}`
+      return [key, { name: `${t.name} 스티치 ${name}`, group: 'stitch', color: t.color, ...gemini(key) }]
+    }),
+  ),
+)

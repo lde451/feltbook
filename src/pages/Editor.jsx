@@ -7,7 +7,7 @@ import Sticker, { BUTTON_PATTERNS, STICKER_GROUPS, STICKERS, STICKER_KEYS, fixed
 import { LAYOUTS } from '../lib/layouts.js'
 import { FRAMES, FRAME_KEYS } from '../lib/frames.js'
 import { FELT_COLORS, PATTERNS } from '../lib/colors.js'
-import { BACKGROUNDS, bgTexture } from '../lib/backgrounds.js'
+import { BACKGROUNDS, bgPattern, bgTexture } from '../lib/backgrounds.js'
 import { pageToTemplate, templateToPage, useTemplates } from '../lib/templates.js'
 import { labelWidth, newLabel, newPage, newPhotoFrame, newSticker, withIndex } from '../lib/book.js'
 import { getBook, saveBook, saveTemplates, shareUrl, uploadPhoto } from '../lib/api.js'
@@ -459,7 +459,7 @@ export default function Editor() {
               <button
                 key={pt.key}
                 type="button"
-                className={page.bg.pattern === pt.key ? 'is-active' : ''}
+                className={pt.key === (bgPattern(page.bg.pattern) ? page.bg.pattern : 'none') ? 'is-active' : ''}
                 onClick={() => updatePage((p) => ({ ...p, bg: { ...p.bg, pattern: pt.key } }))}
               >
                 {pt.name}
@@ -471,7 +471,7 @@ export default function Editor() {
 
       {tab === 'sticker' && (
         <>
-          {stickerTab !== 'christmas' && (
+          {stickerTab !== 'christmas' && stickerTab !== 'stitch' && (
             <>
               <h3>스티커 색 (고르지 않으면 기본 색)</h3>
               <ColorPicker colors={FELT_COLORS} value={stickerColor} onChange={setStickerColor} allowNone />
