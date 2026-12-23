@@ -5,13 +5,15 @@ import Sticker from './Sticker.jsx'
 import FeltLabel from './FeltLabel.jsx'
 import PhotoFrame from './PhotoFrame.jsx'
 import Transformable from './Transformable.jsx'
+import { onPicked } from './PanZoom.jsx'
 import { bgTexture } from '../lib/backgrounds.js'
 import { withIndex } from '../lib/book.js'
 
 // One square felt page. Used by the editor (editable), the viewer and thumbnails.
 // `texture` overrides the felt photo URL for the page colour (e.g. a data URL
 // when the page is drawn into an image, where outside files cannot load).
-export default function Page({ page, texture, editable = false, selection, onSelect, onSlotClick, onItemChange, onCropChange }) {
+// `tapSelect`: the page sits in a PanZoom, so items are picked by a tap, not by touching down.
+export default function Page({ page, texture, editable = false, tapSelect = false, selection, onSelect, onSlotClick, onItemChange, onCropChange }) {
   const ref = useRef(null)
   const layout = LAYOUTS[page.layout] ?? LAYOUTS.single
   const selectedItem =
@@ -19,13 +21,15 @@ export default function Page({ page, texture, editable = false, selection, onSel
   const touches = useRef(new Map())
   const pinch = useRef(null) // set while two fingers resize/rotate the selected item
 
-  // Two fingers anywhere on the page scale and turn the selected sticker or label.
+  // Two fingers scale and turn the selected sticker or label. Inside a PanZoom at least one
+  // of them has to be on it; otherwise they zoom the book.
   // Runs in the capture phase so the second finger neither deselects nor starts a drag.
   function touchDown(e) {
     if (e.pointerType !== 'touch') return
-    touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY, picked: onPicked(e.target) })
     // While a frame's photo is being positioned, two fingers zoom the photo instead (PhotoFrame).
     if (touches.current.size !== 2 || !selectedItem || selection?.crop) return
+    if (tapSelect && ![...touches.current.values()].some((t) => t.picked)) return
     e.stopPropagation()
     e.currentTarget.setPointerCapture(e.pointerId)
     const [a, b] = [...touches.current.values()]
@@ -72,7 +76,8 @@ export default function Page({ page, texture, editable = false, selection, onSel
       ref={ref}
       className={`page felt-bg pattern-${page.bg.pattern}${tex ? ' has-tex' : ''}`}
       style={{ '--felt-bg': page.bg.color, ...(tex && { '--page-tex': `url("${tex}")` }) }}
-      onPointerDown={editable ? () => onSelect(null) : undefined}
+      onPointerDown={editable && !tapSelect ? () => onSelect(null) : undefined}
+      onClick={editable && tapSelect ? (e) => !e.target.closest('.item, .slot, .item__handle') && onSelect(null) : undefined}
       onPointerDownCapture={editable ? touchDown : undefined}
       onPointerMoveCapture={editable ? touchMove : undefined}
       onPointerUpCapture={editable ? touchUp : undefined}
@@ -99,6 +104,7 @@ export default function Page({ page, texture, editable = false, selection, onSel
             item={item}
             pageRef={ref}
             pinchRef={pinch}
+            tapSelect={tapSelect}
             editable={editable}
             selected={selection?.kind === 'item' && selection.id === item.id}
             // Keeps the window picked a moment earlier by the same tap (PhotoFrame's onHoleSelect).
@@ -111,6 +117,7 @@ export default function Page({ page, texture, editable = false, selection, onSel
               <PhotoFrame
                 item={item}
                 editable={editable}
+                tapSelect={tapSelect}
                 selected={isSel(item)}
                 hole={isSel(item) ? (selection.hole ?? 0) : 0}
                 adjust={isSel(item) && selection.crop}

@@ -20,7 +20,7 @@
   pointer-events: none;
   z-index: 2;
 }
-.item--overlay .item__handle { pointer-events: auto; }
+.page__overlay .item__handle { pointer-events: auto; }
 .page::after {
   content: '';
   position: absolute;
@@ -132,8 +132,8 @@
 .item__outline {
   position: absolute;
   inset: -3%;
-  border: 2px dashed #fff;
-  outline: 2px dashed rgba(0, 0, 0, 0.35);
+  border: calc(2px / var(--zoom, 1)) dashed #fff;
+  outline: calc(2px / var(--zoom, 1)) dashed rgba(0, 0, 0, 0.35);
   outline-offset: 0;
   border-radius: 8px;
   pointer-events: none;
@@ -142,6 +142,8 @@
   position: absolute;
   width: 22px;
   height: 22px;
+  margin: -11px 0 0 -11px; /* left/top give its middle */
+  transform: scale(calc(1 / var(--zoom, 1))); /* same size however far the book is zoomed */
   border-radius: 50%;
   background: #fff;
   border: 2px solid #3b2f2a;
@@ -149,14 +151,9 @@
   touch-action: none;
 }
 .item__handle--resize {
-  right: -11px;
-  bottom: -11px;
   cursor: nwse-resize;
 }
 .item__handle--rotate {
-  left: 50%;
-  top: -36px;
-  margin-left: -11px;
   cursor: grab;
   background: #e9b949;
 }
@@ -212,6 +209,8 @@
   display: flex;
   flex-direction: column;
   background: #efe7d8;
+  /* Nothing may widen the screen: phones zoom the whole page out when it gets wider. */
+  overflow-x: clip;
 }
 .editor-loading {
   min-height: 100dvh;
@@ -524,6 +523,20 @@
   min-width: 0;
   padding-top: 26px;
 }
+
+/* The room the book moves in, out to the sides of the screen. */
+.panzoom {
+  flex: 1;
+  min-height: 0;
+  align-self: stretch;
+  margin: 0 -10px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  touch-action: none;
+}
+.panzoom__layer { transition: transform 0.2s ease; }
+.panzoom__layer.is-moving { transition: none; will-change: transform; }
 
 .quickbar {
   display: flex;

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import Page from '../components/Page.jsx'
+import PanZoom from '../components/PanZoom.jsx'
 import { DEFAULT_CROP, MAX_ZOOM } from '../components/Slot.jsx'
 import Sticker, { BUTTON_PATTERNS, STICKER_GROUPS, STICKERS, STICKER_KEYS, fixedColor, stickerGroup } from '../components/Sticker.jsx'
 import { LAYOUTS } from '../lib/layouts.js'
@@ -36,6 +37,7 @@ export default function Editor() {
   const [labelText, setLabelText] = useState('1월 3일 롯데월드!')
   const [labelColor, setLabelColor] = useState('#fffdf8')
   const fileRef = useRef(null)
+  const pageWrap = useRef(null)
   // Where the next picked photo goes: { slot: index } for an old fixed frame, { item: id, hole } for a window of a placed one.
   const pendingPhoto = useRef(null)
   const loaded = useRef(false)
@@ -256,7 +258,20 @@ export default function Editor() {
     goToPage(j)
   }
 
-  function addItem(item) {
+  // How far (in % of the page) the middle of the screen is from the middle of the page
+  // when the book has been moved or zoomed, so new items land where the user is looking.
+  function viewOffset() {
+    const box = pageWrap.current.closest('.panzoom')?.getBoundingClientRect()
+    if (!box) return [0, 0]
+    const r = pageWrap.current.querySelector('.page').getBoundingClientRect()
+    const off = (mid, start) => Math.min(40, Math.max(-40, ((mid - start) / r.width) * 100 - 50))
+    const d = [off(box.left + box.width / 2, r.left), off(box.top + box.height / 2, r.top)]
+    return d.some((v) => Math.abs(v) > 10) ? d : [0, 0]
+  }
+
+  function addItem(newItem) {
+    const [dx, dy] = viewOffset()
+    const item = { ...newItem, x: newItem.x + dx, y: newItem.y + dy }
     updatePage((p) => ({ ...p, items: [...p.items, item] }))
     setSel({ kind: 'item', id: item.id })
     if (compact) setDrawer('peek')
@@ -623,10 +638,11 @@ export default function Editor() {
   )
 
   const pageView = (
-    <div className="editor__page-wrap">
+    <div ref={pageWrap} className="editor__page-wrap">
       <Page
         page={page}
         editable
+        tapSelect={compact}
         selection={sel}
         onSelect={setSel}
         onSlotClick={onSlotClick}
@@ -656,7 +672,7 @@ export default function Editor() {
       <div className={`editor editor--compact editor--drawer-${drawer}`}>
         {header}
         <section className="editor__stage">
-          {pageView}
+          <PanZoom resetKey={page.id}>{pageView}</PanZoom>
           <div className="quickbar">
             {selItem ? (
               <>
