@@ -6,6 +6,9 @@ import { pagePhotos } from './book.js'
 import feltCss from '../styles/felt.css?inline'
 import pageCss from '../styles/editor.css?inline'
 import storyCss from '../styles/story.css?inline'
+import itimCss from '@fontsource/itim/400.css?inline'
+import poorStoryCss from '@fontsource/poor-story/400.css?inline'
+import coinyCss from '@fontsource/coiny/400.css?inline'
 
 // Story picture, and the transparent page-only picture.
 export const STORY_SIZE = { w: 1080, h: 1920 }
@@ -95,33 +98,44 @@ function loadImage(src) {
   })
 }
 
-// Only the glyphs in use: Google Fonts' text= gives one small font file per family.
+// Only the font files in use: each family is split into files by unicode-range,
+// and the ones holding a character of the page are put in as data URLs.
 // Itim and Poor Story (the site's display font, --font-display) for the labels,
 // Coiny for the felt letter stickers.
-// If the fonts cannot be fetched the picture is still made, with fallback fonts.
+// If a font cannot be fetched the picture is still made, with fallback fonts.
 async function embedFonts(page) {
   const labels = page.items.filter((it) => it.type === 'label').map((it) => it.text)
   const letters = page.items.filter((it) => it.kind?.startsWith('letter')).map((it) => it.kind.slice(6))
   const words = labels.join('')
   const sets = [
-    ['Itim', words],
-    ['Poor+Story', words],
-    ['Coiny', letters.join('')],
-  ].filter(([, text]) => text)
+    [itimCss, words],
+    [poorStoryCss, words],
+    [coinyCss, letters.join('')],
+  ]
+  const faces = sets.flatMap(([css, text]) => {
+    const codes = [...new Set(text)].map((ch) => ch.codePointAt(0))
+    return (css.match(/@font-face\s*\{[^}]*\}/g) ?? []).filter((face) => codes.some((c) => inRange(face, c)))
+  })
   const parts = await Promise.all(
-    sets.map(async ([family, text]) => {
+    faces.map(async (face) => {
       try {
-        const chars = [...new Set(text)].join('')
-        const res = await fetch(
-          `https://fonts.googleapis.com/css2?family=${family}&text=${encodeURIComponent(chars)}`,
-        )
-        let css = await res.text()
-        for (const [, url] of css.matchAll(/url\((https:[^)]+)\)/g)) css = css.replace(url, await toDataUrl(url))
-        return css
+        const [, url] = face.match(/url\(["']?([^"')]+)["']?\)\s*format\(["']?woff2["']?\)/)
+        return face.replace(/src:\s*(?:url\([^)]*\)\s*format\([^)]*\)\s*,?\s*)+/, `src:url(${await toDataUrl(url)}) format("woff2")`)
       } catch {
         return ''
       }
     }),
   )
   return parts.join('\n')
+}
+
+// Whether a @font-face covers a character. No unicode-range means it covers all.
+function inRange(face, code) {
+  const list = face.match(/unicode-range:\s*([^;}]+)/)?.[1]
+  if (!list) return true
+  return list.split(',').some((part) => {
+    const [from, to = from] = part.trim().slice(2).split('-')
+    // "U+4??" stands for U+400-4FF.
+    return code >= parseInt(from.replaceAll('?', '0'), 16) && code <= parseInt(to.replaceAll('?', 'F'), 16)
+  })
 }
