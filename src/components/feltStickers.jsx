@@ -430,6 +430,21 @@ export const CHRISTMAS_A = {
     color: '#ecd12f',
     ...turning('cometYellow'),
   },
+  chunkyStar: {
+    name: '빨간 별',
+    color: '#d01722',
+    ...turning('chunkyStar'),
+  },
+  burstStar: {
+    name: '초록 뾰족별',
+    color: '#76b42a',
+    ...turning('burstStar'),
+  },
+  swirl: {
+    name: '하늘색 소용돌이',
+    color: '#92c9df',
+    ...turning('swirl'),
+  },
   snowflake: {
     name: '눈송이',
     color: PHOTO_STICKERS.snowflake.main,
