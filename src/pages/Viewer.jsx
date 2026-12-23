@@ -6,6 +6,7 @@ import StorySaver from '../components/StorySaver.jsx'
 import { getBook, getSharedBook } from '../lib/api.js'
 import { useAuth } from '../lib/auth.jsx'
 import { useBookStats } from '../lib/stats.js'
+import { LegalLinks } from './Legal.jsx'
 
 const PHONE = '(max-width: 760px)'
 
@@ -90,6 +91,7 @@ export default function Viewer() {
           )}
         </div>
       )}
+      {shareId && <LegalLinks className="legal__links viewer__legal" />}
     </main>
   )
 }

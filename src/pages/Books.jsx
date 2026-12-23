@@ -2,14 +2,15 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import Page from '../components/Page.jsx'
 import { FeltHeart } from '../components/BookStats.jsx'
-import { createBook, deleteBook, listBooks, shareUrl, uploadPhoto } from '../lib/api.js'
+import { cleanUpPhotos, createBook, deleteAccount, deleteBook, listBooks, shareUrl, uploadPhoto } from '../lib/api.js'
 import { newBook } from '../lib/book.js'
 import { templateToPage, useTemplates } from '../lib/templates.js'
-import { loadBook as loadLocalBook, saveBook as saveLocalBook } from '../lib/storage.js'
+import { clearLocalBooks, loadBook as loadLocalBook, saveBook as saveLocalBook } from '../lib/storage.js'
 import { dataUrlToBlob } from '../lib/image.js'
 import { supabase } from '../lib/supabase.js'
 import { myBookStats } from '../lib/stats.js'
 import { useAuth } from '../lib/auth.jsx'
+import { LegalLinks, LegalNotice } from './Legal.jsx'
 
 export default function Books() {
   const { session } = useAuth()
@@ -23,6 +24,7 @@ export default function Books() {
   const [stats, setStats] = useState({}) // { [bookId]: { likes, views } } from the shared links
   // Arriving from "나도 펠트북 만들기" on a shared book opens the chooser right away.
   const [choosing, setChoosing] = useState(Boolean(location.state?.startNew))
+  const [leaving, setLeaving] = useState(false)
   const { groups } = useTemplates()
 
   // Forget that arrival so a reload or back navigation does not open the chooser again.
@@ -34,6 +36,7 @@ export default function Books() {
     listBooks()
       .then(setBooks)
       .catch(() => setError('펠트북 목록을 불러오지 못했습니다.'))
+    cleanUpPhotos().catch(() => {})
     myBookStats()
       .then(setStats)
       .catch(() => {})
@@ -108,6 +111,7 @@ export default function Books() {
         </button>
       </header>
 
+      <LegalNotice className="books__notice" />
       {error && <p className="books__error">{error}</p>}
 
       <div className="books__grid">
@@ -153,7 +157,64 @@ export default function Books() {
       {choosing && (
         <NewBookChooser groups={groups ?? []} busy={busy === 'create'} onPick={create} onClose={() => setChoosing(false)} />
       )}
+
+      <footer className="books__foot">
+        <LegalLinks />
+        <button type="button" onClick={() => setLeaving(true)}>
+          탈퇴하기
+        </button>
+      </footer>
+      {leaving && <LeaveDialog email={session.user.email} onClose={() => setLeaving(false)} />}
     </main>
+  )
+}
+
+// Asks once more, then deletes the account with everything in it.
+function LeaveDialog({ email, onClose }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  useEffect(() => {
+    const onKey = (e) => e.key === 'Escape' && !busy && onClose()
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [busy, onClose])
+
+  async function leave() {
+    setBusy(true)
+    setError('')
+    try {
+      await deleteAccount()
+    } catch {
+      setError('탈퇴를 마치지 못했습니다. 잠시 뒤 다시 눌러 주세요. 계속 안 되면 문의 메일로 알려 주세요.')
+      setBusy(false)
+      return
+    }
+    clearLocalBooks()
+    alert('탈퇴했습니다. 계정과 펠트북, 사진을 모두 지웠습니다.')
+    await supabase.auth.signOut({ scope: 'local' })
+  }
+
+  return (
+    <div className="chooser" onClick={busy ? undefined : onClose}>
+      <section className="chooser__box leave felt-card" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="탈퇴하기">
+        <header className="chooser__head">
+          <h2>정말 탈퇴할까요?</h2>
+          <button type="button" className="chooser__close" onClick={onClose} disabled={busy} aria-label="닫기">✕</button>
+        </header>
+        <p>
+          <strong>{email}</strong> 계정과 모든 펠트북, 올린 사진이 바로 지워지고 되살릴 수 없습니다. 보낸 공유 링크도 더 이상
+          열리지 않습니다.
+        </p>
+        <p>간직하고 싶은 페이지는 먼저 펠트북의 "보기"에서 "스토리 저장"으로 저장해 주세요.</p>
+        {error && <p className="auth__error">{error}</p>}
+        <div className="leave__actions">
+          <button type="button" onClick={onClose} disabled={busy}>취소</button>
+          <button type="button" className="leave__go" onClick={leave} disabled={busy}>
+            {busy ? '지우는 중…' : '탈퇴하고 모두 지우기'}
+          </button>
+        </div>
+      </section>
+    </div>
   )
 }
 
