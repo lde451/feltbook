@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import FeltDefs from '../components/FeltDefs.jsx'
 import StoryFrame from '../components/StoryFrame.jsx'
 import { loadImageSize } from '../components/Slot.jsx'
+import { pagePhotos } from './book.js'
 import feltCss from '../styles/felt.css?inline'
 import pageCss from '../styles/editor.css?inline'
 import storyCss from '../styles/story.css?inline'
@@ -20,9 +21,9 @@ export const CLEAR_SIZE = { w: 1080, h: 1080 }
 // cannot load anything), and that SVG is drawn on a canvas.
 export async function makeStoryImage(page, { clear = false } = {}) {
   const { w, h } = clear ? CLEAR_SIZE : STORY_SIZE
-  // Slot needs each photo's size to place a panned/zoomed crop.
+  // Frames need each photo's size to place a panned/zoomed crop.
   const [, fontCss] = await Promise.all([
-    Promise.all(page.photos.filter(Boolean).map(loadImageSize)),
+    Promise.all(pagePhotos(page).map(loadImageSize)),
     embedFonts(page),
   ])
 

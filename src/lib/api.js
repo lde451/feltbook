@@ -1,5 +1,5 @@
 import { supabase } from './supabase.js'
-import { newId } from './book.js'
+import { newId, pagePhotos } from './book.js'
 
 // Server-side storage for books and photos (Supabase).
 // A book in the app is { id, title, pages, shareId }; the row keeps pages in data.pages.
@@ -50,8 +50,8 @@ export async function saveBook(book) {
 export async function deleteBook(book) {
   check(await supabase.from('books').delete().eq('id', book.id))
   const paths = book.pages
-    .flatMap((p) => p.photos ?? [])
-    .map((url) => url?.split('/object/public/photos/')[1])
+    .flatMap(pagePhotos)
+    .map((url) => url.split('/object/public/photos/')[1])
     .filter(Boolean)
   if (paths.length) await supabase.storage.from('photos').remove(paths)
 }
