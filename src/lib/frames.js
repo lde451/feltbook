@@ -188,9 +188,41 @@ FRAMES['print-black'] = {
     { x: 69, y: 71, w: 450, h: 738 },
   ],
 }
-FRAMES['film-sky'] = { name: '필름 연하늘', src: filmSky, w: 1112, h: 479, holes: [{ x: 71, y: 73, w: 968, h: 333 }] }
-FRAMES['film-white'] = { name: '필름 하양', src: filmWhite, w: 1112, h: 479, holes: [{ x: 71, y: 73, w: 968, h: 333 }] }
-FRAMES['film-pink'] = { name: '필름 진분홍', src: filmPink, w: 1113, h: 480, holes: [{ x: 73, y: 75, w: 966, h: 331 }] }
-FRAMES['film-black'] = { name: '필름 검정', src: filmBlack, w: 1112, h: 479, holes: [{ x: 71, y: 73, w: 968, h: 333 }] }
+FRAMES['film-sky'] = {
+  name: '필름 연하늘',
+  src: filmSky,
+  w: 990,
+  h: 460,
+  holes: [
+    { x: 69, y: 67, w: 856, h: 326 },
+  ],
+}
+FRAMES['film-white'] = {
+  name: '필름 하양',
+  src: filmWhite,
+  w: 990,
+  h: 460,
+  holes: [
+    { x: 69, y: 67, w: 856, h: 326 },
+  ],
+}
+FRAMES['film-pink'] = {
+  name: '필름 진분홍',
+  src: filmPink,
+  w: 994,
+  h: 464,
+  holes: [
+    { x: 73, y: 71, w: 852, h: 322 },
+  ],
+}
+FRAMES['film-black'] = {
+  name: '필름 검정',
+  src: filmBlack,
+  w: 991,
+  h: 461,
+  holes: [
+    { x: 70, y: 68, w: 854, h: 325 },
+  ],
+}
 
 export const FRAME_KEYS = Object.keys(FRAMES)
