@@ -35,6 +35,16 @@ export function pagePhotos(page) {
   return [...(page.photos ?? []), ...page.items.filter((it) => it.type === 'photo').flatMap((it) => it.photos ?? [])].filter(Boolean)
 }
 
+// Copy of a page with every photo address passed through fn (both kinds of frames).
+export function mapPhotos(page, fn) {
+  const map = (photos) => photos?.map((url) => url && fn(url))
+  return {
+    ...page,
+    photos: map(page.photos),
+    items: page.items?.map((it) => (it.type === 'photo' ? { ...it, photos: map(it.photos) } : it)),
+  }
+}
+
 // Rough label width (in % of page) that fits the text at height h.
 export function labelWidth(text, h) {
   let units = 0

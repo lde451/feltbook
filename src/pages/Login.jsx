@@ -138,7 +138,7 @@ export default function Login() {
                     <CollectionTable />
                     <p>{REFUSAL}</p>
                     <a href="/privacy" target="_blank" rel="noreferrer">
-                      개인정보처리방침 전체 보기
+                      개인정보 처리방침 전체 보기
                     </a>
                   </details>
                 )}

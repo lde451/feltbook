@@ -1,0 +1,5 @@
+/* The site's fonts, served from the site itself so visitors' details never go to a font service. */
+@import '@fontsource/gowun-dodum/400.css';
+@import '@fontsource/itim/400.css';
+@import '@fontsource/poor-story/400.css';
+@import '@fontsource/coiny/400.css';

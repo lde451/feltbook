@@ -30,3 +30,8 @@ export async function saveBook(book) {
     tx.onerror = () => reject(tx.error)
   })
 }
+
+// Forgets the books kept in this browser (used when the account is deleted).
+export function clearLocalBooks() {
+  indexedDB.deleteDatabase(DB_NAME)
+}
