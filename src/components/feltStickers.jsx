@@ -26,7 +26,29 @@ function GeminiSticker({ src, shadow }) {
     </>
   )
 }
+// Same shadow for stickers that are often turned: it always falls down the page,
+// whatever the sticker's angle. Here shadows/<key>.webp is only the dark outline;
+// copies of it are moved down the page (`rot` = the sticker's turn in degrees).
+function TurningSticker({ src, shadow, rot }) {
+  const a = (rot * Math.PI) / 180
+  const copy = (d) => {
+    const x = d * 0.35 * Math.cos(a) + d * Math.sin(a)
+    const y = d * Math.cos(a) - d * 0.35 * Math.sin(a)
+    return <image key={d} href={shadow} x={x - PAD} y={y - PAD} width={100 + PAD * 2} height={100 + PAD * 2} />
+  }
+  return (
+    <>
+      <g opacity="0.28">{[0.9, 1.7, 2.5].map(copy)}</g>
+      <g opacity="0.26">{copy(1.2)}</g>
+      <image href={src} x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid meet" />
+    </>
+  )
+}
 const gemini = (key) => ({ photo: true, felt: false, draw: () => <GeminiSticker src={GEM[key]} shadow={SHADOWS[key]} /> })
+const turning = (key) => ({
+  photo: true, felt: false, turns: true,
+  draw: (c, uid, thread, pattern, { rot = 0 }) => <TurningSticker src={GEM[key]} shadow={SHADOWS[key]} rot={rot} />,
+})
 
 // ---- Colours ----
 export const CREAM = '#f8f1e3'
@@ -392,6 +414,81 @@ export const CHRISTMAS_A = {
     name: '노란 별',
     color: '#ecd12f',
     ...gemini('starYellow'),
+  },
+  cometWhite: {
+    name: '하얀 꼬리별',
+    color: '#eef0ea',
+    ...turning('cometWhite'),
+  },
+  cometBlack: {
+    name: '검은 꼬리별',
+    color: '#1c1c1e',
+    ...turning('cometBlack'),
+  },
+  cometYellow: {
+    name: '노란 꼬리별',
+    color: '#ecd12f',
+    ...turning('cometYellow'),
+  },
+  chunkyStar: {
+    name: '빨간 별',
+    color: '#d01722',
+    ...turning('chunkyStar'),
+  },
+  chunkyStarWhite: {
+    name: '하얀 별',
+    color: '#eef0ea',
+    ...turning('chunkyStarWhite'),
+  },
+  chunkyStarBlack: {
+    name: '검은 별',
+    color: '#1c1c1e',
+    ...turning('chunkyStarBlack'),
+  },
+  chunkyStarYellow: {
+    name: '레몬색 별',
+    color: '#ead13a',
+    ...turning('chunkyStarYellow'),
+  },
+  burstStar: {
+    name: '초록 뾰족별',
+    color: '#76b42a',
+    ...turning('burstStar'),
+  },
+  burstStarWhite: {
+    name: '하얀 뾰족별',
+    color: '#eef0ea',
+    ...turning('burstStarWhite'),
+  },
+  burstStarBlack: {
+    name: '검은 뾰족별',
+    color: '#1c1c1e',
+    ...turning('burstStarBlack'),
+  },
+  burstStarPink: {
+    name: '분홍 뾰족별',
+    color: '#de8da6',
+    ...turning('burstStarPink'),
+  },
+  swirl: {
+    name: '하늘색 소용돌이',
+    color: '#92c9df',
+    ...turning('swirl'),
+  },
+  swirlWhite: {
+    name: '하얀 소용돌이',
+    color: '#eef0ea',
+    ...turning('swirlWhite'),
+  },
+  swirlBlack: {
+    name: '검은 소용돌이',
+    color: '#1c1c1e',
+    ...turning('swirlBlack'),
+  },
+  swirlRed: {
+    name: '빨간 소용돌이',
+    color: '#b51922',
+    ...turning('swirlRed'),
   },
   snowflake: {
     name: '눈송이',
