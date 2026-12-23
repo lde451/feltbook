@@ -85,7 +85,7 @@ export default function Slot({ slot, photo, crop, editable, selected, onClick, o
 }
 
 // Where the photo sits inside the bw×bh box: cover-fit, zoomed by z, offset by x/y.
-function photoBox(size, bw, bh, c) {
+export function photoBox(size, bw, bh, c) {
   const s = Math.max(bw / size.w, bh / size.h) * c.z
   const w = size.w * s
   const h = size.h * s
@@ -108,7 +108,7 @@ export function loadImageSize(url) {
     img.src = url
   })
 }
-function useImageSize(url) {
+export function useImageSize(url) {
   const [, rerender] = useState(0)
   useEffect(() => {
     if (!url || sizes.has(url)) return
@@ -127,7 +127,7 @@ function useImageSize(url) {
 }
 
 // Drag to move the photo inside its frame, pinch or mouse wheel to zoom.
-function useCropGestures(svgRef, active, W, bw, bh, latest) {
+export function useCropGestures(svgRef, active, W, bw, bh, latest) {
   useEffect(() => {
     const el = svgRef.current
     if (!active || !el) return

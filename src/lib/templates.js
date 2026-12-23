@@ -6,9 +6,14 @@ import { useEffect, useState } from 'react'
 import { deleteTemplate, isTemplateAdmin, listTemplates } from './api.js'
 import { newId } from './book.js'
 
-// What gets stored for a page: no id, no photos, no photo positions.
+// What gets stored for a page: no id, no photos, no photo positions
+// (placed photo frames stay, empty).
 export function pageToTemplate(page) {
-  return { layout: page.layout, bg: page.bg, items: page.items }
+  return {
+    layout: page.layout,
+    bg: page.bg,
+    items: page.items.map((it) => (it.type === 'photo' ? { ...it, photos: [], crops: [] } : it)),
+  }
 }
 
 // A fresh page made from a stored template. Each use gets its own ids.

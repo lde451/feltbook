@@ -1,6 +1,8 @@
+import { FRAMES } from './frames.js'
+
 export const newId = () => crypto.randomUUID()
 
-export function newPage(layout = 'single') {
+export function newPage(layout = 'none') {
   return {
     id: newId(),
     layout,
@@ -17,6 +19,20 @@ export function newLabel(text = '1월 3일 롯데월드!', color = '#fffdf8') {
 
 export function newSticker(kind, color) {
   return { id: newId(), type: 'sticker', kind, color, x: 41, y: 41, w: 18, h: 18, rot: 0 }
+}
+
+// A photo frame placed like a sticker; the photo goes in afterwards.
+export function newPhotoFrame(frame = 'polaroid') {
+  const f = FRAMES[frame]
+  // Tall strips start narrower so they fit on the page; wide film strips start wider.
+  const w = f.h > f.w * 1.6 ? 26 : f.w > f.h * 1.6 ? 60 : 40
+  const h = (w * f.h) / f.w
+  return { id: newId(), type: 'photo', frame, photos: [], crops: [], x: 50 - w / 2, y: Math.max(4, 50 - h / 2 - 8), w, h, rot: -3 }
+}
+
+// Photos a page uses: old fixed frames and placed photo frames.
+export function pagePhotos(page) {
+  return [...(page.photos ?? []), ...page.items.filter((it) => it.type === 'photo').flatMap((it) => it.photos ?? [])].filter(Boolean)
 }
 
 // Rough label width (in % of page) that fits the text at height h.
@@ -37,6 +53,13 @@ export function newBook() {
       { ...newSticker('star', '#e9b949'), x: 70, y: 8, w: 18, h: 18, rot: 12 },
     ],
   }
-  const first = { ...newPage('single'), items: [newLabel()] }
+  const first = { ...newPage(), items: [newPhotoFrame(), newLabel()] }
   return { id: 'local', title: '우리의 펠트북', pages: [cover, first] }
+}
+
+// Copy of an array with one index set (photos and crops are stored per window).
+export function withIndex(arr, i, value) {
+  const next = [...(arr ?? [])]
+  next[i] = value
+  return next
 }
