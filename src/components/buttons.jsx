@@ -5,7 +5,7 @@
 //   colour or print, and the picture on top holds only its shade and light, so
 //   any colour works.
 // - Printed buttons (peppermint, apple, mitten, acorn, ...): the picture itself.
-import { BUTTON_DOTS, BUTTON_PATHS } from './buttonShapes.js'
+import { BUTTON_DOTS, BUTTON_PATHS, BUTTON_STRIPES } from './buttonShapes.js'
 
 const PICTURES = Object.fromEntries(
   Object.entries(import.meta.glob('../assets/buttons/*.webp', { eager: true, import: 'default' }))
@@ -20,21 +20,26 @@ export const BUTTON_PATTERNS = [
   { key: 'stripe', name: '줄무늬' },
 ]
 
-function ButtonPattern({ id, kind, c }) {
-  if (kind === 'gingham') {
-    // White cloth with see-through bands of the colour; crossings come out deeper.
-    return (
-      <pattern id={id} patternUnits="userSpaceOnUse" x="-5.5" y="-5.5" width="22" height="22">
-        <rect width="22" height="22" fill="#fffdf8" />
-        <rect width="11" height="22" fill={c} opacity="0.5" />
-        <rect width="22" height="11" fill={c} opacity="0.5" />
-      </pattern>
-    )
-  }
+// Paint that sits well on the button's colour, for the brushed stripes.
+function paintOn(hex) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+  const max = Math.max(r, g, b)
+  const d = max - Math.min(r, g, b)
+  if (d < 26) return max > 170 ? '#f0b3ae' : '#efd98a' // whites and creams; greys and blacks
+  const hue = (max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60
+  if (hue < 20 || hue >= 320) return '#fff0c9' // reds and pinks
+  if (hue < 70) return max > 200 ? '#ef9c8c' : '#f7dfa6' // yellows; browns
+  if (hue < 175) return '#fbe7a1' // greens
+  return hue < 255 ? '#dbe070' : '#fbe7a1' // blues; purples
+}
+
+function Gingham({ id, c }) {
+  // White cloth with see-through bands of the colour; crossings come out deeper.
   return (
-    <pattern id={id} patternUnits="userSpaceOnUse" y="-4" width="18" height="18">
-      <rect width="18" height="18" fill={c} />
-      <rect width="18" height="8" fill="#fffdf8" opacity="0.8" />
+    <pattern id={id} patternUnits="userSpaceOnUse" x="-5.5" y="-5.5" width="22" height="22">
+      <rect width="22" height="22" fill="#fffdf8" />
+      <rect width="11" height="22" fill={c} opacity="0.5" />
+      <rect width="22" height="11" fill={c} opacity="0.5" />
     </pattern>
   )
 }
@@ -44,16 +49,16 @@ function Picture({ kind }) {
 }
 
 function PlainButton({ kind, c, uid, pattern }) {
-  const cloth = pattern === 'gingham' || pattern === 'stripe'
+  const checked = pattern === 'gingham'
   return (
     <>
-      {cloth && (
+      {checked && (
         <defs>
-          <ButtonPattern id={`pat${uid}`} kind={pattern} c={c} />
+          <Gingham id={`pat${uid}`} c={c} />
         </defs>
       )}
-      <path d={BUTTON_PATHS[kind]} fill={cloth ? `url(#pat${uid})` : c} fillRule="evenodd" />
-      {/* Plump, well-spaced dots in a paler shade of the button, placed so that none runs into a hole. */}
+      <path d={BUTTON_PATHS[kind]} fill={checked ? `url(#pat${uid})` : c} fillRule="evenodd" />
+      {/* Paler polka dots that run on past the outline, as if the button were cut from a printed sheet. */}
       {pattern === 'dots' && (
         <>
           <clipPath id={`clip${uid}`}>
@@ -69,8 +74,21 @@ function PlainButton({ kind, c, uid, pattern }) {
   )
 }
 
-const plain = (kind, name, color) => ({
-  [kind]: { name, color, felt: false, patterns: true, draw: (c, uid, thread, pattern) => <PlainButton kind={kind} c={c} uid={uid} pattern={pattern} /> },
+// Stripes brushed across the rim by hand: a separate set of pictures, with the
+// bristle marks in the light and shade.
+function StripedButton({ kind, c }) {
+  const { body, paint } = BUTTON_STRIPES[kind]
+  return (
+    <>
+      <path d={body} fill={c} fillRule="evenodd" />
+      <path d={paint} fill={paintOn(c)} fillRule="evenodd" />
+      <Picture kind={`${kind}Stripe`} />
+    </>
+  )
+}
+
+const plain = (kind, name, color, shape = kind) => ({
+  [kind]: { name, color, felt: false, patterns: true, draw: (c, uid, thread, pattern) => pattern === 'stripe' ? <StripedButton kind={shape} c={c} /> : <PlainButton kind={shape} c={c} uid={uid} pattern={pattern} /> },
 })
 const printed = (kind, name) => ({
   [kind]: { name, group: 'button', felt: false, photo: true, draw: () => <Picture kind={kind} /> },
@@ -81,6 +99,7 @@ export const BUTTONS = {
   ...plain('btnHeart', '하트 단추', '#f2b9ca'),
   ...plain('btnFlower', '꽃 단추', '#f0e2c8'),
   ...plain('btnStar', '별 단추', '#a5d3bd'),
+  ...plain('btnStarPink', '분홍 별 단추', '#f4c9d0', 'btnStar'),
   ...plain('btnSquare', '네모 단추', '#f6bfa3'),
   ...plain('btnClover', '클로버 단추', '#a3b58a'),
   ...plain('btnBear', '곰돌이 단추', '#b97c45'),
@@ -91,4 +110,7 @@ export const BUTTONS = {
   ...printed('btnLeaf', '단풍잎 단추'),
   ...printed('btnStrawberry', '딸기 단추'),
   ...printed('btnMushroom', '버섯 단추'),
+  ...printed('btnSnow', '하늘색 눈꽃 단추'),
+  ...printed('btnSnowWhite', '하얀 눈꽃 단추'),
+  ...printed('btnStocking', '산타 양말 단추'),
 }
