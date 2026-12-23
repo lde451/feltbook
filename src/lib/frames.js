@@ -34,6 +34,26 @@ import printLightYellow from '../assets/frames/print-lightyellow.webp'
 import filmNavy from '../assets/frames/film-navy.webp'
 import filmLightPink from '../assets/frames/film-lightpink.webp'
 import filmLightYellow from '../assets/frames/film-lightyellow.webp'
+import heartSky from '../assets/frames/heart-sky.webp'
+import heartSkyMask from '../assets/frames/heart-sky-mask.png'
+import heartWhite from '../assets/frames/heart-white.webp'
+import heartWhiteMask from '../assets/frames/heart-white-mask.png'
+import heartPink from '../assets/frames/heart-pink.webp'
+import heartPinkMask from '../assets/frames/heart-pink-mask.png'
+import heartBlack from '../assets/frames/heart-black.webp'
+import heartBlackMask from '../assets/frames/heart-black-mask.png'
+import heartNavy from '../assets/frames/heart-navy.webp'
+import heartNavyMask from '../assets/frames/heart-navy-mask.png'
+import heartLightPink from '../assets/frames/heart-lightpink.webp'
+import heartLightPinkMask from '../assets/frames/heart-lightpink-mask.png'
+import heartLightYellow from '../assets/frames/heart-lightyellow.webp'
+import heartLightYellowMask from '../assets/frames/heart-lightyellow-mask.png'
+import circleSky from '../assets/frames/circle-sky.webp'
+import circleSkyMask from '../assets/frames/circle-sky-mask.png'
+import circleWhite from '../assets/frames/circle-white.webp'
+import circleWhiteMask from '../assets/frames/circle-white-mask.png'
+import circleLightYellow from '../assets/frames/circle-lightyellow.webp'
+import circleLightYellowMask from '../assets/frames/circle-lightyellow-mask.png'
 
 // Photo frames the user places on a page like a sticker, with photos inside.
 // Each frame is a picture with see-through windows; w/h are the picture's
@@ -390,6 +410,96 @@ FRAMES['film-lightyellow'] = {
   h: 461,
   holes: [
     { x: 71, y: 69, w: 855, h: 324 },
+  ],
+}
+FRAMES['heart-sky'] = {
+  name: '하트 연하늘',
+  src: heartSky,
+  w: 650,
+  h: 610,
+  holes: [
+    { x: 110, y: 108, w: 430, h: 382, mask: heartSkyMask },
+  ],
+}
+FRAMES['heart-white'] = {
+  name: '하트 하양',
+  src: heartWhite,
+  w: 652,
+  h: 612,
+  holes: [
+    { x: 111, y: 109, w: 429, h: 381, mask: heartWhiteMask },
+  ],
+}
+FRAMES['heart-pink'] = {
+  name: '하트 진분홍',
+  src: heartPink,
+  w: 655,
+  h: 615,
+  holes: [
+    { x: 115, y: 113, w: 426, h: 376, mask: heartPinkMask },
+  ],
+}
+FRAMES['heart-black'] = {
+  name: '하트 검정',
+  src: heartBlack,
+  w: 652,
+  h: 612,
+  holes: [
+    { x: 112, y: 110, w: 428, h: 379, mask: heartBlackMask },
+  ],
+}
+FRAMES['heart-navy'] = {
+  name: '하트 네이비',
+  src: heartNavy,
+  w: 652,
+  h: 612,
+  holes: [
+    { x: 112, y: 110, w: 428, h: 379, mask: heartNavyMask },
+  ],
+}
+FRAMES['heart-lightpink'] = {
+  name: '하트 연핑크',
+  src: heartLightPink,
+  w: 653,
+  h: 613,
+  holes: [
+    { x: 113, y: 111, w: 427, h: 377, mask: heartLightPinkMask },
+  ],
+}
+FRAMES['heart-lightyellow'] = {
+  name: '하트 연노랑',
+  src: heartLightYellow,
+  w: 652,
+  h: 612,
+  holes: [
+    { x: 111, y: 110, w: 429, h: 379, mask: heartLightYellowMask },
+  ],
+}
+FRAMES['circle-sky'] = {
+  name: '원형 연하늘',
+  src: circleSky,
+  w: 605,
+  h: 609,
+  holes: [
+    { x: 109, y: 110, w: 387, h: 390, mask: circleSkyMask },
+  ],
+}
+FRAMES['circle-white'] = {
+  name: '원형 하양',
+  src: circleWhite,
+  w: 605,
+  h: 609,
+  holes: [
+    { x: 110, y: 111, w: 385, h: 389, mask: circleWhiteMask },
+  ],
+}
+FRAMES['circle-lightyellow'] = {
+  name: '원형 연노랑',
+  src: circleLightYellow,
+  w: 607,
+  h: 610,
+  holes: [
+    { x: 111, y: 111, w: 385, h: 389, mask: circleLightYellowMask },
   ],
 }
 
