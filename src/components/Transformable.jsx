@@ -110,7 +110,7 @@ export default function Transformable({ item, pageRef, pinchRef, tapSelect, edit
         <span
           className="item__handle item__handle--rotate"
           title="돌리기"
-          style={{ ...handleStyle(item, side), transform: `rotate(${(item.rot || 0) + side.turn}deg) scale(calc(1 / var(--zoom, 1)))` }}
+          style={{ ...handleStyle(item, side), transform: `rotate(${(item.rot || 0) + side.turn}deg)` }}
           {...handlers('rotate')}
         />
         <span className="item__handle item__handle--resize" title="크기" style={handleStyle(item, corner)} {...handlers('resize')} />
@@ -169,12 +169,11 @@ function pickSpots(item, pageEl) {
   return { corner: CORNERS.find(fits) ?? CORNERS[0], side: SIDES.find(fits) ?? SIDES[0] }
 }
 
-// The px parts are divided by the zoom (PanZoom), which would otherwise stretch them.
 // The clamp only matters for an item so big that none of its spots is on the page.
 function handleStyle(item, spot) {
   const p = spotAt(item, spot)
   return {
-    left: `clamp(0px, ${p.x}% + ${p.dx}px / var(--zoom, 1), 100%)`,
-    top: `clamp(${-ABOVE}px / var(--zoom, 1), ${p.y}% + ${p.dy}px / var(--zoom, 1), 100%)`,
+    left: `clamp(0px, ${p.x}% + ${p.dx}px, 100%)`,
+    top: `clamp(${-ABOVE}px, ${p.y}% + ${p.dy}px, 100%)`,
   }
 }

@@ -35,7 +35,7 @@
    Patterns sit on top of it. */
 .page.felt-bg {
   --page-tex: var(--felt-noise);
-  --page-tex-size: auto;
+  --page-tex-size: calc(160px * var(--size, 1));
   background-image: var(--page-tex);
   background-size: var(--page-tex-size);
 }
@@ -132,8 +132,8 @@
 .item__outline {
   position: absolute;
   inset: -3%;
-  border: calc(2px / var(--zoom, 1)) dashed #fff;
-  outline: calc(2px / var(--zoom, 1)) dashed rgba(0, 0, 0, 0.35);
+  border: 2px dashed #fff;
+  outline: 2px dashed rgba(0, 0, 0, 0.35);
   outline-offset: 0;
   border-radius: 8px;
   pointer-events: none;
@@ -143,7 +143,6 @@
   width: 22px;
   height: 22px;
   margin: -11px 0 0 -11px; /* left/top give its middle */
-  transform: scale(calc(1 / var(--zoom, 1))); /* same size however far the book is zoomed */
   border-radius: 50%;
   background: #fff;
   border: 2px solid #3b2f2a;
@@ -185,6 +184,7 @@
   border-radius: 0.5em;
   background-color: var(--label-bg);
   background-image: var(--felt-noise);
+  background-size: calc(160px * var(--size, 1));
   box-shadow: 0 0.3cqw 0.4cqw rgba(0, 0, 0, 0.22);
   font-family: var(--font-display);
   font-weight: 400;
@@ -519,9 +519,9 @@
 }
 .editor--compact .editor__page-wrap {
   /* As big as fits above the quick bar; shrinks as the drawer comes up. */
-  width: max(60px, min(100cqw, 100cqh - 84px));
+  width: calc(max(60px, min(100cqw, 100cqh - 84px)) * var(--size, 1));
   min-width: 0;
-  padding-top: 26px;
+  padding-top: calc(26px * var(--size, 1));
 }
 
 /* The room the book moves in, out to the sides of the screen. */
@@ -531,29 +531,19 @@
   align-self: stretch;
   margin: 0 -10px;
   display: grid;
+  grid-template: 100% / 100%; /* a zoomed page stays centred instead of stretching the grid */
   place-items: center;
   overflow: hidden;
   touch-action: none;
 }
-.panzoom__layer { transition: transform 0.2s ease; }
-.panzoom__layer.is-moving { transition: none; }
-/* A layer of its own is moved without being redrawn, but Safari draws it at its unzoomed
-   size, so zoomed in it is blurry: there the book is one only while it moves. */
-.panzoom__layer.is-moving,
-.panzoom__layer.is-flat,
-.panzoom__layer.is-flat .page__overlay { will-change: transform; }
-/* A dragged item is redrawn on every step, which keeps it sharp. Only stickers with live
-   filters are too slow for that: they become a layer, laid out as big as they look on the
-   screen and scaled back, so it is sharp too (up to 3x, to keep the layer small). */
-.item--editable.is-dragging > .sticker--filtered {
-  --sharp: min(var(--zoom, 1), 3);
-  width: calc(100% * var(--sharp));
-  height: calc(100% * var(--sharp));
-  transform: scale(calc(1 / var(--sharp)));
-  transform-origin: 0 0;
-  will-change: transform;
-}
+/* Zooming lays the page out bigger (--size, see PanZoom.jsx), so this layer is always drawn
+   at the size it is seen: sharp, and moved without being redrawn. */
+.panzoom__layer,
+.panzoom .page__overlay { will-change: transform; }
+.panzoom__layer.is-returning { transition: transform 0.2s ease; }
 .panzoom__layer.is-zooming .page__overlay { visibility: hidden; }
+/* Live filters are too slow to be redrawn on every step of a drag. */
+.item--editable.is-dragging > .sticker--filtered { will-change: transform; }
 
 .quickbar {
   display: flex;
@@ -629,7 +619,7 @@
 /* Keep the browser from zooming or scrolling when a finger lands on the page being edited. */
 .editor__page-wrap .page { touch-action: none; }
 .editor--drawer-full .quickbar { display: none; }
-.editor--drawer-full .editor__page-wrap { width: max(60px, min(100cqw, 100cqh - 30px)); }
+.editor--drawer-full .editor__page-wrap { width: calc(max(60px, min(100cqw, 100cqh - 30px)) * var(--size, 1)); }
 .item--editable.is-locked { pointer-events: none; }
 
 /* Layer list: one row per sticker or label, front-most first. */

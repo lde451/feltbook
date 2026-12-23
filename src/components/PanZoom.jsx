@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 
 const MIN_ZOOM = 0.5
-const MAX_ZOOM = 5
+const MAX_ZOOM = 4
+const REDRAW = 1.4 // while pinching, draw the page anew once it is stretched this much
+const RETURN_MS = 200 // matches .is-returning in editor.css
 const SLOP = 6 // px a finger may wander and still count as a tap
 const FIT = { x: 0, y: 0, z: 1 }
 
@@ -11,21 +13,39 @@ export const onPicked = (target) => Boolean(target.closest('.is-selected, .item_
 
 // Lets the book be moved with one finger and zoomed with two, also past the edges
 // of the screen. A quick double tap beside the picked item puts it back in place.
+// The page is really laid out at the zoomed size (`size`, as --size in CSS), so it is
+// sharp; only while two fingers pinch is it stretched a little, between redraws.
 // `resetKey`: the view goes back to normal when this changes (another page).
 export default function PanZoom({ resetKey, children }) {
   const boxRef = useRef(null)
   const layerRef = useRef(null)
   const [view, setView] = useState(FIT)
+  const [size, setSize] = useState(1)
+  const [returning, setReturning] = useState(false)
   const [moving, setMoving] = useState(null) // 'move' | 'zoom' while fingers move the book
   const latest = useRef(view)
   latest.current = view
+  const sizeNow = useRef(size)
+  sizeNow.current = size
   const touches = useRef(new Map())
   const gesture = useRef(null)
   const moved = useRef(false)
   const lastTap = useRef(null)
-  const zoomVar = useRef(1)
 
-  useEffect(() => setView(FIT), [resetKey])
+  useEffect(() => {
+    setView(FIT)
+    setSize(1)
+  }, [resetKey])
+
+  // Shrinks back to normal first, then is laid out at that size.
+  useEffect(() => {
+    if (!returning) return
+    const t = setTimeout(() => {
+      setReturning(false)
+      setSize(latest.current.z)
+    }, RETURN_MS)
+    return () => clearTimeout(t)
+  }, [returning])
 
   // The drawer changes the room for the book; keep the book in sight.
   useEffect(() => {
@@ -38,8 +58,9 @@ export default function PanZoom({ resetKey, children }) {
   function keepInSight({ x, y, z }) {
     const box = boxRef.current
     const layer = layerRef.current
-    const limX = Math.max(0, (box.clientWidth / 2 + layer.offsetWidth * z) / 2)
-    const limY = Math.max(0, (box.clientHeight / 2 + layer.offsetHeight * z) / 2)
+    const k = z / sizeNow.current
+    const limX = (box.clientWidth / 2 + layer.offsetWidth * k) / 2
+    const limY = (box.clientHeight / 2 + layer.offsetHeight * k) / 2
     return { x: clamp(x, -limX, limX), y: clamp(y, -limY, limY), z }
   }
 
@@ -62,6 +83,7 @@ export default function PanZoom({ resetKey, children }) {
       moved.current = false
     }
     if (e.button !== 0) return
+    setReturning(false)
     touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY, picked: onPicked(e.target) })
     if ([...touches.current.values()].some((t) => t.picked)) {
       gesture.current = null
@@ -93,10 +115,13 @@ export default function PanZoom({ resetKey, children }) {
     })
     latest.current = next
     setView(next)
+    const stretch = z / sizeNow.current
+    if (stretch > REDRAW || stretch < 1 / REDRAW) setSize(z)
   }
 
   function up(e) {
     if (!touches.current.delete(e.pointerId)) return
+    setSize(latest.current.z)
     if (touches.current.size && gesture.current) start()
     else {
       gesture.current = null
@@ -116,12 +141,9 @@ export default function PanZoom({ resetKey, children }) {
     if (prev && lastTap.current && e.timeStamp - prev.t < 350 && Math.hypot(e.clientX - prev.x, e.clientY - prev.y) < 30) {
       lastTap.current = null
       setView(FIT)
+      setReturning(true)
     }
   }
-
-  // Changing --zoom redraws the page, so it waits until the fingers are done
-  // (the outline and handles that use it are hidden meanwhile).
-  if (moving !== 'zoom') zoomVar.current = view.z
 
   return (
     <div
@@ -135,8 +157,8 @@ export default function PanZoom({ resetKey, children }) {
     >
       <div
         ref={layerRef}
-        className={`panzoom__layer${moving ? ' is-moving' : ''}${moving === 'zoom' ? ' is-zooming' : ''}${view.z <= 1 ? ' is-flat' : ''}`}
-        style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.z})`, '--zoom': zoomVar.current }}
+        className={`panzoom__layer${moving === 'zoom' ? ' is-zooming' : ''}${returning ? ' is-returning' : ''}`}
+        style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.z / size})`, '--size': size }}
       >
         {children}
       </div>
