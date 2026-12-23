@@ -197,8 +197,19 @@
   cursor: pointer;
 }
 .story-saver__modes button.is-on { background: #fff; color: var(--felt-ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15); }
+.story-saver__felts { display: flex; justify-content: space-between; margin: 0 4px 12px; }
+.story-saver__felts button {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 2px solid rgba(0, 0, 0, 0.12);
+  border-radius: 50%;
+  background-size: cover;
+  cursor: pointer;
+}
+.story-saver__felts button.is-on { border-color: #fff; box-shadow: 0 0 0 2.5px #3b2f2a; }
 .story-saver__preview {
-  --h: min(50dvh, 460px);
+  --h: min(50dvh - 60px, 460px);
   height: var(--h);
   display: flex;
   align-items: center;

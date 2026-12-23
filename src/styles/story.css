@@ -1,8 +1,7 @@
-/* Instagram Story image (1080 × 1920): one page on dark navy felt (red for a
-   navy page), with a light snowfall or a row of stitches (StoryFrame.jsx).
+/* Instagram Story image (1080 × 1920): one page on a larger sheet of
+   felt, with a light snowfall or a row of stitches (StoryFrame.jsx).
    Drawn at real pixel size; the viewer shows it scaled down. */
 .story {
-  --story-shade: rgba(8, 12, 38, 0.42);
   position: relative;
   width: 1080px;
   height: 1920px;
@@ -14,12 +13,20 @@
   background-image: linear-gradient(var(--story-shade), var(--story-shade)), var(--story-tex);
   background-size: auto, 1080px auto;
 }
-.story--red { --story-shade: rgba(40, 6, 12, 0.3); }
 .story--snow {
   background-image: var(--story-snow), linear-gradient(var(--story-shade), var(--story-shade)), var(--story-tex);
   background-size: 1080px 1920px, auto, 1080px auto;
 }
-.story__stitch { position: absolute; inset: 0; }
+.story__stitch {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 58px;
+  background-repeat: repeat-x;
+  background-position: center;
+}
+.story__stitch--top { top: 43px; }
+.story__stitch--bottom { bottom: 43px; }
 .story__page {
   width: 900px;
   border-radius: 2%;

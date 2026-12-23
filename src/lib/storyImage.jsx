@@ -17,12 +17,13 @@ export const CLEAR_SIZE = { w: 1080, h: 1080 }
 // Draws one page as a 1080 × 1920 PNG for Instagram Stories, or with
 // clear: true, the page alone, edge to edge, as a 1080 × 1080 PNG
 // (transparent only at its rounded corners).
+// felt: key of the outer felt colour; without it StoryFrame picks one.
 // The page is rendered with the same components as the viewer, put in an SVG
 // <foreignObject> together with the site's CSS, the felt filters, the fonts
 // and every image it uses (photos, sticker photos, page felt, logo: all
 // inlined as data URLs, since an SVG drawn as an image
 // cannot load anything), and that SVG is drawn on a canvas.
-export async function makeStoryImage(page, { clear = false } = {}) {
+export async function makeStoryImage(page, { felt, clear = false } = {}) {
   const { w, h } = clear ? CLEAR_SIZE : STORY_SIZE
   // Frames need each photo's size to place a panned/zoomed crop.
   const [, fontCss] = await Promise.all([
@@ -32,7 +33,7 @@ export async function makeStoryImage(page, { clear = false } = {}) {
 
   const holder = document.createElement('div')
   holder.innerHTML =
-    renderToStaticMarkup(<FeltDefs />) + renderToStaticMarkup(<StoryFrame page={page} clear={clear} />)
+    renderToStaticMarkup(<FeltDefs />) + renderToStaticMarkup(<StoryFrame page={page} felt={felt} clear={clear} />)
   await inlineResources(holder)
   const style = document.createElement('style')
   // :root in the SVG is the <svg>, which is fine, but say it on .story too so

@@ -1,15 +1,19 @@
 import { useEffect, useState } from 'react'
 import Page from './Page.jsx'
+import { defaultStoryFelt } from './StoryFrame.jsx'
+import { BACKGROUNDS, bgTexture } from '../lib/backgrounds.js'
 
 // "스토리로 저장": pick a page and a background, see the picture, then share
 // it (phones: the share sheet has Instagram and "save image") or download it.
 export default function StorySaver({ book, startPage = 0, onClose }) {
   const [index, setIndex] = useState(Math.min(startPage, book.pages.length - 1))
   const [clear, setClear] = useState(false)
+  const [picked, setPicked] = useState(null) // outer felt chosen by the user; kept while switching pages
   const [image, setImage] = useState(null) // { blob, url, key }
   const [error, setError] = useState('')
   const page = book.pages[index]
-  const key = `${page.id}:${clear}`
+  const felt = picked ?? defaultStoryFelt(page)
+  const key = `${page.id}:${clear || felt}`
 
   useEffect(() => {
     let alive = true
@@ -17,7 +21,7 @@ export default function StorySaver({ book, startPage = 0, onClose }) {
     setError('')
     // Loaded only when needed: it brings React's server renderer and the CSS as text.
     import('../lib/storyImage.jsx')
-      .then(({ makeStoryImage }) => makeStoryImage(page, { clear }))
+      .then(({ makeStoryImage }) => makeStoryImage(page, { felt, clear }))
       .then((blob) => {
         url = URL.createObjectURL(blob)
         if (alive) setImage({ blob, url, key })
@@ -28,7 +32,7 @@ export default function StorySaver({ book, startPage = 0, onClose }) {
       alive = false
       if (url) setTimeout(() => URL.revokeObjectURL(url), 1000)
     }
-  }, [page, clear, key])
+  }, [page, felt, clear, key])
 
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose()
@@ -64,6 +68,24 @@ export default function StorySaver({ book, startPage = 0, onClose }) {
             </button>
           ))}
         </div>
+
+        {!clear && (
+          <div className="story-saver__felts" role="radiogroup" aria-label="배경 색">
+            {BACKGROUNDS.map((bg) => (
+              <button
+                key={bg.key}
+                type="button"
+                role="radio"
+                aria-checked={felt === bg.key}
+                aria-label={bg.name}
+                title={bg.name}
+                className={felt === bg.key ? 'is-on' : ''}
+                style={{ backgroundImage: `url("${bgTexture(bg.color)}")` }}
+                onClick={() => setPicked(bg.key)}
+              />
+            ))}
+          </div>
+        )}
 
         <div className={`story-saver__preview${clear ? ' story-saver__preview--clear' : ''}`}>
           {ready ? <img src={image.url} alt={`${index === 0 ? '표지' : `${index}쪽`} 스토리 이미지`} /> : !error && <span>만드는 중…</span>}
