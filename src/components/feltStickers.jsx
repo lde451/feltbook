@@ -393,6 +393,21 @@ export const CHRISTMAS_A = {
     color: '#ecd12f',
     ...gemini('starYellow'),
   },
+  cometWhite: {
+    name: '하얀 꼬리별',
+    color: '#eef0ea',
+    ...gemini('cometWhite'),
+  },
+  cometBlack: {
+    name: '검은 꼬리별',
+    color: '#1c1c1e',
+    ...gemini('cometBlack'),
+  },
+  cometYellow: {
+    name: '노란 꼬리별',
+    color: '#ecd12f',
+    ...gemini('cometYellow'),
+  },
   snowflake: {
     name: '눈송이',
     color: PHOTO_STICKERS.snowflake.main,
