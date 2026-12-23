@@ -2,19 +2,19 @@ import FeltLogo from './FeltLogo.jsx'
 import Page from './Page.jsx'
 import { BACKGROUNDS, bgPattern, bgTexture } from '../lib/backgrounds.js'
 import stitchCream from '../assets/patterns/stitch-cream.webp'
-import stitchBrown from '../assets/patterns/stitch-brown.webp'
+import stitchWhite from '../assets/patterns/stitch-white.webp'
 import storySnow from '../assets/patterns/story-snow.webp'
 
 // How much the outer felt is darkened, so a page of the same colour still
-// stands out on it. The palest felts take brown thread, since cream would vanish.
+// stands out on it. Thread is white, but cream on the pure white felt, where white would vanish.
 const FELTS = {
   navy: { shade: 'rgba(8, 12, 38, 0.42)' },
   red: { shade: 'rgba(40, 6, 12, 0.3)' },
   green: { shade: 'rgba(4, 20, 12, 0.3)' },
   black: { shade: 'rgba(0, 0, 0, 0.2)' },
-  purewhite: { shade: 'rgba(60, 50, 40, 0.02)', thread: stitchBrown },
-  white: { shade: 'rgba(70, 45, 20, 0.07)', thread: stitchBrown },
-  yellow: { shade: 'rgba(90, 50, 0, 0.08)', thread: stitchBrown },
+  purewhite: { shade: 'rgba(60, 50, 40, 0.02)', thread: stitchCream },
+  white: { shade: 'rgba(70, 45, 20, 0.07)' },
+  yellow: { shade: 'rgba(90, 50, 0, 0.08)' },
   pink: { shade: 'rgba(90, 10, 30, 0.12)' },
   sky: { shade: 'rgba(10, 40, 90, 0.14)' },
 }
@@ -37,7 +37,7 @@ export default function StoryFrame({ page, felt = defaultStoryFelt(page), clear 
     )
   }
   const snow = Boolean(bgPattern(page.bg.pattern))
-  const { shade, thread = stitchCream } = FELTS[felt]
+  const { shade, thread = stitchWhite } = FELTS[felt]
   const row = { backgroundImage: `url("${thread}")` }
   return (
     <div
