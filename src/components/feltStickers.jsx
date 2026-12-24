@@ -691,6 +691,18 @@ export const EXTRA_STICKERS = {
     color: PHOTO_STICKERS.gingerbread.main,
     ...gemini('gingerbread'),
   },
+  gingerHouse: {
+    name: '과자집',
+    group: 'christmas',
+    color: '#b97b37',
+    ...gemini('gingerHouse'),
+  },
+  snowHouse: {
+    name: '눈 쌓인 집',
+    group: 'christmas',
+    color: '#c8202a',
+    ...gemini('snowHouse'),
+  },
   wreath: {
     name: '리스',
     group: 'christmas',
