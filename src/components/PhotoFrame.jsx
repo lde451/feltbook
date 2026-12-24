@@ -40,6 +40,7 @@ export default function PhotoFrame({ item, editable, tapSelect, selected, hole =
           frameW={f.w}
           frameH={f.h}
           hint={editable}
+          data-empty-hole={editable && !item.photos?.[i] ? i : undefined}
           {...(editable && onHoleSelect && { [tapSelect ? 'onClick' : 'onPointerDown']: () => onHoleSelect(i) })}
         />
       ))}

@@ -15,7 +15,7 @@ import { pullToQuarter } from '../lib/magnet.js'
 // when the page is drawn into an image, where outside files cannot load).
 // `tapSelect`: the page sits in a PanZoom, so items are picked by a tap, not by touching down.
 // `magnet`: moved items catch on the middle of the page, turned ones on quarter turns.
-export default memo(function Page({ page, texture, editable = false, tapSelect = false, magnet = false, selection, onSelect, onSlotClick, onItemChange, onCropChange }) {
+export default memo(function Page({ page, texture, editable = false, tapSelect = false, magnet = false, selection, onSelect, onSlotClick, onEmptyHoleTap, onItemChange, onCropChange }) {
   const ref = useRef(null)
   const layout = LAYOUTS[page.layout] ?? LAYOUTS.single
   const selectedItem =
@@ -115,6 +115,10 @@ export default memo(function Page({ page, texture, editable = false, tapSelect =
             onLines={setLines}
             // Keeps the window picked a moment earlier by the same tap (PhotoFrame's onHoleSelect).
             onSelect={() => onSelect((s) => (s?.kind === 'item' && s.id === item.id ? s : { kind: 'item', id: item.id }))}
+            onTap={onEmptyHoleTap && item.type === 'photo' ? (el) => {
+              const hole = el.closest('[data-empty-hole]')
+              if (hole) onEmptyHoleTap(item.id, Number(hole.dataset.emptyHole))
+            } : undefined}
             onChange={(patch) => onItemChange(item.id, patch)}
           >
             {item.type === 'label' ? (

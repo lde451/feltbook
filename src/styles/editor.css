@@ -85,6 +85,7 @@
   filter: drop-shadow(0 0.5cqw 0.6cqw rgba(60, 40, 20, 0.28));
 }
 .photo-frame--adjust { cursor: move; }
+.photo-frame [data-empty-hole]:not(:active) { cursor: pointer; }
 .photo-frame__hint {
   font-family: var(--font-display);
   font-weight: 400;
