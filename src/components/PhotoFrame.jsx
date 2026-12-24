@@ -36,6 +36,9 @@ export default function PhotoFrame({ item, editable, tapSelect, selected, hole =
           photo={item.photos?.[i]}
           crop={item.crops?.[i]}
           clipId={`pf${uid}h${i}`}
+          mask={f.holes[i].mask}
+          frameW={f.w}
+          frameH={f.h}
           hint={editable}
           {...(editable && onHoleSelect && { [tapSelect ? 'onClick' : 'onPointerDown']: () => onHoleSelect(i) })}
         />
@@ -54,16 +57,23 @@ export default function PhotoFrame({ item, editable, tapSelect, selected, hole =
   )
 }
 
-function FrameHole({ box, photo, crop, clipId, hint, ...on }) {
+// A window that is not a rectangle (heart, circle) carries `mask`: a picture the
+// size of the frame, white where the window is, so the photo shows only there.
+function FrameHole({ box, photo, crop, clipId, mask, frameW, frameH, hint, ...on }) {
   const size = useImageSize(photo)
   const c = { ...DEFAULT_CROP, ...crop }
   const pb = size && photoBox(size, box.w, box.h, c)
   return (
-    <g {...on}>
+    <g {...on} mask={mask ? `url(#${clipId}m)` : undefined}>
       <defs>
         <clipPath id={clipId}>
           <rect x={box.x} y={box.y} width={box.w} height={box.h} />
         </clipPath>
+        {mask && (
+          <mask id={`${clipId}m`} maskUnits="userSpaceOnUse" x="0" y="0" width={frameW} height={frameH}>
+            <image href={mask} x="0" y="0" width={frameW} height={frameH} preserveAspectRatio="none" />
+          </mask>
+        )}
       </defs>
       {photo ? (
         pb ? (
