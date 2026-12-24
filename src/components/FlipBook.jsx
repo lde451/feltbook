@@ -95,20 +95,21 @@ export default function FlipBook({ pages, mode, onEnd, onPage }) {
   return (
     <div className="flipbook">
       <div
-        className={`flipbook__book flipbook__book--${mode}${active === null ? '' : ' is-turning'}`}
+        className={`flipbook__book flipbook__book--${mode}${active === null ? '' : ' is-turning'}${flipped === 0 ? '' : flipped < L ? ' is-open' : ' is-end'}`}
         style={{ transform: `translateX(${shift}%)` }}
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
         onPointerCancel={() => (swipe.current = null)}
         onDragStart={(e) => e.preventDefault()}
       >
+        <div className="flipbook__shadow" />
         {leaves.map(([front, back], i) => {
           const isFlipped = i < flipped
           const z = i === active ? 3 * L : isFlipped ? L + i : L - i
           return (
             <div
               key={front.id}
-              className={`leaf${isFlipped ? ' is-flipped' : ''}`}
+              className={`leaf${isFlipped ? ' is-flipped' : ''}${i === active ? ' is-active' : ''}`}
               style={{ zIndex: z, transitionDuration: `${FLIP_MS}ms` }}
             >
               <div className="leaf__face leaf__face--front">
