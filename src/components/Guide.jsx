@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { DECORATED_PAGE, PLAIN_PAGE } from '../lib/sampleBook.js'
-import { Key, MenuKey, Practice, SizeDot, Still, TurnDot } from '../pages/Help.jsx'
+import { Key, MagnetKey, MenuKey, Practice, SizeDot, Still, TurnDot } from '../pages/Help.jsx'
 import { ShareChat } from './Intro.jsx'
 
 const STEPS = [
@@ -16,8 +16,13 @@ const STEPS = [
   },
   {
     title: '끌어서 옮겨요',
-    picture: <Practice />,
+    picture: <Practice key="move" />,
     text: <>눌러서 고른 다음 끌어 보세요. <SizeDot /> 흰 점은 크기, <TurnDot /> 노란 점은 돌리기예요. 위에서 연습할 수 있어요.</>,
+  },
+  {
+    title: '자석으로 반듯하게 맞춰요',
+    picture: <Practice key="magnet" magnetButton />,
+    text: <>자석이 켜져 있으면 한가운데와 90도마다 착 붙어요. 자유롭게 놓고 싶으면 페이지 아래 <MagnetKey /> 버튼을 눌러 끄세요.</>,
   },
   {
     title: '링크로 선물해요',
