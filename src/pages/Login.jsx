@@ -52,11 +52,11 @@ export default function Login() {
         {!supabaseReady && <p className="auth__error">서버 설정이 아직 연결되지 않았습니다.</p>}
         <button type="button" className="auth__social auth__social--kakao" onClick={() => start('kakao')} disabled={!supabaseReady}>
           <KakaoMark />
-          카카오로 시작하기
+          카카오 로그인
         </button>
         <button type="button" className="auth__social auth__social--google" onClick={() => start('google')} disabled={!supabaseReady}>
           <GoogleMark />
-          Google로 시작하기
+          Google로 로그인
         </button>
         {IN_KAKAOTALK && (
           <p className="auth__hint">Google은 카카오톡 안에서 로그인할 수 없어 다른 브라우저로 열립니다.</p>

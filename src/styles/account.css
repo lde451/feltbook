@@ -20,13 +20,12 @@
   justify-content: center;
   gap: 8px;
   min-height: 48px;
-  font: inherit;
-  font-weight: 600;
+  font: 500 1rem system-ui, sans-serif;
   border-radius: 12px;
   border: 1.5px solid transparent;
   cursor: pointer;
 }
-/* Colours set by Kakao's and Google's button rules. */
+/* Colours, marks, wording and a plain system font follow Kakao's and Google's button rules. */
 .auth__social--kakao { background: #fee500; color: rgba(0, 0, 0, 0.85); }
 .auth__social--google { background: #fff; border-color: #747775; color: #1f1f1f; }
 .auth__social:disabled { opacity: 0.6; cursor: default; }
