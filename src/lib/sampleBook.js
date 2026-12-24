@@ -42,6 +42,12 @@ export const PRACTICE_PAGE = page('#fbf8f2', [
   sticker('star', 8, 9, 20, 10),
   label('눈 오던 날', 50, 80, 11, 3, '#f4b6c2'),
 ])
+// Overlapping things, for trying out the layer list on the help page.
+export const LAYERS_PAGE = page('#bcdcf0', [
+  photo('polaroid', [SNOW], 24, 6, 50, -4),
+  sticker('rudolph', 10, 48, 40, -8),
+  label('눈 오던 날', 32, 70, 14, 3, '#f4b6c2'),
+])
 export const COVER = page('#c8403f', [
   label('올해도 고마웠어', 17, 38, 15, -3),
   sticker('tree', 8, 62, 30, -4),

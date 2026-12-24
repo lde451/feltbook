@@ -1,6 +1,7 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import Guide from '../components/Guide.jsx'
+import LayerList from '../components/LayerList.jsx'
 import Page from '../components/Page.jsx'
 import PanZoom from '../components/PanZoom.jsx'
 import { DEFAULT_CROP, MAX_ZOOM } from '../components/Slot.jsx'
@@ -1112,35 +1113,3 @@ function useMediaQuery(query) {
 const TemplateThumb = memo(function TemplateThumb({ template }) {
   return <Page page={{ ...template.page, photos: [] }} />
 })
-
-// Stickers and labels of the page, front-most first. Tapping a row selects the
-// item even when it is hidden under others or locked.
-function LayerList({ items, selectedId, onSelect, onMove, onToggleLock }) {
-  if (!items.length) return <p className="layer-empty">아직 붙인 스티커나 글씨가 없습니다.</p>
-  const rows = items.map((it, i) => ({ it, i })).reverse()
-  return (
-    <ul className="layers">
-      {rows.map(({ it, i }) => (
-        <li key={it.id} className={`layer${it.id === selectedId ? ' is-active' : ''}${it.locked ? ' is-locked' : ''}`}>
-          <button type="button" className="layer__pick" onClick={() => onSelect(it.id)}>
-            <span className="layer__thumb">
-              {it.type === 'label' ? (
-                <span className="layer__label" style={{ background: it.color }}>가</span>
-              ) : it.type === 'photo' ? (
-                <img className="layer__frame" src={FRAMES[it.frame]?.src} alt="" />
-              ) : (
-                <Sticker kind={it.kind} color={it.color} thread={it.thread} pattern={it.pattern} border={it.border} />
-              )}
-            </span>
-            <span className="layer__name">{it.type === 'label' ? it.text || '글씨' : it.type === 'photo' ? FRAMES[it.frame]?.name ?? '사진 틀' : STICKERS[it.kind]?.name ?? '스티커'}</span>
-          </button>
-          <button type="button" aria-label="앞으로" onClick={() => onMove(it.id, 1)} disabled={i === items.length - 1}>▲</button>
-          <button type="button" aria-label="뒤로" onClick={() => onMove(it.id, -1)} disabled={i === 0}>▼</button>
-          <button type="button" className={it.locked ? 'is-active' : ''} onClick={() => onToggleLock(it)}>
-            {it.locked ? '잠김' : '잠금'}
-          </button>
-        </li>
-      ))}
-    </ul>
-  )
-}

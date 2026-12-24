@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ShareChat } from '../components/Intro.jsx'
+import LayerList from '../components/LayerList.jsx'
 import Page from '../components/Page.jsx'
 import StoryFrame from '../components/StoryFrame.jsx'
 import { useAuth } from '../lib/auth.jsx'
 import { bgTexture } from '../lib/backgrounds.js'
 import { LEGAL } from '../lib/legal.js'
-import { COVER, DECORATED_PAGE, PLAIN_PAGE, PRACTICE_PAGE, SAMPLE_BOOK } from '../lib/sampleBook.js'
+import { COVER, DECORATED_PAGE, LAYERS_PAGE, PLAIN_PAGE, PRACTICE_PAGE, SAMPLE_BOOK } from '../lib/sampleBook.js'
 import { LegalLinks } from './Legal.jsx'
 import '../styles/help.css'
 import '../styles/story.css'
@@ -25,6 +26,35 @@ export function Practice() {
   const [sel, setSel] = useState({ kind: 'item', id: PRACTICE_PAGE.items[0].id })
   const change = (id, patch) => setPage((p) => ({ ...p, items: p.items.map((it) => (it.id === id ? { ...it, ...patch } : it)) }))
   return <Page page={page} editable selection={sel} onSelect={setSel} onItemChange={change} />
+}
+
+// A page with its layer list, working as in the editor.
+function LayersPractice() {
+  const [page, setPage] = useState(LAYERS_PAGE)
+  const [sel, setSel] = useState(null)
+  const setItems = (fn) => setPage((p) => ({ ...p, items: fn(p.items) }))
+  const change = (id, patch) => setItems((items) => items.map((it) => (it.id === id ? { ...it, ...patch } : it)))
+  const move = (id, dir) =>
+    setItems((items) => {
+      const i = items.findIndex((it) => it.id === id)
+      const next = [...items]
+      ;[next[i], next[i + dir]] = [next[i + dir], next[i]]
+      return next
+    })
+  return (
+    <>
+      <Page page={page} editable selection={sel} onSelect={setSel} onItemChange={change} />
+      <div className="editor help-layers">
+        <LayerList
+          items={page.items}
+          selectedId={sel?.id}
+          onSelect={(id) => setSel({ kind: 'item', id })}
+          onMove={move}
+          onToggleLock={(it) => change(it.id, { locked: !it.locked })}
+        />
+      </div>
+    </>
+  )
 }
 
 const Pages = () => (
@@ -112,17 +142,37 @@ const HELP = [
           <li><b>돌리기</b> <TurnDot /> 노란 점을 끌어 보세요. <Key>똑바로</Key>를 누르면 반듯해져요.</li>
           <li><b>지우기</b> <Key>지우기</Key>를 누르세요. 지운 것은 되돌릴 수 없으니 주의하세요.</li>
         </ul>
-        <h3>겹쳐서 잘 안 눌릴 때</h3>
-        <p><Key>맨 앞으로</Key>, <Key>맨 뒤로</Key>로 순서를 바꾸세요. <Key>레이어</Key> 탭에서는 가려진 것도 목록에서 고를 수 있어요. 자리를 다 잡은 스티커는 <Key>잠그기</Key>를 눌러 두세요. 실수로 건드려도 움직이지 않아요.</p>
         <h3>휴대폰에서</h3>
         <p>고른 스티커에 두 손가락을 대고 벌리거나 돌려도 돼요. 빈 곳에 두 손가락을 대고 벌리면 페이지가 커지고, 빈 곳을 빠르게 두 번 누르면 원래 크기로 돌아와요.</p>
       </>
     ),
   },
   {
+    id: 'layers',
+    title: '레이어로 앞뒤 정리하기',
+    felt: '#fbf8f2',
+    picture: (
+      <>
+        <LayersPractice />
+        <p className="help__try">화살표를 눌러 순서를 바꿔 보세요.</p>
+      </>
+    ),
+    body: (
+      <>
+        <p>스티커, 글씨, 사진 틀은 종이를 겹쳐 놓듯 한 겹씩 쌓여요. 이 한 겹을 레이어라고 해요. <Key>레이어</Key> 탭에는 지금 페이지에 붙인 것이 모두 나오고, 목록에서 위에 있을수록 앞에 보여요.</p>
+        <ul>
+          <li><b>순서 바꾸기</b> <Key>▲</Key>를 누르면 한 칸 앞으로, <Key>▼</Key>를 누르면 한 칸 뒤로 가요.</li>
+          <li><b>가려진 것 고르기</b> 다른 것에 가려 눌리지 않으면 목록에서 이름을 누르세요.</li>
+          <li><b>움직이지 않게 하기</b> 자리를 다 잡은 것은 <Key>잠금</Key>을 누르세요. 실수로 건드려도 움직이지 않아요. 풀려면 <Key>잠김</Key>을 다시 누르세요.</li>
+        </ul>
+        <p>한 번에 맨 앞이나 맨 뒤로 보내려면, 페이지에서 고른 다음 <Key>맨 앞으로</Key>나 <Key>맨 뒤로</Key>를 누르세요. 휴대폰에서는 <Key>맨 앞</Key>, <Key>맨 뒤</Key>라고 적혀 있어요.</p>
+      </>
+    ),
+  },
+  {
     id: 'pages',
     title: '페이지 늘리고 옮기기',
-    felt: '#fbf8f2',
+    felt: '#f9e8a6',
     picture: <Pages />,
     body: (
       <>
@@ -138,7 +188,7 @@ const HELP = [
   {
     id: 'share',
     title: '링크로 선물하기',
-    felt: '#f9e8a6',
+    felt: '#f6c8d0',
     picture: <div aria-hidden="true"><ShareChat /></div>,
     body: (
       <>
@@ -155,7 +205,7 @@ const HELP = [
   {
     id: 'story',
     title: '인스타 스토리로 저장하기',
-    felt: '#f6c8d0',
+    felt: '#bcdcf0',
     picture: (
       <div className="help-story" aria-hidden="true">
         <StoryFrame page={DECORATED_PAGE} />
@@ -174,7 +224,7 @@ const HELP = [
   {
     id: 'faq',
     title: '자주 묻는 질문',
-    felt: '#bcdcf0',
+    felt: '#fbf8f2',
     body: (
       <dl>
         <dt>저장 실패라고 나와요</dt>

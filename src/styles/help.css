@@ -63,6 +63,11 @@
 .help-still .page, .help-pages .page, .help-story .page { pointer-events: none; }
 .help-pages { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; text-align: center; font-size: 0.85rem; }
 .help-pages .page { box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2); margin-bottom: 4px; }
+/* The editor's layer list under its practice page. */
+.editor.help-layers { min-height: 0; margin-top: 14px; background: none; }
+.help-layers .layer { gap: 4px; }
+.editor.help-layers .layer__pick { gap: 6px; padding: 4px 6px; }
+.editor.help-layers .layer > button:not(.layer__pick) { min-width: 38px; padding: 4px 5px; }
 .help-story { width: 216px; margin: 0 auto; border-radius: 10px; overflow: hidden; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.24); }
 .help-story .story { zoom: 0.2; }
 .help .help__legal { color: rgba(255, 255, 255, 0.8); }
