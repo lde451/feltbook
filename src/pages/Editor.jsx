@@ -871,7 +871,7 @@ function TemplatePicker({ page, pages, defaultTheme, onApply, onAdd }) {
           </div>
           <div className="template-mode" role="group" aria-label="템플릿 쓰는 방법">
             <button type="button" className={asNewPage ? '' : 'is-active'} onClick={() => setAsNewPage(false)}>
-              지금 페이지에 입히기
+              지금 페이지에 적용
             </button>
             <button type="button" className={asNewPage ? 'is-active' : ''} onClick={() => setAsNewPage(true)}>
               새 페이지로 추가
