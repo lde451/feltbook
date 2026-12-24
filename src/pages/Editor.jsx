@@ -8,6 +8,7 @@ import Page from '../components/Page.jsx'
 import PanZoom from '../components/PanZoom.jsx'
 import { DEFAULT_CROP, MAX_ZOOM } from '../components/Slot.jsx'
 import Sticker, { STICKER_GROUPS, STICKERS, STICKER_KEYS, fixedColor, stickerGroup } from '../components/Sticker.jsx'
+import { LABEL_COLORS, labelColor as toLabelColor } from '../lib/labels.js'
 import { LAYOUTS } from '../lib/layouts.js'
 import { FRAMES, FRAME_KEYS } from '../lib/frames.js'
 import { FELT_COLORS, PATTERNS } from '../lib/colors.js'
@@ -42,7 +43,7 @@ export default function Editor() {
   const [saveState, setSaveState] = useState('saved')
   const [stickerTab, setStickerTab] = useState(STICKER_GROUPS[0].key)
   const [labelText, setLabelText] = useState('1월 3일 롯데월드!')
-  const [labelColor, setLabelColor] = useState('#fffdf8')
+  const [labelColor, setLabelColor] = useState(LABEL_COLORS[0])
   const fileRef = useRef(null)
   const pageWrap = useRef(null)
   // Where the next picked photo goes: { slot: index } for an old fixed frame, { item: id, hole } for a window of a placed one.
@@ -372,8 +373,8 @@ export default function Editor() {
           )}
                   {selItem.type !== 'photo' && !fixedColor(selItem.kind) && (
             <ColorPicker
-              colors={STICKERS[selItem.kind]?.colors ?? FELT_COLORS}
-              value={selItem.color}
+              colors={selItem.type === 'label' ? LABEL_COLORS : STICKERS[selItem.kind]?.colors ?? FELT_COLORS}
+              value={selItem.type === 'label' ? toLabelColor(selItem.color) : selItem.color}
               onChange={(color) => updateItem(selItem.id, { color })}
             />
           )}
@@ -504,7 +505,7 @@ export default function Editor() {
             onChange={(e) => setLabelText(e.target.value)}
           />
           <h3>라벨 색</h3>
-          <ColorPicker colors={FELT_COLORS} value={labelColor} onChange={setLabelColor} />
+          <ColorPicker colors={LABEL_COLORS} value={labelColor} onChange={setLabelColor} />
           <button
             type="button"
             className="felt-button stitched add-label"

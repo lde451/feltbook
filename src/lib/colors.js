@@ -40,3 +40,12 @@ export function inkOn(hex) {
   const lum = 0.299 * r + 0.587 * g + 0.114 * b
   return lum < 150 ? '#fffdf8' : '#3b2f2a'
 }
+
+const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+
+// The key of the tone (`{ key: hex }`) closest to a colour.
+export function nearestTone(tones, hex) {
+  const c = rgb(hex)
+  const distance = (tone) => rgb(tones[tone]).reduce((sum, v, i) => sum + (v - c[i]) ** 2, 0)
+  return Object.keys(tones).reduce((a, b) => (distance(b) < distance(a) ? b : a))
+}
