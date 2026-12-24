@@ -95,6 +95,20 @@
 @media (min-width: 1000px) {
   .help__body { grid-template-columns: 200px minmax(0, 1fr); gap: 36px; align-items: start; }
   .help__toc { grid-template-columns: 1fr; position: sticky; top: 20px; }
+  .help__words { font-size: 1.12rem; }
+}
+/* Computer screens: text a step larger, and the sheets wider to match. */
+@media (min-width: 1200px) {
+  .help__head, .help__body { max-width: 1240px; }
+  .help__body { grid-template-columns: 240px minmax(0, 1fr); }
+  .help__toc a { font-size: 1.15rem; }
+  .help__topic { grid-template-columns: minmax(0, 1fr) 300px; }
+  .help__topic h2 { font-size: 2.4rem; }
+  .help__topic h3, .help__words dt { font-size: 1.45rem; }
+  .help__words { font-size: 1.25rem; }
+  .help__try { font-size: 1.1rem; }
+  .help-pages { font-size: 1rem; }
+  .help__mail a { font-size: 1.45rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
   html:has(.help) { scroll-behavior: smooth; }

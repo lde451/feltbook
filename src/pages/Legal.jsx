@@ -95,7 +95,7 @@ function LegalPage({ title, changes, previous, children }) {
         <h1 className="legal__title">{title}</h1>
         <p className="legal__date">시행일: {LEGAL.effectiveDate}</p>
         <details className="legal__changes" open={new Date() < CHANGE_STARTS}>
-          <summary>{LEGAL.previousDate} 판에서 바뀐 내용</summary>
+          <summary>{LEGAL.previousDate} 판에서 변경된 내용</summary>
           <ul>
             {changes.map((c) => (
               <li key={c}>{c}</li>
@@ -117,7 +117,7 @@ export function LegalNotice({ className = 'legal__notice' }) {
   if (new Date() >= CHANGE_STARTS) return null
   return (
     <p className={className}>
-      {LEGAL.effectiveDate}부터 <Link to="/terms">이용약관</Link>과 <Link to="/privacy">개인정보 처리방침</Link>이 바뀝니다.
+      {LEGAL.effectiveDate}부터 <Link to="/terms">이용약관</Link>과 <Link to="/privacy">개인정보 처리방침</Link>이 변경됩니다.
     </p>
   )
 }
@@ -146,7 +146,7 @@ const TERMS_CHANGES = [
   '권리를 침해받은 사람이 삭제를 요청하는 방법과 처리 절차를 정했습니다(제6조).',
   '사진 파일이 비공개로 저장되고 잠깐만 쓸 수 있는 주소로 열린다는 점을 적었습니다(제5조).',
   '운영자가 서비스를 제공하려고 콘텐츠를 저장하고 보여 줄 수 있는 범위를 분명히 했습니다(제5조).',
-  '이용자에게 불리하게 약관을 바꿀 때는 이메일 주소가 있는 계정에는 이메일로도 알립니다(제3조).',
+  '이용자에게 불리하게 약관을 변경할 때는 이메일 주소가 있는 계정에는 이메일로도 알립니다(제3조).',
   '서비스를 끝낼 때 이용자가 저장할 수 있는 것을 실제 기능에 맞춰 적고, 어색한 표현을 고쳤습니다.',
 ]
 
@@ -256,8 +256,8 @@ export function Terms() {
 }
 
 const PRIVACY_CHANGES = [
-  'Google이나 카카오 계정으로 로그인하면서 받는 정보가 바뀌었습니다(1, 3, 4번). 비밀번호는 받지 않습니다.',
-  '사진 저장소를 비공개로 바꾸고, 사진을 빼거나 바꾸면 파일도 함께 지웁니다(2, 8번).',
+  'Google이나 카카오 계정으로 로그인하면서 받는 정보가 변경되었습니다(1, 3, 4번). 비밀번호는 받지 않습니다.',
+  '사진 저장소를 비공개로 전환하고, 사진을 빼거나 바꾸면 파일도 함께 지웁니다(2, 8번).',
   '사이트 안에서 바로 탈퇴할 수 있습니다(2, 5번).',
   '웹 글꼴을 사이트에서 직접 제공하여 Google로 보내던 정보가 없어졌습니다(4번).',
   '동의 없이 처리하는 정보를 따로 나누어 적고, 접속 기록의 보유 기간을 숫자로 밝혔습니다(1번).',

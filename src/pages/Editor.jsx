@@ -838,7 +838,7 @@ function TemplatePicker({ page, pages, defaultTheme, onApply, onAdd }) {
       )}
       {error && <p className="template-hint">템플릿을 불러오지 못했습니다.</p>}
       {!groups && !error && <p className="template-hint">불러오는 중…</p>}
-      {groups?.length === 0 && <p className="template-hint">아직 준비된 템플릿이 없습니다.</p>}
+      {groups?.length === 0 && <p className="template-hint">템플릿은 아직 준비 중입니다. 먼저 사진과 스티커로 직접 꾸며 보세요.</p>}
       {group && (
         <>
           <p className="template-hint">꾸미기가 끝난 페이지입니다. 골라서 사진만 넣으면 됩니다.</p>
@@ -966,7 +966,7 @@ function PhotoFramePanel({ item, sel, onSel, onPick, onChange }) {
                 className={i === hole ? 'is-active' : ''}
                 onClick={() => onSel({ ...sel, hole: i })}
               >
-                {i + 1}칸{item.photos?.[i] ? '' : ' (비어 있음)'}
+                {i + 1}번째 칸{item.photos?.[i] ? '' : ' (비어 있음)'}
               </button>
             ))}
           </div>

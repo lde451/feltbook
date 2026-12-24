@@ -62,12 +62,13 @@
   .home__more::after, .intro__steps::before, .intro__end::before { width: 16px; height: 104.4px; background-size: 16px auto; }
   .intro h2 { font-size: 3.4rem; }
   .intro h3 { font-size: 2.7rem; }
-  .intro p { font-size: 1.35rem; }
-  .intro .intro__hint { font-size: 1.15rem; }
+  .intro p { font-size: 1.65rem; }
+  .intro .intro__hint { font-size: 1.4rem; }
   .intro .flipbook__book { --P: min(42vw, 560px, max(380px, 100dvh - 180px)); }
   .intro .flipbook__nav { font-size: 1.25rem; }
   .intro__steps { max-width: 1180px; }
   .intro__step { gap: 80px; }
   .intro__picture { max-width: 500px; }
   .intro__chat { max-width: 410px; }
+  .intro .intro__card span { font-size: 1.3rem; }
 }

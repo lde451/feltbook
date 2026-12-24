@@ -301,6 +301,7 @@
 .legal__card ul { margin: 6px 0; padding-left: 1.3em; }
 .legal__notice { margin: 10px 0 0; font-size: 0.82rem; color: #8a7a6a; }
 .legal__notice a, .books__notice a { color: inherit; }
+.legal__notice, .books__notice, .auth .home__lead { word-break: keep-all; }
 .books__notice { max-width: 1100px; margin: 0 auto 14px; font-size: 0.85rem; opacity: 0.9; }
 
 /* Bottom of the book list: terms, privacy policy, delete account */
