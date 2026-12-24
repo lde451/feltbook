@@ -1,4 +1,4 @@
-import { memo, useRef } from 'react'
+import { memo, useRef, useState } from 'react'
 import { LAYOUTS } from '../lib/layouts.js'
 import Slot from './Slot.jsx'
 import Sticker, { STICKERS } from './Sticker.jsx'
@@ -8,17 +8,20 @@ import Transformable from './Transformable.jsx'
 import { onPicked } from './PanZoom.jsx'
 import { bgPattern, bgStitch, bgTexture } from '../lib/backgrounds.js'
 import { withIndex } from '../lib/book.js'
+import { pullToQuarter } from '../lib/magnet.js'
 
 // One square felt page. Used by the editor (editable), the viewer and thumbnails.
 // `texture` overrides the felt photo URL for the page colour (e.g. a data URL
 // when the page is drawn into an image, where outside files cannot load).
 // `tapSelect`: the page sits in a PanZoom, so items are picked by a tap, not by touching down.
-export default memo(function Page({ page, texture, editable = false, tapSelect = false, selection, onSelect, onSlotClick, onItemChange, onCropChange }) {
+// `magnet`: moved items catch on the middle of the page, turned ones on quarter turns.
+export default memo(function Page({ page, texture, editable = false, tapSelect = false, magnet = false, selection, onSelect, onSlotClick, onItemChange, onCropChange }) {
   const ref = useRef(null)
   const layout = LAYOUTS[page.layout] ?? LAYOUTS.single
   const selectedItem =
     editable && selection?.kind === 'item' ? page.items.find((it) => it.id === selection.id) : null
   const touches = useRef(new Map())
+  const [lines, setLines] = useState(null) // middle lines the dragged item is caught on: { v, h }
   const pinch = useRef(null) // set while two fingers resize/rotate the selected item
 
   // Two fingers scale and turn the selected sticker or label. Inside a PanZoom at least one
@@ -53,7 +56,7 @@ export default memo(function Page({ page, texture, editable = false, tapSelect =
     const h = start.h * (w / start.w)
     let rot = (start.rot || 0) + ((Math.atan2(b.y - a.y, b.x - a.x) - pz.angle) * 180) / Math.PI
     rot = ((rot + 540) % 360) - 180
-    if (Math.abs(rot) < 3) rot = 0
+    if (magnet) rot = pullToQuarter(rot)
     onItemChange(start.id, {
       w,
       h,
@@ -108,6 +111,8 @@ export default memo(function Page({ page, texture, editable = false, tapSelect =
             tapSelect={tapSelect}
             editable={editable}
             selected={selection?.kind === 'item' && selection.id === item.id}
+            magnet={magnet}
+            onLines={setLines}
             // Keeps the window picked a moment earlier by the same tap (PhotoFrame's onHoleSelect).
             onSelect={() => onSelect((s) => (s?.kind === 'item' && s.id === item.id ? s : { kind: 'item', id: item.id }))}
             onChange={(patch) => onItemChange(item.id, patch)}
@@ -134,6 +139,8 @@ export default memo(function Page({ page, texture, editable = false, tapSelect =
       </div>
       {selectedItem && (
         <div className="page__overlay">
+          {lines?.v && <span className="page__middle page__middle--v" />}
+          {lines?.h && <span className="page__middle page__middle--h" />}
           <Transformable
             part="overlay"
             item={selectedItem}
@@ -141,6 +148,7 @@ export default memo(function Page({ page, texture, editable = false, tapSelect =
             pinchRef={pinch}
             editable
             selected
+            magnet={magnet}
             onSelect={() => {}}
             onChange={(patch) => onItemChange(selectedItem.id, patch)}
           />
