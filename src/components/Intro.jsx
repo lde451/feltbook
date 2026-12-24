@@ -39,7 +39,7 @@ export default function Intro() {
         <Step title="펠트로 꾸미고" text="스티커와 단추, 글자를 원하는 자리에 붙여요.">
           <Page page={DECORATED_PAGE} />
         </Step>
-        <Step title="링크로 공유해요" text="받는 사람은 가입하지 않아도 바로 넘겨 볼 수 있어요.">
+        <Step title="링크로 공유해요" text={<>링크를 통해 가입하지 않고도 공유한{'\u00a0'}사람의 펠트북을 볼 수 있어요.<br />마음에 들면 좋아요도 눌러 보세요.</>}>
           <ShareChat />
         </Step>
       </section>
