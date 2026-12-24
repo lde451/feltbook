@@ -25,8 +25,9 @@
 .page__middle { position: absolute; background: #e0218a; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.75); }
 .page__middle--v { left: calc(50% - 1px); top: 0; bottom: 0; width: 2px; }
 .page__middle--h { top: calc(50% - 1px); left: 0; right: 0; height: 2px; }
-/* Real thread sewn round the edge: one see-through picture as big as the page. */
-.page::after {
+/* Real thread sewn round the edge: one see-through picture as big as the page.
+   ::before, so everything put on the page lies over it. */
+.page::before {
   content: '';
   position: absolute;
   inset: 0;
