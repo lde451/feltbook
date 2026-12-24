@@ -250,7 +250,7 @@
   gap: 12px;
 }
 .editor__page-wrap {
-  width: min(100%, calc(100dvh - 250px));
+  width: min(100%, calc(100dvh - 320px));
   min-width: 280px;
   padding-top: 30px; /* room for the rotate handle */
 }
@@ -261,6 +261,7 @@
   flex-wrap: wrap;
   justify-content: center;
 }
+.editor__page-count { min-width: 7em; text-align: center; }
 
 .editor__panel {
   display: flex;
@@ -444,12 +445,21 @@
 .sticker-grid--letters { grid-template-columns: repeat(6, 1fr); }
 .editor .sticker-grid--letters button { padding: 3px; }
 
+/* Stays at the bottom of the screen however long the open tab is. */
+.editor__footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  padding-top: 6px;
+  background: #e4d9c5;
+}
+.editor__footer .pages-hint { padding: 0 16px; }
+.pages-hint { margin: 0; font-size: 0.8rem; color: #7a6a58; }
 .editor__pages {
   display: flex;
   gap: 10px;
-  padding: 10px 16px 16px;
+  padding: 6px 16px 12px;
   overflow-x: auto;
-  background: #e4d9c5;
 }
 .editor .page-thumb {
   flex: 0 0 auto;
@@ -462,6 +472,9 @@
   font-size: 0.75rem;
 }
 .page-thumb .page { pointer-events: none; }
+.page-thumb:not(.page-thumb--add) { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.is-sorting .page-thumb { cursor: grabbing; transition: transform 0.15s ease; }
+.editor .page-thumb.is-dragged { position: relative; z-index: 1; transition: none; box-shadow: 0 6px 14px rgba(59, 47, 42, 0.35); }
 .page-thumb .item__handle, .page-thumb .item__outline { display: none; }
 .editor .page-thumb.is-active { border-color: #c8403f; border-width: 2px; }
 .editor .page-thumb--add {
@@ -623,7 +636,7 @@
 }
 .drawer--peek .drawer__body { display: none; }
 .drawer__body .panel-box--selected h3:first-child { display: none; }
-.drawer__pages { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; }
+.drawer__pages { display: flex; gap: 8px; overflow-x: auto; padding: 6px 0; }
 .editor--compact .sticker-grid { grid-template-columns: repeat(5, 1fr); }
 .editor--compact .sticker-grid--letters { grid-template-columns: repeat(7, 1fr); }
 
