@@ -12,17 +12,17 @@ const STEPS = [
   {
     title: '펠트로 꾸며요',
     picture: <Still page={DECORATED_PAGE} />,
-    text: <><Key>스티커</Key>와 <Key>글씨</Key>를 붙이고 <Key>배경</Key>에서 펠트 색을 골라요.</>,
+    text: <><Key>스티커</Key>와 <Key>글씨</Key>를 붙이고 <Key>배경</Key>에서 펠트 색을 고르세요.</>,
   },
   {
     title: '끌어서 옮겨요',
     picture: <Practice />,
-    text: <>눌러서 고른 다음 끌어요. <SizeDot /> 흰 점은 크기, <TurnDot /> 노란 점은 돌리기예요. 위에서 연습해 보세요.</>,
+    text: <>눌러서 고른 다음 끌어 보세요. <SizeDot /> 흰 점은 크기, <TurnDot /> 노란 점은 돌리기예요. 위에서 연습할 수 있어요.</>,
   },
   {
     title: '링크로 선물해요',
     picture: <ShareChat />,
-    text: <>저절로 저장되니 다 꾸미면 위쪽 <Key>공유</Key> 버튼으로 링크를 복사해 보내요.</>,
+    text: <>다 꾸몄다면 위쪽 <Key>공유</Key> 버튼을 눌러 링크를 복사해 보내세요. 저장은 자동으로 돼요.</>,
   },
 ]
 
