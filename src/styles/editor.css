@@ -21,6 +21,10 @@
   z-index: 2;
 }
 .page__overlay .item__handle { pointer-events: auto; }
+/* Middle of the page, shown while the magnet holds a dragged item there. */
+.page__middle { position: absolute; background: #e0218a; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.75); }
+.page__middle--v { left: calc(50% - 1px); top: 0; bottom: 0; width: 2px; }
+.page__middle--h { top: calc(50% - 1px); left: 0; right: 0; height: 2px; }
 /* Real thread sewn round the edge: one see-through picture as big as the page. */
 .page::after {
   content: '';
@@ -264,6 +268,8 @@
   flex-wrap: wrap;
   justify-content: center;
 }
+.editor .magnet-button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex: none; }
+.magnet-icon { flex: none; }
 .editor__page-count { min-width: 7em; text-align: center; }
 
 .editor__panel {
@@ -610,6 +616,10 @@
   overflow-x: auto;
 }
 .editor--compact .quickbar button { min-height: 40px; padding: 6px 7px; font-size: 0.92rem; white-space: nowrap; }
+@media (max-width: 389px) {
+  .editor--compact .quickbar { gap: 3px; }
+  .editor--compact .quickbar button { padding: 6px 4px; }
+}
 .quickbar__count { font-size: 0.9rem; color: #7a6a58; white-space: nowrap; padding: 0 6px; }
 
 .drawer {

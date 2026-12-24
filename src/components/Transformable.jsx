@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import { pullToMiddle, pullToQuarter } from '../lib/magnet.js'
 
 const MIN = 4
 const STICK = 25 // px from the item's edge to the middle of the rotate handle
@@ -9,7 +10,9 @@ const ABOVE = 15 // px a handle may stick out above the page, where there is roo
 // part="body" draws the item inside the clipped page; part="overlay" draws only the
 // outline (cut off at the page edge, like the item) and the handles. A handle that would
 // fall off the page moves to another corner or side of the item, so it stays reachable.
-export default function Transformable({ item, pageRef, pinchRef, tapSelect, editable, selected, onSelect, onChange, part = 'body', children }) {
+// magnet: pull to the page's middle lines and to quarter turns; onLines tells which middle
+// lines hold the item during a drag (null once it ends).
+export default function Transformable({ item, pageRef, pinchRef, tapSelect, editable, selected, magnet, onLines, onSelect, onChange, part = 'body', children }) {
   const drag = useRef(null)
   const [dragging, setDragging] = useState(false)
   const spots = useRef(null) // where the handles sit, kept while one of them is dragged
@@ -57,17 +60,20 @@ export default function Transformable({ item, pageRef, pinchRef, tapSelect, edit
     if (!d) return
     // A two-finger pinch took over; this finger no longer drags.
     if (pinchRef?.current) {
-      drag.current = null
+      end()
       return
     }
     const { start, rect } = d
     if (d.mode === 'move') {
       const dx = ((e.clientX - d.px) / rect.width) * 100
       const dy = ((e.clientY - d.py) / rect.height) * 100
-      onChange({
-        x: clamp(start.x + dx, -start.w / 2, 100 - start.w / 2),
-        y: clamp(start.y + dy, -start.h / 2, 100 - start.h / 2),
-      })
+      const x = clamp(start.x + dx, -start.w / 2, 100 - start.w / 2)
+      const y = clamp(start.y + dy, -start.h / 2, 100 - start.h / 2)
+      if (magnet) {
+        const { lines, ...pulled } = pullToMiddle({ x, y, w: start.w, h: start.h }, rect.width)
+        onLines?.(lines)
+        onChange(pulled)
+      } else onChange({ x, y })
     } else if (d.mode === 'resize') {
       const k = Math.hypot(e.clientX - d.cx, e.clientY - d.cy) / d.dist0
       const scale = Math.max(k, MIN / Math.min(start.w, start.h))
@@ -78,15 +84,15 @@ export default function Transformable({ item, pageRef, pinchRef, tapSelect, edit
       onChange({ w, h, x: centerX - w / 2, y: centerY - h / 2 })
     } else if (d.mode === 'rotate') {
       const turned = ((Math.atan2(e.clientY - d.cy, e.clientX - d.cx) - d.angle0) * 180) / Math.PI
-      let deg = (((start.rot || 0) + turned + 900) % 360) - 180
-      if (Math.abs(deg) < 4) deg = 0
-      onChange({ rot: Math.round(deg) })
+      const deg = (((start.rot || 0) + turned + 900) % 360) - 180
+      onChange({ rot: Math.round(magnet ? pullToQuarter(deg) : deg) })
     }
   }
 
   function end() {
     drag.current = null
     setDragging(false)
+    onLines?.(null)
   }
 
   const handlers = (mode) => ({

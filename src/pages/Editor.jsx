@@ -4,6 +4,7 @@ import BarMenu from '../components/BarMenu.jsx'
 import FeltLogo from '../components/FeltLogo.jsx'
 import Guide from '../components/Guide.jsx'
 import LayerList from '../components/LayerList.jsx'
+import MagnetIcon from '../components/MagnetIcon.jsx'
 import Page from '../components/Page.jsx'
 import PageStrip from '../components/PageStrip.jsx'
 import PanZoom from '../components/PanZoom.jsx'
@@ -41,6 +42,7 @@ export default function Editor() {
   const [copied, setCopied] = useState(false)
   const [pageIdx, setPageIdx] = useState(0)
   const [sel, setSel] = useState(null)
+  const [magnet, setMagnet] = useState(true)
   const [tab, setTab] = useState('template')
   const [saveState, setSaveState] = useState('saved')
   const [stickerTab, setStickerTab] = useState(STICKER_GROUPS[0].key)
@@ -594,6 +596,20 @@ export default function Editor() {
     if (drawer === 'peek') setDrawer('half')
   }
 
+  const magnetButton = (
+    <button
+      type="button"
+      className="magnet-button"
+      aria-pressed={magnet}
+      aria-label="자석"
+      title={magnet ? '자석 끄기' : '자석 켜기 (가운데와 90도에 착 붙어요)'}
+      onClick={() => setMagnet((on) => !on)}
+    >
+      <MagnetIcon off={!magnet} />
+      {!compact && (magnet ? '자석 켜짐' : '자석 꺼짐')}
+    </button>
+  )
+
   const lockedCount = page.items.filter((it) => it.locked).length
 
   const header = (
@@ -646,6 +662,7 @@ export default function Editor() {
         page={page}
         editable
         tapSelect={compact}
+        magnet={magnet}
         selection={sel}
         onSelect={setSel}
         onSlotClick={onSlotClick}
@@ -664,6 +681,7 @@ export default function Editor() {
         <section className="editor__stage">
           <PanZoom resetKey={page.id}>{pageView}</PanZoom>
           <div className="quickbar">
+            {magnetButton}
             {selItem ? (
               <>
                 <button type="button" onClick={() => openSelPanel()}>
@@ -756,6 +774,7 @@ export default function Editor() {
             <button type="button" onClick={() => goToPage(pageIdx - 1)} disabled={pageIdx === 0}>◀ 이전 페이지</button>
             <span className="editor__page-count">{pageCount}</span>
             <button type="button" onClick={() => goToPage(pageIdx + 1)} disabled={pageIdx === book.pages.length - 1}>다음 페이지 ▶</button>
+            {magnetButton}
             {deleteButton}
             {lockedCount > 0 && (
               <button type="button" onClick={unlockAll}>잠긴 것 {lockedCount}개 풀기</button>
