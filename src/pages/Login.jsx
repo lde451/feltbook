@@ -62,62 +62,9 @@ export default function Login() {
           <p className="auth__hint">Google은 카카오톡 안에서 로그인할 수 없어 다른 브라우저로 열립니다.</p>
         )}
         {error && <p className="auth__error">{error}</p>}
-        <EmailLogin />
         <LegalLinks />
       </div>
     </main>
-  )
-}
-
-// For accounts made with an email and password before Google and Kakao. No new ones.
-function EmailLogin() {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-
-  async function submit(e) {
-    e.preventDefault()
-    setBusy(true)
-    setError('')
-    const { error: err } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
-    setBusy(false)
-    if (!err) return
-    setError(
-      err.message === 'Invalid login credentials'
-        ? '이메일이나 비밀번호가 맞지 않습니다.'
-        : `문제가 생겼습니다: ${err.message}`,
-    )
-  }
-
-  return (
-    <details className="auth__email">
-      <summary>전에 이메일로 가입하셨나요?</summary>
-      <form onSubmit={submit}>
-        <input
-          className="auth__input"
-          type="email"
-          placeholder="이메일"
-          autoComplete="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-        <input
-          className="auth__input"
-          type="password"
-          placeholder="비밀번호"
-          autoComplete="current-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
-        {error && <p className="auth__error">{error}</p>}
-        <button className="felt-button stitched auth__submit" disabled={busy || !supabaseReady}>
-          {busy ? '잠시만요…' : '이메일로 로그인'}
-        </button>
-      </form>
-    </details>
   )
 }
 

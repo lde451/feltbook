@@ -3,13 +3,6 @@
 /* Sized from the viewport: the grid track would otherwise grow to the consent table's min-content. */
 .home .auth { width: min(420px, calc(100vw - 48px)); }
 .auth .home__lead { margin-bottom: 8px; }
-.auth__input {
-  font: inherit;
-  padding: 12px 14px;
-  border: 1.5px solid #d8c7ae;
-  border-radius: 12px;
-  background: #fff;
-}
 .auth__submit { margin-top: 6px; }
 .auth__submit:disabled { opacity: 0.6; cursor: default; }
 .auth__switch {
@@ -38,8 +31,6 @@
 .auth__social--google { background: #fff; border-color: #747775; color: #1f1f1f; }
 .auth__social:disabled { opacity: 0.6; cursor: default; }
 .auth__hint { margin: 0; font-size: 0.8rem; line-height: 1.5; color: #7a675c; word-break: keep-all; }
-.auth__email summary { font-size: 0.85rem; color: var(--felt-green); text-decoration: underline; cursor: pointer; }
-.auth__email form { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
 .auth__error { margin: 0; color: var(--felt-red); font-size: 0.9rem; }
 
 /* My books */
