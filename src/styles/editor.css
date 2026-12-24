@@ -21,12 +21,12 @@
   z-index: 2;
 }
 .page__overlay .item__handle { pointer-events: auto; }
+/* Real thread sewn round the edge: one see-through picture as big as the page. */
 .page::after {
   content: '';
   position: absolute;
-  inset: 1.6%;
-  border: 0.35cqw dashed rgba(255, 255, 255, 0.7);
-  border-radius: 1.5%;
+  inset: 0;
+  background: var(--page-stitch) center / 100% 100% no-repeat;
   pointer-events: none;
 }
 
