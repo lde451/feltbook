@@ -58,12 +58,9 @@ export default function Login() {
           <GoogleMark />
           Google로 시작하기
         </button>
-        <p className="auth__hint">
-          {IN_KAKAOTALK
-            ? 'Google은 카카오톡 안에서 로그인할 수 없어 다른 브라우저로 열립니다.'
-            : 'Google 화면에 supabase.co 주소가 보여도 정상입니다.'}
-        </p>
-        <p className="auth__hint">다음에도 같은 버튼으로 들어와야 만든 펠트북이 보입니다.</p>
+        {IN_KAKAOTALK && (
+          <p className="auth__hint">Google은 카카오톡 안에서 로그인할 수 없어 다른 브라우저로 열립니다.</p>
+        )}
         {error && <p className="auth__error">{error}</p>}
         <EmailLogin />
         <LegalLinks />
