@@ -18,10 +18,11 @@ export const STICKERS = {
 
 export const STICKER_KEYS = Object.keys(STICKERS)
 
-// Sections of the sticker panel. Stickers without a group are the original
-// Christmas set.
+// Sections of the sticker panel. Stickers without a group are Christmas
+// ones.
 export const STICKER_GROUPS = [
   { key: 'christmas', name: '크리스마스' },
+  { key: 'shape', name: '모양' },
   { key: 'daily', name: '과일·디저트' },
   { key: 'nature', name: '자연' },
   { key: 'deco', name: '소품' },
