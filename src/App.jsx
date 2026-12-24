@@ -16,7 +16,7 @@ function Home() {
     <main className="felt-bg felt-bg--green home home--intro">
       <section className="felt-card stitched home__card">
         <h1 className="home__title"><FeltLogo /></h1>
-        <p className="home__lead">한 땀 한 땀 꾸미는 우리만의 포토북</p>
+        <p className="home__lead">소중한 추억을 펠트에 담아 보세요</p>
         <Link className="felt-button stitched" to={session ? '/books' : '/login'}>
           펠트북 만들기
         </Link>

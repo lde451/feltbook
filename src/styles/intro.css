@@ -42,6 +42,7 @@
 
 .intro__end { padding: 0 24px 56px; }
 .intro__end h2 { margin: 24px 0 26px; }
+.intro .intro__note { margin: 28px 0 0; line-height: 1.7; text-wrap: balance; }
 .intro__end .legal__links { margin-top: 40px; }
 .intro__end .legal__links, .intro__end .legal__links a { color: #fff; }
 

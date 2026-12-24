@@ -27,7 +27,7 @@ export default function Intro() {
     <div className="intro" id="intro">
       <section className="intro__book">
         <h2>펠트 위에 사진을 붙이고 꾸미는 포토북이에요</h2>
-        <p>연인, 친구, 가족과 보낸 날들을 한{'\u00a0'}권으로 엮어 링크로 보여 주세요.</p>
+        <p>혼자 간직하거나, 다른{'\u00a0'}사람들에게 공유해 보세요.</p>
         <FlipBook pages={SAMPLE_BOOK} mode={phone ? 'single' : 'spread'} />
         <p className="intro__hint">책장을 눌러서 넘겨 보세요</p>
       </section>
@@ -49,6 +49,7 @@ export default function Intro() {
         <Link className="felt-button stitched" to={session ? '/books' : '/login'}>
           펠트북 만들기
         </Link>
+        <p className="intro__hint intro__note">공유 링크는 펠트북을 만든{'\u00a0'}날부터 1년 동안 열려요.<br />펠트북은 지우기 전까지 내 계정에 그대로 남아요.</p>
       </section>
     </div>
   )
@@ -58,7 +59,7 @@ export default function Intro() {
 export function ShareChat() {
   return (
     <div className="intro__chat">
-      <p>선물이야, 열어 봐!</p>
+      <p>내가 만든 거야, 열어 봐!</p>
       <div className="intro__card">
         <Page page={COVER} />
         <span>올해도 고마웠어</span>
