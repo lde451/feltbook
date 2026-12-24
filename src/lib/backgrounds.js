@@ -1,4 +1,6 @@
 import snow from '../assets/patterns/snow.webp'
+import stitchDark from '../assets/patterns/page-stitch.webp'
+import stitchPale from '../assets/patterns/page-stitch-soft.webp'
 
 // The small set of felt colours a page background can use.
 // Each one can have a real felt photo (a Gemini-made texture) in
@@ -47,4 +49,11 @@ export function bgTexture(color) {
 const PATTERN_IMAGES = { snow }
 export function bgPattern(key) {
   return PATTERN_IMAGES[key] ?? null
+}
+
+// See-through picture of the real thread sewn round the edge of a page. The
+// thread is the same on every felt; pale felts get a lighter shadow under it.
+export function bgStitch(color) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16))
+  return 0.3 * r + 0.59 * g + 0.11 * b > 170 ? stitchPale : stitchDark
 }
