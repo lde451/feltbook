@@ -3,6 +3,7 @@ import { pullToMiddle, pullToQuarter } from '../lib/magnet.js'
 
 const MIN = 4
 const STICK = 25 // px from the item's edge to the middle of the rotate handle
+const SLOP = 6 // px the pointer may wander and still count as a tap
 const ABOVE = 15 // px a handle may stick out above the page, where there is room for it
 
 // Wraps a page item so it can be dragged, resized (keeping its ratio) and rotated.
@@ -12,8 +13,10 @@ const ABOVE = 15 // px a handle may stick out above the page, where there is roo
 // fall off the page moves to another corner or side of the item, so it stays reachable.
 // magnet: pull to the page's middle lines and to quarter turns; onLines tells which middle
 // lines hold the item during a drag (null once it ends).
-export default function Transformable({ item, pageRef, pinchRef, tapSelect, editable, selected, magnet, onLines, onSelect, onChange, part = 'body', children }) {
+// onTap gets the element under a tap (not a drag) on the item.
+export default function Transformable({ item, pageRef, pinchRef, tapSelect, editable, selected, magnet, onLines, onSelect, onTap, onChange, part = 'body', children }) {
   const drag = useRef(null)
+  const downAt = useRef(null)
   const [dragging, setDragging] = useState(false)
   const spots = useRef(null) // where the handles sit, kept while one of them is dragged
   const [, setPlaced] = useState(false)
@@ -27,6 +30,7 @@ export default function Transformable({ item, pageRef, pinchRef, tapSelect, edit
   function begin(mode) {
     return (e) => {
       if (!editable) return
+      downAt.current = { x: e.clientX, y: e.clientY }
       // The book itself moves under the finger (PanZoom), so an item is picked by a
       // tap (onClick) and can be dragged from then on.
       if (tapSelect && !selected) return
@@ -95,6 +99,15 @@ export default function Transformable({ item, pageRef, pinchRef, tapSelect, edit
     onLines?.(null)
   }
 
+  function click(e) {
+    if (tapSelect) onSelect()
+    const d = downAt.current
+    if (!onTap || !d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > SLOP) return
+    // The pointer was captured by the item, so the click does not say what was hit inside it.
+    const el = document.elementFromPoint(e.clientX, e.clientY)
+    if (el && e.currentTarget.contains(el)) onTap(el)
+  }
+
   const handlers = (mode) => ({
     onPointerDown: begin(mode),
     onPointerMove: move,
@@ -136,7 +149,7 @@ export default function Transformable({ item, pageRef, pinchRef, tapSelect, edit
       className={`item${editable ? ' item--editable' : ''}${selected ? ' is-selected' : ''}${item.locked ? ' is-locked' : ''}${dragging ? ' is-dragging' : ''}`}
       style={style}
       {...handlers('move')}
-      onClick={editable && tapSelect ? onSelect : undefined}
+      onClick={editable ? click : undefined}
     >
       {children}
     </div>

@@ -295,11 +295,10 @@ export default function Editor() {
     if (compact) setDrawer('peek')
   }
 
-  // Adds the frame and opens the photo picker right away (it must open within the tap).
-  function addPhotoFrame(frame) {
-    const item = newPhotoFrame(frame)
-    addItem(item)
-    pickPhotoFor({ item: item.id, hole: 0 })
+  // A tap on an empty window ("+ 사진") of a placed frame.
+  function onEmptyHoleTap(id, hole) {
+    setSel({ kind: 'item', id, hole })
+    pickPhotoFor({ item: id, hole })
   }
 
   function reorderItem(id, toFront) {
@@ -433,7 +432,7 @@ export default function Editor() {
                 <h3>사진 프레임 (페이지에 놓고 사진을 넣어요)</h3>
                 <div className="frame-grid">
                   {FRAME_KEYS.map((key) => (
-                    <button key={key} type="button" className="frame-thumb" onClick={() => addPhotoFrame(key)}>
+                    <button key={key} type="button" className="frame-thumb" onClick={() => addItem(newPhotoFrame(key))}>
                       <img src={FRAMES[key].src} alt="" />
                       <span className="frame-thumb__name">{FRAMES[key].name}</span>
                     </button>
@@ -654,6 +653,7 @@ export default function Editor() {
         selection={sel}
         onSelect={setSel}
         onSlotClick={onSlotClick}
+        onEmptyHoleTap={onEmptyHoleTap}
         onItemChange={updateItem}
         onCropChange={setCrop}
       />
