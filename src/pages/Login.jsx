@@ -40,7 +40,12 @@ export default function Login() {
     sessionStorage.setItem(RETURN_KEY, JSON.stringify(state ?? null))
     const { error: err } = await supabase.auth.signInWithOAuth({
       provider,
-      options: { redirectTo: `${window.location.origin}/login` },
+      options: {
+        redirectTo: `${window.location.origin}/login`,
+        // Supabase asks Kakao for the email address too, which only business apps may ask for:
+        // Kakao then refuses the login. This replaces its list.
+        ...(provider === 'kakao' && { queryParams: { scope: 'profile_nickname' } }),
+      },
     })
     if (err) setError('로그인 화면을 열지 못했습니다. 잠시 뒤 다시 눌러 주세요.')
   }
