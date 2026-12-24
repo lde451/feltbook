@@ -216,11 +216,14 @@
   font-weight: 400;
   -webkit-text-stroke: var(--font-display-stroke);
   font-size: 1.05rem;
-  padding: 6px 10px;
-  border: 2px dashed rgba(255, 255, 255, 0.6);
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
+  padding: 7px 16px;
+  /* A cream felt name tag: the home card's felt and stitched edge (see patches.css), smaller. */
+  border: 1px solid transparent;
+  border-radius: 15px;
+  border-image: url('/patches/card.webp') 126 / 20px round;
+  background: url('/patches/card-felt.webp') center / 150px;
+  filter: drop-shadow(0 2px 1.5px rgba(0, 0, 0, 0.25));
+  color: var(--felt-ink);
 }
 .editor__save { font-size: 0.85rem; opacity: 0.9; white-space: nowrap; }
 .editor__preview {
@@ -473,7 +476,7 @@
   overflow: hidden;
 }
 .editor--compact .editor__bar { position: relative; z-index: 40; gap: 10px; padding: 8px 10px; }
-.editor--compact .editor__title { font-size: 1rem; padding: 5px 8px; }
+.editor--compact .editor__title { font-size: 1rem; }
 .editor--compact .editor__save { font-size: 0.75rem; }
 .editor.editor--compact .editor__share,
 .editor.editor--compact .editor__preview { padding: 5px 9px; font-size: 0.85rem; }
@@ -499,8 +502,9 @@
 /* The "≡" menu in the phone editor's bar: logo, my books, share, preview, help. */
 .bar-menu { flex: none; }
 .editor .bar-menu__toggle { display: grid; place-items: center; width: 44px; height: 44px; margin: -4px 0 -4px -6px; padding: 0; border: none; background: none; color: #fff; -webkit-tap-highlight-color: transparent; }
-.menu-icon { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
-.help-key .menu-icon { width: 1.2em; height: 1.2em; vertical-align: -0.25em; }
+.menu-icon { display: block; width: 38px; height: 38px; }
+.help-key--menu { background: var(--felt-green); }
+.help-key .menu-icon { display: inline-block; width: 1.5em; height: 1.5em; vertical-align: -0.4em; }
 .bar-menu__away { position: fixed; inset: 0; z-index: 40; }
 .bar-menu__list {
   position: absolute;

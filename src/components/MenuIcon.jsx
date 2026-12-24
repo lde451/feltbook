@@ -1,8 +1,5 @@
-// Three running stitches, for the phone editor's menu button.
+// Three ivory threads for the phone editor's menu button (joined from the photographed
+// stitches in assets/stitch-line.webp). Ivory, so it needs a dark background.
 export default function MenuIcon() {
-  return (
-    <svg className="menu-icon" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M4 6.5h16M4 12h16M4 17.5h16" />
-    </svg>
-  )
+  return <img className="menu-icon" src="/patches/menu.png" alt="" width="112" height="112" />
 }

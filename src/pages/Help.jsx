@@ -16,7 +16,7 @@ import '../styles/story.css'
 
 // Name of a button on the screen, drawn like one so it is easy to spot there.
 export const Key = ({ children }) => <span className="help-key">{children}</span>
-export const MenuKey = () => <span className="help-key" role="img" aria-label="메뉴 버튼"><MenuIcon /></span>
+export const MenuKey = () => <span className="help-key help-key--menu" role="img" aria-label="메뉴 버튼"><MenuIcon /></span>
 // The handles around a picked item, as they look in the editor.
 export const TurnDot = () => <span className="help-dot help-dot--turn" aria-hidden="true" />
 export const SizeDot = () => <span className="help-dot" aria-hidden="true" />
