@@ -958,7 +958,7 @@ function PhotoFramePanel({ item, sel, onSel, onPick, onChange }) {
                 className={i === hole ? 'is-active' : ''}
                 onClick={() => onSel({ ...sel, hole: i })}
               >
-                {i + 1}칸{item.photos?.[i] ? '' : ' (비어 있음)'}
+                {i + 1}번째 칸{item.photos?.[i] ? '' : ' (비어 있음)'}
               </button>
             ))}
           </div>
