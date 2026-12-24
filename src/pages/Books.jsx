@@ -9,7 +9,7 @@ import { clearLocalBooks, loadBook as loadLocalBook, saveBook as saveLocalBook }
 import { dataUrlToBlob } from '../lib/image.js'
 import { supabase } from '../lib/supabase.js'
 import { myBookStats } from '../lib/stats.js'
-import { useAuth } from '../lib/auth.jsx'
+import { accountName, useAuth } from '../lib/auth.jsx'
 import { LegalLinks, LegalNotice } from './Legal.jsx'
 
 export default function Books() {
@@ -106,7 +106,7 @@ export default function Books() {
     <main className="books felt-bg felt-bg--green">
       <header className="books__bar">
         <h1>내 펠트북</h1>
-        <span className="books__who">{session.user.email}</span>
+        <span className="books__who">{accountName(session.user)}</span>
         <Link to="/help" className="books__logout">도움말</Link>
         <button type="button" className="books__logout" onClick={() => supabase.auth.signOut()}>
           로그아웃
@@ -166,13 +166,13 @@ export default function Books() {
           탈퇴하기
         </button>
       </footer>
-      {leaving && <LeaveDialog email={session.user.email} onClose={() => setLeaving(false)} />}
+      {leaving && <LeaveDialog name={accountName(session.user)} onClose={() => setLeaving(false)} />}
     </main>
   )
 }
 
 // Asks once more, then deletes the account with everything in it.
-function LeaveDialog({ email, onClose }) {
+function LeaveDialog({ name, onClose }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   useEffect(() => {
@@ -204,7 +204,7 @@ function LeaveDialog({ email, onClose }) {
           <button type="button" className="chooser__close" onClick={onClose} disabled={busy} aria-label="닫기">✕</button>
         </header>
         <p>
-          <strong>{email}</strong> 계정과 모든 펠트북, 올린 사진이 바로 지워지고 되살릴 수 없습니다. 보낸 공유 링크도 더 이상
+          <strong>{name}</strong> 계정과 모든 펠트북, 올린 사진이 바로 지워지고 되살릴 수 없습니다. 보낸 공유 링크도 더 이상
           열리지 않습니다.
         </p>
         <p>간직하고 싶은 페이지는 먼저 펠트북의 "보기"에서 "스토리 저장"으로 저장해 주세요.</p>

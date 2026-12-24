@@ -3,13 +3,6 @@
 /* Sized from the viewport: the grid track would otherwise grow to the consent table's min-content. */
 .home .auth { width: min(420px, calc(100vw - 48px)); }
 .auth .home__lead { margin-bottom: 8px; }
-.auth__input {
-  font: inherit;
-  padding: 12px 14px;
-  border: 1.5px solid #d8c7ae;
-  border-radius: 12px;
-  background: #fff;
-}
 .auth__submit { margin-top: 6px; }
 .auth__submit:disabled { opacity: 0.6; cursor: default; }
 .auth__switch {
@@ -21,6 +14,22 @@
   text-decoration: underline;
   cursor: pointer;
 }
+.auth__social {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  font: 500 1rem system-ui, sans-serif;
+  border-radius: 12px;
+  border: 1.5px solid transparent;
+  cursor: pointer;
+}
+/* Colours, marks, wording and a plain system font follow Kakao's and Google's button rules. */
+.auth__social--kakao { background: #fee500; color: rgba(0, 0, 0, 0.85); }
+.auth__social--google { background: #fff; border-color: #747775; color: #1f1f1f; }
+.auth__social:disabled { opacity: 0.6; cursor: default; }
+.auth__hint { margin: 0; font-size: 0.8rem; line-height: 1.5; color: #7a675c; word-break: keep-all; }
 .auth__error { margin: 0; color: var(--felt-red); font-size: 0.9rem; }
 
 /* My books */

@@ -3,7 +3,7 @@ import { memo, useId } from 'react'
 // Stickers. Each draws in a 100×100 box; `color` is the main colour the
 // user picks. The felt stickers live in feltStickers.jsx, the plastic sewing
 // buttons in buttons.jsx and the felt letters in letters.jsx.
-import { CHRISTMAS_A, CHRISTMAS_B, EXTRA_STICKERS, STITCH_STICKERS } from './feltStickers.jsx'
+import { CHRISTMAS_A, CHRISTMAS_B, EXTRA_STICKERS, SHADES, STITCH_STICKERS } from './feltStickers.jsx'
 import { BUTTONS } from './buttons.jsx'
 import { LETTER_STICKERS } from './letters.jsx'
 
@@ -18,10 +18,11 @@ export const STICKERS = {
 
 export const STICKER_KEYS = Object.keys(STICKERS)
 
-// Sections of the sticker panel. Stickers without a group are the original
-// Christmas set.
+// Sections of the sticker panel. Stickers without a group are Christmas
+// ones.
 export const STICKER_GROUPS = [
   { key: 'christmas', name: '크리스마스' },
+  { key: 'shape', name: '모양' },
   { key: 'daily', name: '과일·디저트' },
   { key: 'nature', name: '자연' },
   { key: 'deco', name: '소품' },
@@ -31,6 +32,12 @@ export const STICKER_GROUPS = [
   { key: 'button', name: '단추' },
 ]
 export const stickerGroup = (kind) => STICKERS[kind].group ?? 'christmas'
+// The kinds that are the same shape in other colours (undefined for most stickers).
+// A colour is picked by changing the item's kind, so saved items keep their look.
+export const shadesOf = (kind) => SHADES.find((kinds) => kinds.includes(kind))
+// What the sticker panel offers: one sticker for each shape.
+export const panelStickers = (group) =>
+  STICKER_KEYS.filter((k) => stickerGroup(k) === group && !STICKERS[k].hidden && (shadesOf(k)?.[0] ?? k) === k)
 // Christmas stickers always keep their own colours (they're drawn from photos).
 export const fixedColor = (kind) => !!STICKERS[kind] && (stickerGroup(kind) === 'christmas' || !!STICKERS[kind].photo)
 
