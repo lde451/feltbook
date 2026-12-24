@@ -7,7 +7,7 @@ const STEPS = [
   {
     title: '사진을 넣어요',
     picture: <Still page={PLAIN_PAGE} />,
-    text: <><Key>사진</Key> 탭에서 틀을 고르면 바로 사진을 넣을 수 있어요.</>,
+    text: <><Key>사진</Key> 탭에서 프레임을 고르면 바로 사진을 넣을 수 있어요.</>,
   },
   {
     title: '펠트로 꾸며요',
@@ -25,7 +25,7 @@ const STEPS = [
     text: <>자석이 켜져 있으면 한가운데와 90도마다 착 붙어요. 자유롭게 놓고 싶으면 페이지 아래 <MagnetKey /> 버튼을 눌러 끄세요.</>,
   },
   {
-    title: '링크로 선물해요',
+    title: '링크로 공유해요',
     picture: <ShareChat />,
     text: <>다 꾸몄다면 위쪽 <Key>공유 링크</Key>를 눌러 링크를 복사해 보내세요. 저장은 자동으로 돼요.</>,
     compactText: <>다 꾸몄다면 위쪽 <MenuKey />에서 <Key>공유</Key>를 눌러 링크를 복사해 보내세요. 저장은 자동으로 돼요.</>,

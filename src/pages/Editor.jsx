@@ -341,7 +341,7 @@ export default function Editor() {
     <div className="panel-box panel-box--selected">
       {sel.kind === 'slot' && (
         <>
-          <h3>사진 틀</h3>
+          <h3>사진 프레임</h3>
           <div className="row">
             <button type="button" onClick={() => pickPhoto(sel.index)}>
               {page.photos[sel.index] ? '사진 바꾸기' : '사진 넣기'}
@@ -430,7 +430,7 @@ export default function Editor() {
 
             {tab === 'photo' && (
               <>
-                <h3>사진 틀 (페이지에 놓고 사진을 넣어요)</h3>
+                <h3>사진 프레임 (페이지에 놓고 사진을 넣어요)</h3>
                 <div className="frame-grid">
                   {FRAME_KEYS.map((key) => (
                     <button key={key} type="button" className="frame-thumb" onClick={() => addPhotoFrame(key)}>
@@ -723,7 +723,7 @@ export default function Editor() {
           </div>
           {showSel ? (
             <div className="drawer__selhead">
-              <strong>{sel.kind === 'slot' ? '사진 틀' : selItem?.type === 'label' ? '글씨 라벨' : selItem?.type === 'photo' ? FRAMES[selItem.frame]?.name : STICKERS[selItem?.kind]?.name}</strong>
+              <strong>{sel.kind === 'slot' ? '사진 프레임' : selItem?.type === 'label' ? '글씨 라벨' : selItem?.type === 'photo' ? FRAMES[selItem.frame]?.name : STICKERS[selItem?.kind]?.name}</strong>
               <button type="button" onClick={() => setDrawerView('tabs')}>완료</button>
             </div>
           ) : (
@@ -949,7 +949,7 @@ function PhotoFramePanel({ item, sel, onSel, onPick, onChange }) {
     <>
       {holes.length > 1 && (
         <>
-          <p className="crop-controls__hint">틀에서 칸을 누르거나 아래에서 고르세요.</p>
+          <p className="crop-controls__hint">프레임에서 칸을 누르거나 아래에서 고르세요.</p>
           <div className="row">
             {holes.map((_, i) => (
               <button

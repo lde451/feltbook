@@ -42,7 +42,7 @@ export const LAYOUTS = {
     ],
   },
   fourcut: {
-    name: '세로 네컷 + 원형',
+    name: '세로 4컷 + 원형',
     slots: [
       { x: 8, y: 5, w: 30, h: 22, shape: 'rect', frame: FRAME.pink },
       { x: 8, y: 28, w: 30, h: 22, shape: 'rect', frame: FRAME.pink },

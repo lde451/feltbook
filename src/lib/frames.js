@@ -92,7 +92,7 @@ import circleLightYellowMask from '../assets/frames/circle-lightyellow-mask.png'
 export const FRAMES = {
   polaroid: { name: '폴라로이드', src: polaroid, w: 632, h: 769, holes: [{ x: 42, y: 46, w: 547, h: 560 }] },
   'fourcut-white': {
-    name: '네컷 하양',
+    name: '4컷 하양',
     src: fourcutWhite,
     w: 420,
     h: 1187,
@@ -108,7 +108,7 @@ export const FRAMES = {
 // Picture from Gemini, green removed, recoloured to #d2eefc and light evened out
 // top to bottom.
 FRAMES['fourcut-sky'] = {
-  name: '네컷 연하늘',
+  name: '4컷 연하늘',
   src: fourcutSky,
   w: 420,
   h: 1187,
@@ -123,7 +123,7 @@ FRAMES['fourcut-sky'] = {
 // Picture from Gemini (recoloured from 연하늘 there), green removed, light evened out,
 // colour brightened to #d6336c.
 FRAMES['fourcut-pink'] = {
-  name: '네컷 진분홍',
+  name: '4컷 진분홍',
   src: fourcutPink,
   w: 424,
   h: 1191,
@@ -137,7 +137,7 @@ FRAMES['fourcut-pink'] = {
 
 // Picture from Gemini (recoloured from 연하늘 there), green removed, light evened out.
 FRAMES['fourcut-black'] = {
-  name: '네컷 검정',
+  name: '4컷 검정',
   src: fourcutBlack,
   w: 421,
   h: 1188,
@@ -149,7 +149,7 @@ FRAMES['fourcut-black'] = {
   ],
 }
 FRAMES['fourcut-navy'] = {
-  name: '네컷 네이비',
+  name: '4컷 네이비',
   src: fourcutNavy,
   w: 421,
   h: 1188,
@@ -161,7 +161,7 @@ FRAMES['fourcut-navy'] = {
   ],
 }
 FRAMES['fourcut-lightpink'] = {
-  name: '네컷 연핑크',
+  name: '4컷 연핑크',
   src: fourcutLightPink,
   w: 465,
   h: 1199,
@@ -173,7 +173,7 @@ FRAMES['fourcut-lightpink'] = {
   ],
 }
 FRAMES['fourcut-lightyellow'] = {
-  name: '네컷 연노랑',
+  name: '4컷 연노랑',
   src: fourcutLightYellow,
   w: 465,
   h: 1199,
