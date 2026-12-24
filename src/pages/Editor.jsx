@@ -9,7 +9,7 @@ import Page from '../components/Page.jsx'
 import PageStrip from '../components/PageStrip.jsx'
 import PanZoom from '../components/PanZoom.jsx'
 import { DEFAULT_CROP, MAX_ZOOM } from '../components/Slot.jsx'
-import Sticker, { STICKER_GROUPS, STICKERS, STICKER_KEYS, fixedColor, stickerGroup } from '../components/Sticker.jsx'
+import Sticker, { STICKER_GROUPS, STICKERS, fixedColor, panelStickers, shadesOf } from '../components/Sticker.jsx'
 import { LABEL_COLORS, labelColor as toLabelColor } from '../lib/labels.js'
 import { LAYOUTS } from '../lib/layouts.js'
 import { FRAMES, FRAME_KEYS } from '../lib/frames.js'
@@ -146,6 +146,7 @@ export default function Editor() {
 
   const page = book.pages[pageIdx]
   const selItem = sel?.kind === 'item' ? page.items.find((it) => it.id === sel.id) : null
+  const shades = selItem && shadesOf(selItem.kind)
 
   function goToPage(i) {
     setPageIdx(i)
@@ -382,6 +383,13 @@ export default function Editor() {
               onChange={(color) => updateItem(selItem.id, { color })}
             />
           )}
+          {shades && (
+            <ColorPicker
+              colors={shades.map((k) => STICKERS[k].color)}
+              value={STICKERS[selItem.kind].color}
+              onChange={(color) => updateItem(selItem.id, { kind: shades.find((k) => STICKERS[k].color === color), color })}
+            />
+          )}
           {STICKERS[selItem.kind]?.patterns && (
             <>
               <h3>무늬</h3>
@@ -479,7 +487,7 @@ export default function Editor() {
             ))}
           </div>
           <div className={`sticker-grid${stickerTab === 'letters' ? ' sticker-grid--letters' : ''}`}>
-            {STICKER_KEYS.filter((k) => stickerGroup(k) === stickerTab).map((k) => (
+            {panelStickers(stickerTab).map((k) => (
               <button
                 key={k}
                 type="button"
@@ -673,7 +681,7 @@ export default function Editor() {
             {selItem ? (
               <>
                 <button type="button" onClick={() => openSelPanel()}>
-                  {selItem.type === 'photo' ? '사진' : fixedColor(selItem.kind) && selItem.type !== 'label' ? '꾸미기' : '색·꾸미기'}
+                  {selItem.type === 'photo' ? '사진' : fixedColor(selItem.kind) && !shades && selItem.type !== 'label' ? '꾸미기' : '색·꾸미기'}
                 </button>
                 <button type="button" onClick={() => reorderItem(selItem.id, true)}>맨 앞</button>
                 <button type="button" onClick={() => reorderItem(selItem.id, false)}>맨 뒤</button>

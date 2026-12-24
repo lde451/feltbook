@@ -409,101 +409,101 @@ export const CHRISTMAS_A = {
   star: {
     name: '별',
     group: 'shape',
-    color: PHOTO_STICKERS.star.main,
+    color: '#eca21c',
     ...gemini('star'),
   },
   starYellow: {
-    name: '노란 별',
+    name: '별',
     group: 'shape',
     color: '#ecd12f',
     ...gemini('starYellow'),
   },
   cometWhite: {
-    name: '하얀 꼬리별',
+    name: '꼬리별',
     group: 'shape',
     color: '#eef0ea',
     ...turning('cometWhite'),
   },
   cometBlack: {
-    name: '검은 꼬리별',
+    name: '꼬리별',
     group: 'shape',
     color: '#1c1c1e',
     ...turning('cometBlack'),
   },
   cometYellow: {
-    name: '노란 꼬리별',
+    name: '꼬리별',
     group: 'shape',
     color: '#ecd12f',
     ...turning('cometYellow'),
   },
   chunkyStar: {
-    name: '빨간 별',
+    name: '민무늬 별',
     group: 'shape',
     color: '#d01722',
     ...turning('chunkyStar'),
   },
   chunkyStarWhite: {
-    name: '하얀 별',
+    name: '민무늬 별',
     group: 'shape',
     color: '#eef0ea',
     ...turning('chunkyStarWhite'),
   },
   chunkyStarBlack: {
-    name: '검은 별',
+    name: '민무늬 별',
     group: 'shape',
     color: '#1c1c1e',
     ...turning('chunkyStarBlack'),
   },
   chunkyStarYellow: {
-    name: '레몬색 별',
+    name: '민무늬 별',
     group: 'shape',
     color: '#ead13a',
     ...turning('chunkyStarYellow'),
   },
   burstStar: {
-    name: '초록 뾰족별',
+    name: '뾰족별',
     group: 'shape',
     color: '#76b42a',
     ...turning('burstStar'),
   },
   burstStarWhite: {
-    name: '하얀 뾰족별',
+    name: '뾰족별',
     group: 'shape',
     color: '#eef0ea',
     ...turning('burstStarWhite'),
   },
   burstStarBlack: {
-    name: '검은 뾰족별',
+    name: '뾰족별',
     group: 'shape',
     color: '#1c1c1e',
     ...turning('burstStarBlack'),
   },
   burstStarPink: {
-    name: '분홍 뾰족별',
+    name: '뾰족별',
     group: 'shape',
     color: '#de8da6',
     ...turning('burstStarPink'),
   },
   swirl: {
-    name: '하늘색 소용돌이',
+    name: '소용돌이',
     group: 'shape',
     color: '#92c9df',
     ...turning('swirl'),
   },
   swirlWhite: {
-    name: '하얀 소용돌이',
+    name: '소용돌이',
     group: 'shape',
     color: '#eef0ea',
     ...turning('swirlWhite'),
   },
   swirlBlack: {
-    name: '검은 소용돌이',
+    name: '소용돌이',
     group: 'shape',
     color: '#1c1c1e',
     ...turning('swirlBlack'),
   },
   swirlRed: {
-    name: '빨간 소용돌이',
+    name: '소용돌이',
     group: 'shape',
     color: '#b51922',
     ...turning('swirlRed'),
@@ -746,9 +746,9 @@ export const EXTRA_STICKERS = {
 // Shapes sewn in thread only, without felt (Gemini photos, project files
 // stickers/embroidery/v1/), each in three thread colours.
 const THREADS = [
-  { key: 'Cream', name: '크림', color: '#e9e1d0' },
-  { key: 'Red', name: '빨강', color: '#d8403c' },
-  { key: 'Navy', name: '남색', color: '#3f4f80' },
+  { key: 'Cream', color: '#e9e1d0' },
+  { key: 'Red', color: '#d8403c' },
+  { key: 'Navy', color: '#3f4f80' },
 ]
 const STITCHED = [
   ['Sparkle', '섬광'],
@@ -762,7 +762,18 @@ export const STITCH_STICKERS = Object.fromEntries(
   THREADS.flatMap((t) =>
     STITCHED.map(([shape, name]) => {
       const key = `stitch${shape}${t.key}`
-      return [key, { name: `${t.name} 스티치 ${name}`, group: 'stitch', color: t.color, ...gemini(key) }]
+      return [key, { name: `스티치 ${name}`, group: 'stitch', color: t.color, ...gemini(key) }]
     }),
   ),
 )
+
+// One shape in several colours, each its own picture. The panel shows the first
+// of each row; the others are picked as its colours.
+export const SHADES = [
+  ['starYellow', 'star'],
+  ['cometWhite', 'cometBlack', 'cometYellow'],
+  ['chunkyStar', 'chunkyStarWhite', 'chunkyStarBlack', 'chunkyStarYellow'],
+  ['burstStar', 'burstStarWhite', 'burstStarBlack', 'burstStarPink'],
+  ['swirl', 'swirlWhite', 'swirlBlack', 'swirlRed'],
+  ...STITCHED.map(([shape]) => THREADS.map((t) => `stitch${shape}${t.key}`)),
+]
