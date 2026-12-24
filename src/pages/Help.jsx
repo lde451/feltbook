@@ -287,7 +287,10 @@ export default function Help() {
   return (
     <main className="help felt-bg felt-bg--green">
       <header className="help__head">
-        <Link to={session ? '/books' : '/'}>{session ? '내 펠트북으로' : '펠트북 처음으로'}</Link>
+        <Link className="help__back" to={session ? '/books' : '/'}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4.5M11 5l-7 7 7 7" /></svg>
+          {session ? '내 펠트북으로' : '펠트북 처음으로'}
+        </Link>
         <h1>펠트북 사용법</h1>
       </header>
       <div className="help__body">
