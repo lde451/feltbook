@@ -26,7 +26,7 @@ export default function Intro() {
   return (
     <div className="intro" id="intro">
       <section className="intro__book">
-        <h2>펠트 위에 사진을 붙이고 꾸미는 포토북이에요</h2>
+        <h2>사진을 붙이고 펠트로 꾸미는 포토북이에요</h2>
         <p>혼자 간직하거나, 다른{'\u00a0'}사람들에게 공유해 보세요.</p>
         <FlipBook pages={SAMPLE_BOOK} mode={phone ? 'single' : 'spread'} />
         <p className="intro__hint">책장을 눌러서 넘겨 보세요</p>
