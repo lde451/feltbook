@@ -356,6 +356,7 @@ export function Privacy() {
       </p>
       <ul>
         <li>로그인 유지를 위한 토큰(localStorage): 로그아웃할 때까지</li>
+        <li>로그아웃했다는 표시(localStorage, 다음 로그인 때 계정을 고를 수 있게 하는 용도): 다시 로그인할 때까지</li>
         <li>로그인한 뒤 돌아갈 화면(sessionStorage): 로그인이 끝나거나 탭을 닫을 때까지</li>
         <li>공유 펠트북에 좋아요를 눌렀는지 표시(sessionStorage): 탭을 닫을 때까지</li>
         <li>로그인 기능이 생기기 전에 이 기기에서 만든 펠트북(IndexedDB): 사이트 데이터를 지우거나 탈퇴할 때까지</li>
