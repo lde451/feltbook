@@ -34,6 +34,19 @@ import printLightYellow from '../assets/frames/print-lightyellow.webp'
 import filmNavy from '../assets/frames/film-navy.webp'
 import filmLightPink from '../assets/frames/film-lightpink.webp'
 import filmLightYellow from '../assets/frames/film-lightyellow.webp'
+import squareSky from '../assets/frames/square-sky.webp'
+import squareWhite from '../assets/frames/square-white.webp'
+import squarePink from '../assets/frames/square-pink.webp'
+import squareBlack from '../assets/frames/square-black.webp'
+import squareNavy from '../assets/frames/square-navy.webp'
+import squareLightPink from '../assets/frames/square-lightpink.webp'
+import squareLightYellow from '../assets/frames/square-lightyellow.webp'
+import portraitSky from '../assets/frames/portrait-sky.webp'
+import portraitWhite from '../assets/frames/portrait-white.webp'
+import portraitLightYellow from '../assets/frames/portrait-lightyellow.webp'
+import landscapeSky from '../assets/frames/landscape-sky.webp'
+import landscapeWhite from '../assets/frames/landscape-white.webp'
+import landscapeLightYellow from '../assets/frames/landscape-lightyellow.webp'
 import heartSky from '../assets/frames/heart-sky.webp'
 import heartSkyMask from '../assets/frames/heart-sky-mask.png'
 import heartWhite from '../assets/frames/heart-white.webp'
@@ -544,6 +557,123 @@ FRAMES['circle-lightyellow'] = {
   h: 686,
   holes: [
     { x: 78, y: 71, w: 528, h: 535, mask: circleLightYellowMask },
+  ],
+}
+FRAMES['square-sky'] = {
+  name: '정사각 연하늘',
+  src: squareSky,
+  w: 685,
+  h: 686,
+  holes: [
+    { x: 79, y: 79, w: 525, h: 527 },
+  ],
+}
+FRAMES['square-white'] = {
+  name: '정사각 하양',
+  src: squareWhite,
+  w: 685,
+  h: 688,
+  holes: [
+    { x: 80, y: 81, w: 524, h: 526 },
+  ],
+}
+FRAMES['square-pink'] = {
+  name: '정사각 진분홍',
+  src: squarePink,
+  w: 688,
+  h: 689,
+  holes: [
+    { x: 82, y: 82, w: 523, h: 525 },
+  ],
+}
+FRAMES['square-black'] = {
+  name: '정사각 검정',
+  src: squareBlack,
+  w: 685,
+  h: 687,
+  holes: [
+    { x: 81, y: 81, w: 524, h: 526 },
+  ],
+}
+FRAMES['square-navy'] = {
+  name: '정사각 네이비',
+  src: squareNavy,
+  w: 685,
+  h: 687,
+  holes: [
+    { x: 81, y: 81, w: 524, h: 526 },
+  ],
+}
+FRAMES['square-lightpink'] = {
+  name: '정사각 연핑크',
+  src: squareLightPink,
+  w: 685,
+  h: 688,
+  holes: [
+    { x: 81, y: 81, w: 524, h: 526 },
+  ],
+}
+FRAMES['square-lightyellow'] = {
+  name: '정사각 연노랑',
+  src: squareLightYellow,
+  w: 686,
+  h: 688,
+  holes: [
+    { x: 81, y: 81, w: 524, h: 526 },
+  ],
+}
+FRAMES['portrait-sky'] = {
+  name: '세로 3:4 연하늘',
+  src: portraitSky,
+  w: 685,
+  h: 842,
+  holes: [
+    { x: 80, y: 80, w: 525, h: 682 },
+  ],
+}
+FRAMES['portrait-white'] = {
+  name: '세로 3:4 하양',
+  src: portraitWhite,
+  w: 685,
+  h: 842,
+  holes: [
+    { x: 81, y: 80, w: 524, h: 682 },
+  ],
+}
+FRAMES['portrait-lightyellow'] = {
+  name: '세로 3:4 연노랑',
+  src: portraitLightYellow,
+  w: 685,
+  h: 843,
+  holes: [
+    { x: 81, y: 81, w: 524, h: 681 },
+  ],
+}
+FRAMES['landscape-sky'] = {
+  name: '가로 4:3 연하늘',
+  src: landscapeSky,
+  w: 842,
+  h: 685,
+  holes: [
+    { x: 80, y: 80, w: 682, h: 525 },
+  ],
+}
+FRAMES['landscape-white'] = {
+  name: '가로 4:3 하양',
+  src: landscapeWhite,
+  w: 842,
+  h: 685,
+  holes: [
+    { x: 80, y: 80, w: 682, h: 524 },
+  ],
+}
+FRAMES['landscape-lightyellow'] = {
+  name: '가로 4:3 연노랑',
+  src: landscapeLightYellow,
+  w: 843,
+  h: 685,
+  holes: [
+    { x: 81, y: 80, w: 681, h: 524 },
   ],
 }
 
