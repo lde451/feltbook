@@ -26,6 +26,7 @@ const TABS = [
   { key: 'sticker', name: '스티커' },
   { key: 'text', name: '글씨' },
   { key: 'layers', name: '레이어' },
+  { key: 'pages', name: '페이지' },
 ]
 
 export default function Editor() {
@@ -120,6 +121,7 @@ export default function Editor() {
   // Phones and portrait tablets get the page on top and the tools in a drawer
   // that slides up from the bottom (peek = tab bar only, half, full).
   const compact = useMediaQuery('(max-width: 820px)')
+  const touch = useMediaQuery('(pointer: coarse)')
   const [drawer, setDrawer] = useState('peek')
   const [drawerView, setDrawerView] = useState('tabs') // 'tabs' or 'sel' (options of the selection)
   const [drawerDrag, setDrawerDrag] = useState(null) // live height in px while the grip is dragged
@@ -408,6 +410,10 @@ export default function Editor() {
     </div>
   )
 
+  const deleteButton = (
+    <button type="button" onClick={deletePage} disabled={book.pages.length <= 1}>페이지 지우기</button>
+  )
+
   const tabPanel = (
     <div className="panel-box">
       {tab === 'template' && (
@@ -496,6 +502,21 @@ export default function Editor() {
         />
       )}
 
+      {tab === 'pages' && (
+        <>
+          <p className="pages-hint">{touch ? '꾹 눌러서 끌면 순서가 바뀌어요' : '페이지를 끌면 순서가 바뀌어요'}</p>
+          <PageStrip
+            className={compact ? 'drawer__pages' : 'panel-pages'}
+            pages={book.pages}
+            pageIdx={pageIdx}
+            onOpen={goToPage}
+            onMove={movePage}
+            onAdd={addPage}
+          />
+          {compact && <div className="editor__page-tools">{deleteButton}</div>}
+        </>
+      )}
+
       {tab === 'text' && (
         <>
           <h3>라벨에 쓸 글</h3>
@@ -518,10 +539,6 @@ export default function Editor() {
         </>
       )}
     </div>
-  )
-
-  const pageStrip = (className) => (
-    <PageStrip className={className} pages={book.pages} pageIdx={pageIdx} onOpen={goToPage} onMove={movePage} onAdd={addPage} />
   )
 
   const drawerHeight =
@@ -639,10 +656,6 @@ export default function Editor() {
   )
 
   const pageCount = `${pageIdx === 0 ? '표지' : `${pageIdx}쪽`} · ${pageIdx + 1} / ${book.pages.length}`
-  const deleteButton = (
-    <button type="button" onClick={deletePage} disabled={book.pages.length <= 1}>페이지 지우기</button>
-  )
-
   if (compact) {
     const showSel = drawerView === 'sel' && selPanel
     return (
@@ -709,7 +722,7 @@ export default function Editor() {
             </div>
           ) : (
             <nav className="tabs drawer__tabs">
-              {[...TABS, { key: 'pages', name: '페이지' }].map((t) => (
+              {TABS.map((t) => (
                 <button
                   key={t.key}
                   type="button"
@@ -722,17 +735,7 @@ export default function Editor() {
             </nav>
           )}
           <div className="drawer__body">
-            {showSel
-              ? selPanel
-              : tab === 'pages'
-                ? (
-                  <div className="panel-box">
-                    <p className="pages-hint">꾹 눌러서 끌면 순서가 바뀌어요</p>
-                    {pageStrip('drawer__pages')}
-                    <div className="editor__page-tools">{deleteButton}</div>
-                  </div>
-                  )
-                : tabPanel}
+            {showSel ? selPanel : tabPanel}
           </div>
         </div>
 
@@ -779,11 +782,6 @@ export default function Editor() {
           {tabPanel}
         </aside>
       </div>
-
-      <footer className="editor__footer">
-        <p className="pages-hint">페이지를 끌면 순서가 바뀌어요</p>
-        {pageStrip('editor__pages')}
-      </footer>
 
       <input ref={fileRef} type="file" accept="image/*" hidden onChange={onFile} />
       {guide && <Guide onClose={closeGuide} />}

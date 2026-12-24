@@ -3,22 +3,25 @@ import Page from './Page.jsx'
 
 const HOLD = 350 // ms a finger rests on a page before it can be dragged; a quicker swipe scrolls the list
 const SLOP = 6 // px a pointer may wander and still count as a tap
-const EDGE = 44 // px from either end of the list where a dragged page scrolls it
+const EDGE = 44 // px from an edge of the list where a dragged page scrolls it
 
-// All pages of the book in a row: tap one to open it, drag one to change its place.
+// All pages of the book, in a row or a grid (className decides): tap one to open it, drag one to change its place.
 export default function PageStrip({ className, pages, pageIdx, onOpen, onMove, onAdd }) {
   const strip = useRef(null)
-  const press = useRef(null) // the pointer that is down: { id, from, x0, x, scroll0, step, timer, on, moved }
+  const press = useRef(null) // the pointer that is down: { id, from, x0, y0, x, y, left0, top0, spots, timer, on, moved }
   const dragged = useRef(false) // the click that ends a drag must not open the page
-  const [drag, setDrag] = useState(null) // { from, to, dx }
+  const [drag, setDrag] = useState(null) // { from, to, dx, dy }
 
   // Keep the open page in sight when it is changed from outside the list.
   useLayoutEffect(() => {
     const box = strip.current
     const thumb = box.children[pageIdx]
     const left = thumb.offsetLeft - box.offsetLeft
+    const top = thumb.offsetTop - box.offsetTop
     if (left < box.scrollLeft) box.scrollLeft = left - EDGE
     else if (left + thumb.offsetWidth > box.scrollLeft + box.clientWidth) box.scrollLeft = left + thumb.offsetWidth + EDGE - box.clientWidth
+    if (top < box.scrollTop) box.scrollTop = top - EDGE
+    else if (top + thumb.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = top + thumb.offsetHeight + EDGE - box.clientHeight
   }, [pageIdx])
 
   // Once a page is picked up, the finger moves it instead of scrolling the list.
@@ -36,12 +39,13 @@ export default function PageStrip({ className, pages, pageIdx, onOpen, onMove, o
     if (!dragging) return
     let frame = requestAnimationFrame(function scroll() {
       const box = strip.current
-      const { left, right } = box.getBoundingClientRect()
-      const { x } = press.current
-      const by = x < left + EDGE ? -6 : x > right - EDGE ? 6 : 0
-      const before = box.scrollLeft
-      if (by) box.scrollLeft += by
-      if (box.scrollLeft !== before) follow()
+      const { left, right, top, bottom } = box.getBoundingClientRect()
+      const { x, y } = press.current
+      const by = (at, start, end) => (at < start + EDGE ? -6 : at > end - EDGE ? 6 : 0)
+      const before = [box.scrollLeft, box.scrollTop]
+      box.scrollLeft += by(x, left, right)
+      box.scrollTop += by(y, top, bottom)
+      if (box.scrollLeft !== before[0] || box.scrollTop !== before[1]) follow()
       frame = requestAnimationFrame(scroll)
     })
     return () => cancelAnimationFrame(frame)
@@ -49,11 +53,18 @@ export default function PageStrip({ className, pages, pageIdx, onOpen, onMove, o
 
   useEffect(() => () => clearTimeout(press.current?.timer), [])
 
+  // Moves the picked-up page with the pointer, within the list, and finds the place nearest to it.
   function follow() {
-    const p = press.current
-    const dx = p.x - p.x0 + strip.current.scrollLeft - p.scroll0
-    const to = Math.min(pages.length - 1, Math.max(0, p.from + Math.round(dx / p.step)))
-    setDrag({ from: p.from, to, dx })
+    const { from, x, y, x0, y0, left0, top0, spots } = press.current
+    const home = spots[from]
+    const within = (d, axis) => {
+      const all = spots.map((s) => s[axis])
+      return Math.min(Math.max(...all), Math.max(Math.min(...all), home[axis] + d)) - home[axis]
+    }
+    const dx = within(x - x0 + strip.current.scrollLeft - left0, 'x')
+    const dy = within(y - y0 + strip.current.scrollTop - top0, 'y')
+    const far = spots.map((s) => Math.hypot(home.x + dx - s.x, home.y + dy - s.y))
+    setDrag({ from, to: far.indexOf(Math.min(...far)), dx, dy })
   }
 
   function pickUp() {
@@ -71,8 +82,11 @@ export default function PageStrip({ className, pages, pageIdx, onOpen, onMove, o
       from,
       x0: e.clientX,
       x: e.clientX,
-      scroll0: box.scrollLeft,
-      step: box.children[1].offsetLeft - box.children[0].offsetLeft,
+      y0: e.clientY,
+      y: e.clientY,
+      left0: box.scrollLeft,
+      top0: box.scrollTop,
+      spots: pages.map((_, i) => ({ x: box.children[i].offsetLeft, y: box.children[i].offsetTop })),
       timer: e.pointerType === 'mouse' ? undefined : setTimeout(pickUp, HOLD),
     }
   }
@@ -81,7 +95,8 @@ export default function PageStrip({ className, pages, pageIdx, onOpen, onMove, o
     const p = press.current
     if (p?.id !== e.pointerId) return
     p.x = e.clientX
-    if (Math.abs(p.x - p.x0) > SLOP) p.moved = true
+    p.y = e.clientY
+    if (Math.hypot(p.x - p.x0, p.y - p.y0) > SLOP) p.moved = true
     if (p.on) follow()
     else if (p.moved) {
       if (e.pointerType === 'mouse') pickUp()
@@ -109,11 +124,12 @@ export default function PageStrip({ className, pages, pageIdx, onOpen, onMove, o
   // The dragged page follows the pointer; the pages it passes step aside.
   function offset(i) {
     if (!drag) return undefined
-    const { from, to, dx } = drag
-    if (i === from) return `translateX(${dx}px)`
-    if (i > from && i <= to) return `translateX(${-press.current.step}px)`
-    if (i < from && i >= to) return `translateX(${press.current.step}px)`
-    return undefined
+    const { from, to, dx, dy } = drag
+    if (i === from) return `translate(${dx}px, ${dy}px)`
+    const next = i > from && i <= to ? i - 1 : i < from && i >= to ? i + 1 : i
+    if (next === i) return undefined
+    const { spots } = press.current
+    return `translate(${spots[next].x - spots[i].x}px, ${spots[next].y - spots[i].y}px)`
   }
 
   return (

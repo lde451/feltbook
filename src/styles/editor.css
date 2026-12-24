@@ -250,7 +250,7 @@
   gap: 12px;
 }
 .editor__page-wrap {
-  width: min(100%, calc(100dvh - 320px));
+  width: min(100%, calc(100dvh - 250px));
   min-width: 280px;
   padding-top: 30px; /* room for the rotate handle */
 }
@@ -326,8 +326,8 @@
 .crop-controls__zoom input { flex: 1; accent-color: #c8403f; }
 .add-label { margin-top: 12px; width: 100%; }
 
-.tabs { display: flex; gap: 6px; }
-.tabs button { flex: 1; font-size: 1rem; }
+.tabs { display: flex; gap: 4px; }
+.editor .tabs button { flex: 1; font-size: 0.82rem; padding: 8px 0; white-space: nowrap; }
 
 .theme-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .editor .theme-chip {
@@ -445,22 +445,19 @@
 .sticker-grid--letters { grid-template-columns: repeat(6, 1fr); }
 .editor .sticker-grid--letters button { padding: 3px; }
 
-/* Stays at the bottom of the screen however long the open tab is. */
-.editor__footer {
-  position: sticky;
-  bottom: 0;
-  z-index: 10;
-  padding-top: 6px;
-  background: #e4d9c5;
-}
-.editor__footer .pages-hint { padding: 0 16px; }
 .pages-hint { margin: 0; font-size: 0.8rem; color: #7a6a58; }
-.editor__pages {
-  display: flex;
-  gap: 10px;
-  padding: 6px 16px 12px;
-  overflow-x: auto;
+/* The page list in the side panel: rows of three, scrolling by itself when the book is long. */
+.panel-pages {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  max-height: calc(100dvh - 220px);
+  margin: 0 -6px;
+  padding: 6px;
+  overflow: hidden auto;
 }
+.editor .panel-pages .page-thumb { width: auto; }
+
 .editor .page-thumb {
   flex: 0 0 auto;
   width: 84px;
