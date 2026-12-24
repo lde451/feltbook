@@ -1,6 +1,7 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import BarMenu from '../components/BarMenu.jsx'
+import FeltLogo from '../components/FeltLogo.jsx'
 import Guide from '../components/Guide.jsx'
 import LayerList from '../components/LayerList.jsx'
 import Page from '../components/Page.jsx'
@@ -626,7 +627,21 @@ export default function Editor() {
 
   const header = (
     <header className="editor__bar felt-bg felt-bg--green">
-      <Link to="/books" className="editor__home" title="내 펠트북">펠트북</Link>
+      {compact ? (
+        <BarMenu>
+          {(close) => (
+            <>
+              <Link to="/books" className="bar-menu__logo" aria-hidden="true" tabIndex={-1}><FeltLogo /></Link>
+              <Link to="/books">내 펠트북</Link>
+              <button type="button" onClick={copyShareLink}>{copied ? '링크 복사됨!' : '공유'}</button>
+              <Link to={`/view/${book.id}`}>미리보기</Link>
+              <button type="button" onClick={() => { close(); setGuide(true) }}>도움말</button>
+            </>
+          )}
+        </BarMenu>
+      ) : (
+        <Link to="/books" className="editor__home" title="내 펠트북" aria-label="내 펠트북"><FeltLogo /></Link>
+      )}
       <input
         className="editor__title"
         value={book.title}
@@ -642,17 +657,7 @@ export default function Editor() {
               ? '저장 실패'
               : '저장됨'}
       </span>
-      {compact ? (
-        <BarMenu>
-          {(close) => (
-            <>
-              <button type="button" onClick={copyShareLink}>{copied ? '링크 복사됨!' : '공유'}</button>
-              <Link to={`/view/${book.id}`}>미리보기</Link>
-              <button type="button" onClick={() => { close(); setGuide(true) }}>도움말</button>
-            </>
-          )}
-        </BarMenu>
-      ) : (
+      {!compact && (
         <>
           <button type="button" className="editor__help" onClick={() => setGuide(true)} aria-label="사용법 보기" title="사용법">?</button>
           <button type="button" className="editor__share" onClick={copyShareLink}>

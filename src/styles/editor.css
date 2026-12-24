@@ -207,14 +207,7 @@
   padding: 10px 16px;
   color: #fff;
 }
-.editor__home {
-  font-family: var(--font-display);
-  font-weight: 400;
-  -webkit-text-stroke: var(--font-display-stroke);
-  font-size: 1.4rem;
-  color: #fff;
-  text-decoration: none;
-}
+.editor__home { flex: none; width: 136px; }
 .editor__title {
   flex: 1;
   min-width: 0;
@@ -480,7 +473,6 @@
   overflow: hidden;
 }
 .editor--compact .editor__bar { position: relative; z-index: 40; gap: 10px; padding: 8px 10px; }
-.editor--compact .editor__home { font-size: 1.15rem; }
 .editor--compact .editor__title { font-size: 1rem; padding: 5px 8px; }
 .editor--compact .editor__save { font-size: 0.75rem; }
 .editor.editor--compact .editor__share,
@@ -504,9 +496,9 @@
 
 .editor--compact .editor__title { text-overflow: ellipsis; }
 
-/* The "≡" menu in the phone editor's bar: share, preview, help. */
+/* The "≡" menu in the phone editor's bar: logo, my books, share, preview, help. */
 .bar-menu { flex: none; }
-.editor .bar-menu__toggle { display: grid; place-items: center; width: 44px; height: 44px; margin: -4px -6px -4px 0; padding: 0; border: none; background: none; color: #fff; -webkit-tap-highlight-color: transparent; }
+.editor .bar-menu__toggle { display: grid; place-items: center; width: 44px; height: 44px; margin: -4px 0 -4px -6px; padding: 0; border: none; background: none; color: #fff; -webkit-tap-highlight-color: transparent; }
 .menu-icon { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
 .help-key .menu-icon { width: 1.2em; height: 1.2em; vertical-align: -0.25em; }
 .bar-menu__away { position: fixed; inset: 0; z-index: 40; }
@@ -514,8 +506,8 @@
   position: absolute;
   z-index: 41;
   top: calc(100% + 6px);
-  right: 10px;
-  min-width: 148px;
+  left: 10px;
+  width: 184px;
   padding: 6px;
   border: 2px dashed #d8c7ae;
   border-radius: 16px;
@@ -538,6 +530,7 @@
   text-decoration: none;
 }
 .editor .bar-menu__list > * + * { border-top: 1.5px dashed #d8c7ae; border-radius: 0; }
+.editor .bar-menu__list > .bar-menu__logo { padding: 10px 12px 12px; }
 
 /* The room the book moves in, out to the sides of the screen. */
 .panzoom {
