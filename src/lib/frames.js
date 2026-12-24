@@ -47,6 +47,14 @@ import portraitLightYellow from '../assets/frames/portrait-lightyellow.webp'
 import landscapeSky from '../assets/frames/landscape-sky.webp'
 import landscapeWhite from '../assets/frames/landscape-white.webp'
 import landscapeLightYellow from '../assets/frames/landscape-lightyellow.webp'
+import portraitLightPink from '../assets/frames/portrait-lightpink.webp'
+import portraitPink from '../assets/frames/portrait-pink.webp'
+import portraitBlack from '../assets/frames/portrait-black.webp'
+import portraitNavy from '../assets/frames/portrait-navy.webp'
+import landscapeLightPink from '../assets/frames/landscape-lightpink.webp'
+import landscapePink from '../assets/frames/landscape-pink.webp'
+import landscapeBlack from '../assets/frames/landscape-black.webp'
+import landscapeNavy from '../assets/frames/landscape-navy.webp'
 import heartSky from '../assets/frames/heart-sky.webp'
 import heartSkyMask from '../assets/frames/heart-sky-mask.png'
 import heartWhite from '../assets/frames/heart-white.webp'
@@ -649,6 +657,42 @@ FRAMES['portrait-lightyellow'] = {
     { x: 81, y: 81, w: 524, h: 681 },
   ],
 }
+FRAMES['portrait-lightpink'] = {
+  name: '세로 3:4 연핑크',
+  src: portraitLightPink,
+  w: 685,
+  h: 843,
+  holes: [
+    { x: 81, y: 81, w: 524, h: 681 },
+  ],
+}
+FRAMES['portrait-pink'] = {
+  name: '세로 3:4 진분홍',
+  src: portraitPink,
+  w: 687,
+  h: 845,
+  holes: [
+    { x: 82, y: 83, w: 523, h: 680 },
+  ],
+}
+FRAMES['portrait-black'] = {
+  name: '세로 3:4 검정',
+  src: portraitBlack,
+  w: 685,
+  h: 843,
+  holes: [
+    { x: 80, y: 81, w: 525, h: 681 },
+  ],
+}
+FRAMES['portrait-navy'] = {
+  name: '세로 3:4 네이비',
+  src: portraitNavy,
+  w: 685,
+  h: 843,
+  holes: [
+    { x: 80, y: 81, w: 525, h: 681 },
+  ],
+}
 FRAMES['landscape-sky'] = {
   name: '가로 4:3 연하늘',
   src: landscapeSky,
@@ -674,6 +718,42 @@ FRAMES['landscape-lightyellow'] = {
   h: 685,
   holes: [
     { x: 81, y: 80, w: 681, h: 524 },
+  ],
+}
+FRAMES['landscape-lightpink'] = {
+  name: '가로 4:3 연핑크',
+  src: landscapeLightPink,
+  w: 843,
+  h: 685,
+  holes: [
+    { x: 81, y: 80, w: 681, h: 524 },
+  ],
+}
+FRAMES['landscape-pink'] = {
+  name: '가로 4:3 진분홍',
+  src: landscapePink,
+  w: 845,
+  h: 687,
+  holes: [
+    { x: 83, y: 82, w: 680, h: 523 },
+  ],
+}
+FRAMES['landscape-black'] = {
+  name: '가로 4:3 검정',
+  src: landscapeBlack,
+  w: 843,
+  h: 685,
+  holes: [
+    { x: 81, y: 80, w: 681, h: 525 },
+  ],
+}
+FRAMES['landscape-navy'] = {
+  name: '가로 4:3 네이비',
+  src: landscapeNavy,
+  w: 843,
+  h: 685,
+  holes: [
+    { x: 81, y: 80, w: 681, h: 525 },
   ],
 }
 
