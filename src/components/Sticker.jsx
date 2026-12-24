@@ -37,7 +37,7 @@ export const stickerGroup = (kind) => STICKERS[kind].group ?? 'christmas'
 export const shadesOf = (kind) => SHADES.find((kinds) => kinds.includes(kind))
 // What the sticker panel offers: one sticker for each shape.
 export const panelStickers = (group) =>
-  STICKER_KEYS.filter((k) => stickerGroup(k) === group && (shadesOf(k)?.[0] ?? k) === k)
+  STICKER_KEYS.filter((k) => stickerGroup(k) === group && !STICKERS[k].hidden && (shadesOf(k)?.[0] ?? k) === k)
 // Christmas stickers always keep their own colours (they're drawn from photos).
 export const fixedColor = (kind) => !!STICKERS[kind] && (stickerGroup(kind) === 'christmas' || !!STICKERS[kind].photo)
 

@@ -5,6 +5,7 @@
 //   colour or print, and the picture on top holds only its shade and light, so
 //   any colour works.
 // - Printed buttons (peppermint, apple, mitten, acorn, ...): the picture itself.
+import { FELT_COLORS } from '../lib/colors.js'
 import { BUTTON_CHECKS, BUTTON_DOTS, BUTTON_PATHS, BUTTON_STRIPES } from './buttonShapes.js'
 
 const PICTURES = Object.fromEntries(
@@ -131,14 +132,22 @@ const printed = (kind, name) => ({
   [kind]: { name, group: 'button', felt: false, photo: true, draw: () => <Picture kind={kind} /> },
 })
 
+// The star was once four stickers, one for each of these colours. The panel now shows
+// only the first; the other kinds stay for the books that already use them.
+const STAR_COLORS = ['#a5d3bd', '#f4c9d0', '#a9cbea', '#fbe7a4']
+const star = (kind, i) => {
+  const button = plain(kind, '별 단추', STAR_COLORS[i], 'btnStar')[kind]
+  return { [kind]: { ...button, colors: [...STAR_COLORS, ...FELT_COLORS], hidden: i > 0 } }
+}
+
 export const BUTTONS = {
   ...plain('button', '단추', '#8fbae6'),
   ...plain('btnHeart', '하트 단추', '#f2b9ca'),
   ...plain('btnFlower', '꽃 단추', '#f0e2c8'),
-  ...plain('btnStar', '별 단추', '#a5d3bd'),
-  ...plain('btnStarPink', '분홍 별 단추', '#f4c9d0', 'btnStar'),
-  ...plain('btnStarBlue', '파란 별 단추', '#a9cbea', 'btnStar'),
-  ...plain('btnStarYellow', '노란 별 단추', '#fbe7a4', 'btnStar'),
+  ...star('btnStar', 0),
+  ...star('btnStarPink', 1),
+  ...star('btnStarBlue', 2),
+  ...star('btnStarYellow', 3),
   ...plain('btnSquare', '네모 단추', '#f6bfa3'),
   ...plain('btnClover', '클로버 단추', '#a3b58a'),
   ...plain('btnBear', '곰돌이 단추', '#b97c45'),
