@@ -40,13 +40,7 @@ export default function Intro() {
           <Page page={DECORATED_PAGE} />
         </Step>
         <Step title="링크로 선물해요" text="받는 사람은 가입하지 않아도 바로 넘겨 볼 수 있어요.">
-          <div className="intro__chat">
-            <p>선물이야, 열어 봐!</p>
-            <div className="intro__card">
-              <Page page={COVER} />
-              <span>올해도 고마웠어</span>
-            </div>
-          </div>
+          <ShareChat />
         </Step>
       </section>
 
@@ -56,6 +50,19 @@ export default function Intro() {
           펠트북 만들기
         </Link>
       </section>
+    </div>
+  )
+}
+
+// The book arriving as a link in a chat.
+export function ShareChat() {
+  return (
+    <div className="intro__chat">
+      <p>선물이야, 열어 봐!</p>
+      <div className="intro__card">
+        <Page page={COVER} />
+        <span>올해도 고마웠어</span>
+      </div>
     </div>
   )
 }

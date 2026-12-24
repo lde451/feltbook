@@ -274,3 +274,11 @@
 .leave__actions button { font: inherit; font-family: var(--font-display); font-weight: 400; -webkit-text-stroke: var(--font-display-stroke); padding: 9px 14px; border-radius: 12px; border: 1.5px solid #d8c7ae; background: #fff; color: inherit; cursor: pointer; }
 .leave__actions .leave__go { background: var(--felt-red); border-color: #9e2c2c; color: #fff; }
 .leave__actions button:disabled { opacity: 0.6; cursor: default; }
+.books__logout { white-space: nowrap; text-decoration: none; }
+/* Phones: the address goes on a line of its own, so the title keeps to one line. */
+@media (max-width: 560px) {
+  .books__bar { flex-wrap: wrap; gap: 4px 8px; }
+  .books__bar h1 { white-space: nowrap; font-size: 1.6rem; }
+  .books__who { order: 1; width: 100%; }
+  .books__logout { padding: 8px 16px; }
+}

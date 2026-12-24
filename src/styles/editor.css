@@ -640,3 +640,15 @@
 .editor--compact .drawer__tabs { gap: 4px; }
 .editor.editor--compact .drawer__tabs button { font-size: 0.82rem; padding: 8px 0; }
 .layer__frame { width: 34px; height: 34px; object-fit: contain; }
+.lock-icon {
+  display: inline-block; width: 1.4em; height: 1.4em; vertical-align: -0.3em; overflow: visible;
+  color: #a08d78; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round;
+}
+.lock-icon.is-locked { color: #c8403f; }
+.lock-icon__shackle { transform-origin: 16px 12px; transform: rotate(32deg); transition: transform 0.18s ease; }
+.lock-icon.is-locked .lock-icon__shackle { transform: none; }
+.lock-icon__body { fill: #fff; }
+.lock-icon.is-locked .lock-icon__body { fill: currentColor; }
+.lock-icon__hole { fill: currentColor; stroke: none; }
+.lock-icon.is-locked .lock-icon__hole { fill: #fff; }
+@media (prefers-reduced-motion: reduce) { .lock-icon__shackle { transition: none; } }
