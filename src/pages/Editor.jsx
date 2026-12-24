@@ -4,7 +4,7 @@ import BarMenu from '../components/BarMenu.jsx'
 import FeltLogo from '../components/FeltLogo.jsx'
 import Guide from '../components/Guide.jsx'
 import LayerList from '../components/LayerList.jsx'
-import MagnetIcon from '../components/MagnetIcon.jsx'
+import MagnetButton from '../components/MagnetButton.jsx'
 import Page from '../components/Page.jsx'
 import PageStrip from '../components/PageStrip.jsx'
 import PanZoom from '../components/PanZoom.jsx'
@@ -596,19 +596,7 @@ export default function Editor() {
     if (drawer === 'peek') setDrawer('half')
   }
 
-  const magnetButton = (
-    <button
-      type="button"
-      className="magnet-button"
-      aria-pressed={magnet}
-      aria-label="자석"
-      title={magnet ? '자석 끄기' : '자석 켜기 (가운데와 90도에 착 붙어요)'}
-      onClick={() => setMagnet((on) => !on)}
-    >
-      <MagnetIcon off={!magnet} />
-      {!compact && (magnet ? '자석 켜짐' : '자석 꺼짐')}
-    </button>
-  )
+  const magnetButton = <MagnetButton on={magnet} onChange={setMagnet} />
 
   const lockedCount = page.items.filter((it) => it.locked).length
 
@@ -771,9 +759,9 @@ export default function Editor() {
         <section className="editor__stage">
           {pageView}
           <div className="editor__page-tools">
-            <button type="button" onClick={() => goToPage(pageIdx - 1)} disabled={pageIdx === 0}>◀ 이전 페이지</button>
+            <button type="button" onClick={() => goToPage(pageIdx - 1)} disabled={pageIdx === 0}>◀ 이전</button>
             <span className="editor__page-count">{pageCount}</span>
-            <button type="button" onClick={() => goToPage(pageIdx + 1)} disabled={pageIdx === book.pages.length - 1}>다음 페이지 ▶</button>
+            <button type="button" onClick={() => goToPage(pageIdx + 1)} disabled={pageIdx === book.pages.length - 1}>다음 ▶</button>
             {magnetButton}
             {deleteButton}
             {lockedCount > 0 && (

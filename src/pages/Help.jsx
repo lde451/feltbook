@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import { ShareChat } from '../components/Intro.jsx'
 import LayerList from '../components/LayerList.jsx'
 import LockIcon from '../components/LockIcon.jsx'
+import MagnetButton from '../components/MagnetButton.jsx'
+import MagnetIcon from '../components/MagnetIcon.jsx'
 import Page from '../components/Page.jsx'
 import StoryFrame from '../components/StoryFrame.jsx'
 import MenuIcon from '../components/MenuIcon.jsx'
@@ -19,16 +21,24 @@ export const Key = ({ children }) => <span className="help-key">{children}</span
 export const MenuKey = () => <span className="help-key help-key--menu" role="img" aria-label="메뉴 버튼"><MenuIcon /></span>
 // The handles around a picked item, as they look in the editor.
 export const TurnDot = () => <span className="help-dot help-dot--turn" aria-hidden="true" />
+export const MagnetKey = ({ off }) => <span className={`help-key help-key--magnet${off ? ' is-off' : ''}`} role="img" aria-label={off ? '꺼진 자석 버튼' : '자석 버튼'}><MagnetIcon off={off} /></span>
 export const SizeDot = () => <span className="help-dot" aria-hidden="true" />
 
 export const Still = ({ page }) => <div className="help-still" aria-hidden="true"><Page page={page} /></div>
 
 // A real page to try moving, sizing and turning on. Nothing is saved.
-export function Practice() {
+// magnetButton: with the button that turns the magnet off and on under it.
+export function Practice({ magnetButton = false }) {
+  const [magnet, setMagnet] = useState(true)
   const [page, setPage] = useState(PRACTICE_PAGE)
   const [sel, setSel] = useState({ kind: 'item', id: PRACTICE_PAGE.items[0].id })
   const change = (id, patch) => setPage((p) => ({ ...p, items: p.items.map((it) => (it.id === id ? { ...it, ...patch } : it)) }))
-  return <Page page={page} editable selection={sel} onSelect={setSel} onItemChange={change} />
+  return (
+    <>
+      <Page page={page} editable magnet={magnet} selection={sel} onSelect={setSel} onItemChange={change} />
+      {magnetButton && <div className="editor help-magnet"><MagnetButton on={magnet} onChange={setMagnet} /></div>}
+    </>
+  )
 }
 
 // A page with its layer list, working as in the editor.
@@ -46,7 +56,7 @@ function LayersPractice() {
     })
   return (
     <>
-      <Page page={page} editable selection={sel} onSelect={setSel} onItemChange={change} />
+      <Page page={page} editable magnet selection={sel} onSelect={setSel} onItemChange={change} />
       <div className="editor help-layers">
         <LayerList
           items={page.items}
@@ -132,8 +142,8 @@ const HELP = [
     felt: '#bcdcf0',
     picture: (
       <>
-        <Practice />
-        <p className="help__try">직접 움직이며 연습해 보세요.</p>
+        <Practice magnetButton />
+        <p className="help__try">자석을 켜고 끄며 직접 움직여 보세요.</p>
       </>
     ),
     body: (
@@ -143,9 +153,15 @@ const HELP = [
           <li><b>옮기기</b> 고른 것을 끌어 보세요.</li>
           <li><b>크기</b> 모서리의 <SizeDot /> 흰 점을 끌어 보세요.</li>
           <li><b>돌리기</b> <TurnDot /> 노란 점을 끌어 보세요. <Key>똑바로</Key>를 누르면 반듯해져요.</li>
-          <li><b>자석</b> 페이지 아래의 자석이 켜져 있으면 가로·세로 한가운데와 90도마다 착 붙어요. 조금만 옮기거나 살짝 기울이고 싶을 때는 자석을 눌러 끄세요.</li>
           <li><b>지우기</b> <Key>지우기</Key>를 누르세요. 지운 것은 되돌릴 수 없으니 주의하세요.</li>
         </ul>
+        <h3>자석 켜고 끄기</h3>
+        <p>페이지 바로 아래에 있는 <MagnetKey /> 버튼을 누를 때마다 자석이 켜지고 꺼져요. 꺼지면 회색으로 바뀌고 줄이 그어져요.</p>
+        <ul>
+          <li><b>켜졌을 때</b> <MagnetKey /> 옮기면 페이지의 가로·세로 한가운데에, 돌리면 90도마다 착 붙어요. 한가운데에 붙으면 분홍색 선이 보여요.</li>
+          <li><b>꺼졌을 때</b> <MagnetKey off /> 아무 데도 붙지 않아요. 가운데에서 조금만 비켜 놓거나 살짝 기울일 때 끄세요.</li>
+        </ul>
+        <p>꾸미기 화면을 새로 열면 자석은 다시 켜져 있어요.</p>
         <h3>모바일에서</h3>
         <p>고른 스티커에 두 손가락을 대고 벌리거나 돌려도 돼요. 빈 곳에 두 손가락을 대고 벌리면 페이지가 커지고, 빈 곳을 빠르게 두 번 누르면 원래 크기로 돌아와요.</p>
       </>
@@ -183,7 +199,7 @@ const HELP = [
         <p><Key>페이지</Key> 탭에 모든 페이지가 있어요. 누르면 그 페이지가 열려요.</p>
         <ul>
           <li><Key>+ 페이지</Key>를 누르면 지금 페이지 바로 뒤에 새 페이지가 생겨요.</li>
-          <li><Key>◀ 이전 페이지</Key>, <Key>다음 페이지 ▶</Key>로 페이지를 넘기세요. 모바일에서는 <Key>◀</Key>, <Key>▶</Key>예요.</li>
+          <li><Key>◀ 이전</Key>, <Key>다음 ▶</Key>으로 페이지를 넘기세요. 모바일에서는 <Key>◀</Key>, <Key>▶</Key>예요.</li>
           <li>순서를 바꾸려면 <Key>페이지</Key> 탭에서 옮길 페이지를 끌어 놓으세요. 모바일에서는 꾹 누른 다음 끌면 돼요. 맨 앞에 있는 페이지가 표지가 돼요.</li>
           <li><Key>페이지 지우기</Key>를 누르면 보고 있는 페이지가 지워져요.</li>
         </ul>
@@ -241,10 +257,20 @@ const HELP = [
         <dt>펠트북을 지우면 되살릴 수 있나요?</dt>
         <dd>아니요. 사진도 함께 지워지고, 보낸 링크도 열리지 않아요.</dd>
         <dt>비밀번호를 잊어버렸어요</dt>
-        <dd>아직 비밀번호를 새로 정하는 화면이 없어요. 아래 메일로 알려 주세요.</dd>
-        <dt>더 궁금한 점이 있어요</dt>
-        <dd><a href={`mailto:${LEGAL.contactEmail}`}>{LEGAL.contactEmail}</a>으로 물어보세요.</dd>
+        <dd>아직 비밀번호를 새로 정하는 화면이 없어요. <a href="#contact">메일</a>로 알려 주세요.</dd>
       </dl>
+    ),
+  },
+  {
+    id: 'contact',
+    title: '문의·버그 신고·피드백',
+    felt: '#f6c8d0',
+    body: (
+      <>
+        <p>궁금한 점, 잘 안 되는 것, 있으면 좋겠는 기능까지 무엇이든 메일로 보내 주세요.</p>
+        <p className="help__mail"><a href={`mailto:${LEGAL.contactEmail}?subject=${encodeURIComponent('[펠트북] 문의')}`}>{LEGAL.contactEmail}</a></p>
+        <p>버그를 알려 주실 때는 쓰시는 기기(예: 아이폰, 윈도우 PC)와 무엇을 하다가 생겼는지 적고, 화면을 찍은 사진도 함께 보내 주시면 더 빨리 고칠 수 있어요.</p>
+      </>
     ),
   },
 ]

@@ -49,6 +49,8 @@
 .help__words dd + dt { margin-top: 16px; }
 .help__words a { color: inherit; overflow-wrap: anywhere; }
 
+.help__mail a { font-size: 1.2rem; }
+
 /* A button name, drawn like the button. */
 .help-key {
   padding: 1px 8px; border: 1.5px solid #d8c7ae; border-radius: 8px;
@@ -63,6 +65,11 @@
 .help-still .page, .help-pages .page, .help-story .page { pointer-events: none; }
 .help-pages { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; text-align: center; font-size: 0.85rem; }
 .help-pages .page { box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2); margin-bottom: 4px; }
+/* The magnet button under a practice page. */
+.editor.help-magnet { min-height: 0; margin-top: 10px; background: none; display: grid; justify-items: center; }
+.help-key--magnet { padding: 1px 5px; }
+.help-key--magnet.is-off { background: #e9e1d3; }
+.help-key--magnet .magnet-icon { width: 17px; height: 17px; vertical-align: -3px; }
 /* The editor's layer list under its practice page. */
 .editor.help-layers { min-height: 0; margin-top: 14px; background: none; }
 .help-layers .layer { gap: 4px; }
@@ -97,6 +104,7 @@
 }
 .chooser__box.guide { width: min(400px, 100%); word-break: keep-all; }
 .guide__picture { width: min(270px, 78%, 42dvh); aspect-ratio: 1; margin: 16px auto 0; display: grid; align-content: center; }
+.guide__picture:has(.help-magnet) { aspect-ratio: auto; width: min(220px, 70%, 34dvh); }
 .guide__picture .intro__chat { width: 78%; margin: 0 auto; }
 .guide__text { margin: 16px 0 0; min-height: 5.4em; line-height: 1.8; }
 .guide__nav { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
