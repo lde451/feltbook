@@ -32,7 +32,7 @@ export default function Viewer() {
   const [saving, setSaving] = useState(false)
   const closeSaver = useCallback(() => setSaving(false), [])
   const mode = useMode()
-  // A visit to the public link counts as a view and may like once; the owner's preview only watches.
+  // A visit to the public link may like once; the owner's preview only watches.
   const { stats, liked, like } = useBookStats(shareId ?? book?.shareId, { visitor: Boolean(shareId) })
 
   useEffect(() => {

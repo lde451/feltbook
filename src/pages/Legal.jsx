@@ -284,7 +284,7 @@ export function Privacy() {
       </p>
       <PurposeTable rows={WITHOUT_CONSENT} />
       <p>
-        공유 링크만 여는 비회원에게서는 접속 기록 말고는 아무것도 받지 않습니다. 좋아요와 조회 수는 숫자만 세며, 누가 눌렀는지는
+        공유 링크만 여는 비회원에게서는 접속 기록 말고는 아무것도 받지 않습니다. 좋아요는 숫자만 세며, 누가 눌렀는지는
         저장하지 않습니다. 운영자는 전화번호, 주민등록번호 같은 정보를 요구하지 않습니다.
       </p>
 
@@ -357,7 +357,7 @@ export function Privacy() {
       <ul>
         <li>로그인 유지를 위한 토큰(localStorage): 로그아웃할 때까지</li>
         <li>로그인한 뒤 돌아갈 화면(sessionStorage): 로그인이 끝나거나 탭을 닫을 때까지</li>
-        <li>공유 펠트북을 보았는지, 좋아요를 눌렀는지 표시(sessionStorage): 탭을 닫을 때까지</li>
+        <li>공유 펠트북에 좋아요를 눌렀는지 표시(sessionStorage): 탭을 닫을 때까지</li>
         <li>로그인 기능이 생기기 전에 이 기기에서 만든 펠트북(IndexedDB): 사이트 데이터를 지우거나 탈퇴할 때까지</li>
       </ul>
 

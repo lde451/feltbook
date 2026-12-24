@@ -286,7 +286,7 @@
 .story-saver__actions .story-saver__secondary { background-color: var(--felt-green); }
 .story-saver__hint { margin: 10px 0 0; font-size: 0.8rem; color: #7a6a5c; }
 
-/* Under the book: likes and views, then the hint or the invitation. */
+/* Under the book: likes, then the hint or the invitation. */
 .viewer__foot {
   display: flex;
   align-items: center;

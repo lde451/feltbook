@@ -22,10 +22,11 @@ export function FeltHeart({ filled, className }) {
 
 const fmt = (n) => (n == null ? '–' : n.toLocaleString('ko-KR'))
 
-// Visitor on a shared link: like button (once per visit) and the view count.
-// Owner: the same numbers, read only.
+// Visitor on a shared link: like button (once per visit), with the number unless it is private.
+// Owner: the number, read only.
 export default function BookStats({ stats, liked, onLike }) {
   const [burst, setBurst] = useState(0)
+  const count = stats?.likesPublic ? fmt(stats.likes) : null
 
   function like() {
     if (liked) return
@@ -41,7 +42,7 @@ export default function BookStats({ stats, liked, onLike }) {
           className={`book-stats__like${liked ? ' is-liked' : ''}`}
           onClick={like}
           aria-pressed={liked}
-          aria-label={liked ? `좋아요를 눌렀습니다, 좋아요 ${fmt(stats?.likes)}개` : `좋아요 누르기, 지금 ${fmt(stats?.likes)}개`}
+          aria-label={liked ? `좋아요를 눌렀습니다${count ? `, 좋아요 ${count}개` : ''}` : `좋아요 누르기${count ? `, 지금 ${count}개` : ''}`}
         >
           <span className="book-stats__heart">
             <FeltHeart filled={liked} className={burst ? 'is-pop' : ''} key={burst} />
@@ -49,18 +50,14 @@ export default function BookStats({ stats, liked, onLike }) {
               [0, 1, 2].map((i) => <FeltHeart key={`${burst}-${i}`} filled className={`book-stats__float book-stats__float--${i}`} />)}
           </span>
           <span>{liked ? '좋아요!' : '좋아요'}</span>
-          <b>{fmt(stats?.likes)}</b>
+          {count && <b>{count}</b>}
         </button>
       ) : (
-        <span className="book-stats__item" aria-label={`좋아요 ${fmt(stats?.likes)}개`}>
+        <span className="book-stats__item">
           <FeltHeart filled className="book-stats__icon" />
-          <b>{fmt(stats?.likes)}</b>
+          <span>좋아요 <b>{fmt(stats?.likes)}</b>{stats?.likesPublic === false && ' (나만 보임)'}</span>
         </span>
       )}
-      <span className="book-stats__item" aria-label={`조회 ${fmt(stats?.views)}번`}>
-        <span>조회</span>
-        <b>{fmt(stats?.views)}</b>
-      </span>
     </div>
   )
 }
