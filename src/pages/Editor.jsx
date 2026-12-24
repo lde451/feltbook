@@ -1061,10 +1061,9 @@ function BgPicker({ value, onChange }) {
 }
 
 function ColorPicker({ colors, value, onChange }) {
-  const shown = value && !colors.includes(value) ? [value, ...colors] : colors
   return (
     <div className="colors">
-      {shown.map((c) => (
+      {colors.map((c) => (
         <button
           key={c}
           type="button"
