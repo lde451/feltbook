@@ -111,24 +111,31 @@
   inset: 0;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
 }
 .leaf__face--back { transform: rotateY(180deg); }
 .leaf__face .page { border-radius: 0 2% 2% 0; height: 100%; }
 .leaf__face--back .page { border-radius: 2% 0 0 2%; }
 
-/* Soft shade along the spine. */
-.leaf__face::after {
-  content: '';
+/* The book opens flat, so nothing shades the spine. The whole book casts one shadow from
+   under the pages; a shadow on every page would fall on the page beside it.
+   It covers the cover alone, both halves while open, then the back cover alone. */
+.flipbook__shadow {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 8%;
-  pointer-events: none;
+  inset: 0 0 0 50%;
+  border-radius: 1%;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+  transition: left 0.35s ease, right 0.35s ease;
 }
-.leaf__face--front::after { left: 0; background: linear-gradient(90deg, rgba(0, 0, 0, 0.22), transparent); }
-.leaf__face--back::after { right: 0; background: linear-gradient(-90deg, rgba(0, 0, 0, 0.22), transparent); }
-.flipbook__book--single .leaf__face--front::after { width: 4%; }
+.flipbook__book.is-open .flipbook__shadow { left: 0; transition: left 0.45s ease 0.35s, right 0.45s ease 0.35s; }
+.flipbook__book.is-end .flipbook__shadow { left: 0; right: 50%; }
+.flipbook__book--single .flipbook__shadow { left: 0; }
+.flipbook__book--single.is-open .flipbook__shadow { left: -100%; }
+
+/* A page lifts off the others only while it turns. */
+.leaf.is-active .leaf__face { animation: leaf-lift 0.8s ease; }
+@keyframes leaf-lift {
+  50% { box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35); }
+}
 
 .flipbook__nav {
   display: flex;
