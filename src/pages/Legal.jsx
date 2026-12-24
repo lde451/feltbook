@@ -131,6 +131,8 @@ export function LegalLinks({ className = 'legal__links', notice = true }) {
         <Link to="/privacy">
           <strong>개인정보 처리방침</strong>
         </Link>
+        <span aria-hidden="true">·</span>
+        <Link to="/help">도움말</Link>
       </nav>
       {notice && <LegalNotice />}
     </>

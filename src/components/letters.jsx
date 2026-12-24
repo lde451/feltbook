@@ -8,7 +8,7 @@ const PICTURES = Object.fromEntries(
 )
 const PAD = 6
 
-const TONES = { red: '#a8102a', pink: '#e28a94', yellow: '#d9b019', green: '#25602b', blue: '#5a8fbe', navy: '#202d4d' }
+const TONES = { red: '#a8102a', pink: '#e28a94', orange: '#ec892a', yellow: '#d9b019', green: '#25602b', blue: '#5a8fbe', navy: '#202d4d', purple: '#83619e' }
 export const LETTER_COLORS = Object.values(TONES)
 
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))

@@ -1,5 +1,9 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import BarMenu from '../components/BarMenu.jsx'
+import FeltLogo from '../components/FeltLogo.jsx'
+import Guide from '../components/Guide.jsx'
+import LayerList from '../components/LayerList.jsx'
 import Page from '../components/Page.jsx'
 import PanZoom from '../components/PanZoom.jsx'
 import { DEFAULT_CROP, MAX_ZOOM } from '../components/Slot.jsx'
@@ -24,6 +28,10 @@ const TABS = [
 
 export default function Editor() {
   const { id } = useParams()
+  const location = useLocation()
+  const navigate = useNavigate()
+  const [guide, setGuide] = useState(Boolean(location.state?.guide))
+  const closeGuide = useCallback(() => setGuide(false), [])
   const [book, setBook] = useState(null)
   const [loadError, setLoadError] = useState(false)
   const [uploading, setUploading] = useState(0)
@@ -40,6 +48,11 @@ export default function Editor() {
   // Where the next picked photo goes: { slot: index } for an old fixed frame, { item: id, hole } for a window of a placed one.
   const pendingPhoto = useRef(null)
   const loaded = useRef(false)
+
+  // Forget the arrival with a first book so a reload does not open the guide again.
+  useEffect(() => {
+    if (location.state?.guide) navigate('.', { replace: true, state: null })
+  }, [location.state, navigate])
 
   useEffect(() => {
     loaded.current = false
@@ -581,7 +594,21 @@ export default function Editor() {
 
   const header = (
     <header className="editor__bar felt-bg felt-bg--green">
-      <Link to="/books" className="editor__home" title="내 펠트북">펠트북</Link>
+      {compact ? (
+        <BarMenu>
+          {(close) => (
+            <>
+              <Link to="/books" className="bar-menu__logo" aria-hidden="true" tabIndex={-1}><FeltLogo /></Link>
+              <Link to="/books">내 펠트북</Link>
+              <button type="button" onClick={copyShareLink}>{copied ? '링크 복사됨!' : '공유'}</button>
+              <Link to={`/view/${book.id}`}>미리보기</Link>
+              <button type="button" onClick={() => { close(); setGuide(true) }}>도움말</button>
+            </>
+          )}
+        </BarMenu>
+      ) : (
+        <Link to="/books" className="editor__home" title="내 펠트북" aria-label="내 펠트북"><FeltLogo /></Link>
+      )}
       <input
         className="editor__title"
         value={book.title}
@@ -597,10 +624,15 @@ export default function Editor() {
               ? '저장 실패'
               : '저장됨'}
       </span>
-      <button type="button" className="editor__share" onClick={copyShareLink}>
-        {copied ? '복사됨!' : compact ? '공유' : '공유 링크'}
-      </button>
-      <Link to={`/view/${book.id}`} className="editor__preview">미리보기</Link>
+      {!compact && (
+        <>
+          <button type="button" className="editor__help" onClick={() => setGuide(true)} aria-label="사용법 보기" title="사용법">?</button>
+          <button type="button" className="editor__share" onClick={copyShareLink}>
+            {copied ? '복사됨!' : '공유 링크'}
+          </button>
+          <Link to={`/view/${book.id}`} className="editor__preview">미리보기</Link>
+        </>
+      )}
     </header>
   )
 
@@ -726,6 +758,7 @@ export default function Editor() {
         </div>
 
         <input ref={fileRef} type="file" accept="image/*" hidden onChange={onFile} />
+        {guide && <Guide compact onClose={closeGuide} />}
       </div>
     )
   }
@@ -763,6 +796,7 @@ export default function Editor() {
       <footer className="editor__pages">{pageThumbs}</footer>
 
       <input ref={fileRef} type="file" accept="image/*" hidden onChange={onFile} />
+      {guide && <Guide onClose={closeGuide} />}
     </div>
   )
 }
@@ -824,7 +858,7 @@ function TemplatePicker({ page, pages, defaultTheme, onApply, onAdd }) {
           </div>
           <div className="template-mode" role="group" aria-label="템플릿 쓰는 방법">
             <button type="button" className={asNewPage ? '' : 'is-active'} onClick={() => setAsNewPage(false)}>
-              지금 페이지에 입히기
+              지금 페이지에 적용
             </button>
             <button type="button" className={asNewPage ? 'is-active' : ''} onClick={() => setAsNewPage(true)}>
               새 페이지로 추가
@@ -1058,35 +1092,3 @@ function useMediaQuery(query) {
 const TemplateThumb = memo(function TemplateThumb({ template }) {
   return <Page page={{ ...template.page, photos: [] }} />
 })
-
-// Stickers and labels of the page, front-most first. Tapping a row selects the
-// item even when it is hidden under others or locked.
-function LayerList({ items, selectedId, onSelect, onMove, onToggleLock }) {
-  if (!items.length) return <p className="layer-empty">아직 붙인 스티커나 글씨가 없습니다.</p>
-  const rows = items.map((it, i) => ({ it, i })).reverse()
-  return (
-    <ul className="layers">
-      {rows.map(({ it, i }) => (
-        <li key={it.id} className={`layer${it.id === selectedId ? ' is-active' : ''}${it.locked ? ' is-locked' : ''}`}>
-          <button type="button" className="layer__pick" onClick={() => onSelect(it.id)}>
-            <span className="layer__thumb">
-              {it.type === 'label' ? (
-                <span className="layer__label" style={{ background: it.color }}>가</span>
-              ) : it.type === 'photo' ? (
-                <img className="layer__frame" src={FRAMES[it.frame]?.src} alt="" />
-              ) : (
-                <Sticker kind={it.kind} color={it.color} thread={it.thread} pattern={it.pattern} />
-              )}
-            </span>
-            <span className="layer__name">{it.type === 'label' ? it.text || '글씨' : it.type === 'photo' ? FRAMES[it.frame]?.name ?? '사진 틀' : STICKERS[it.kind]?.name ?? '스티커'}</span>
-          </button>
-          <button type="button" aria-label="앞으로" onClick={() => onMove(it.id, 1)} disabled={i === items.length - 1}>▲</button>
-          <button type="button" aria-label="뒤로" onClick={() => onMove(it.id, -1)} disabled={i === 0}>▼</button>
-          <button type="button" className={it.locked ? 'is-active' : ''} onClick={() => onToggleLock(it)}>
-            {it.locked ? '잠김' : '잠금'}
-          </button>
-        </li>
-      ))}
-    </ul>
-  )
-}
