@@ -83,7 +83,7 @@ export default function Consent({ user }) {
       <form className="felt-card stitched home__card auth" onSubmit={submit}>
         <h1 className="home__title"><FeltLogo /></h1>
         <p className="home__lead">
-          {isNew ? '시작하기 전에 확인해 주세요' : '약관과 개인정보 안내가 바뀌어 다시 확인해 주세요'}
+          {isNew ? '시작하기 전에 확인해 주세요' : '약관과 개인정보 안내가 변경되어 다시 확인해 주세요'}
         </p>
         <fieldset className="agree">
           <label className="agree__row agree__row--all">
