@@ -21,7 +21,7 @@ export const Key = ({ children }) => <span className="help-key">{children}</span
 export const MenuKey = () => <span className="help-key help-key--menu" role="img" aria-label="메뉴 버튼"><MenuIcon /></span>
 // The handles around a picked item, as they look in the editor.
 export const TurnDot = () => <span className="help-dot help-dot--turn" aria-hidden="true" />
-export const MagnetKey = ({ off }) => <span className="help-key help-key--magnet" role="img" aria-label={off ? '꺼진 자석 버튼' : '자석 버튼'}><MagnetIcon off={off} /></span>
+export const MagnetKey = ({ off }) => <span className={`help-key help-key--magnet${off ? ' is-off' : ''}`} role="img" aria-label={off ? '꺼진 자석 버튼' : '자석 버튼'}><MagnetIcon off={off} /></span>
 export const SizeDot = () => <span className="help-dot" aria-hidden="true" />
 
 export const Still = ({ page }) => <div className="help-still" aria-hidden="true"><Page page={page} /></div>
@@ -156,7 +156,7 @@ const HELP = [
           <li><b>지우기</b> <Key>지우기</Key>를 누르세요. 지운 것은 되돌릴 수 없으니 주의하세요.</li>
         </ul>
         <h3>자석 켜고 끄기</h3>
-        <p>페이지 바로 아래에 있는 <MagnetKey /> 버튼을 누를 때마다 자석이 켜지고 꺼져요.</p>
+        <p>페이지 바로 아래에 있는 <MagnetKey /> 버튼을 누를 때마다 자석이 켜지고 꺼져요. 꺼지면 회색으로 바뀌고 줄이 그어져요.</p>
         <ul>
           <li><b>켜졌을 때</b> <MagnetKey /> 옮기면 페이지의 가로·세로 한가운데에, 돌리면 90도마다 착 붙어요. 한가운데에 붙으면 분홍색 선이 보여요.</li>
           <li><b>꺼졌을 때</b> <MagnetKey off /> 아무 데도 붙지 않아요. 가운데에서 조금만 비켜 놓거나 살짝 기울일 때 끄세요.</li>

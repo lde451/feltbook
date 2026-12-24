@@ -1,7 +1,7 @@
 import MagnetIcon from './MagnetIcon.jsx'
 
-// Turns the magnet on and off. iconOnly: no words, for the narrow bar on phones.
-export default function MagnetButton({ on, onChange, iconOnly = false }) {
+// Turns the magnet on and off. A picture only, by the user's choice.
+export default function MagnetButton({ on, onChange }) {
   return (
     <button
       type="button"
@@ -12,7 +12,6 @@ export default function MagnetButton({ on, onChange, iconOnly = false }) {
       onClick={() => onChange(!on)}
     >
       <MagnetIcon off={!on} />
-      {!iconOnly && (on ? '자석 켜짐' : '자석 꺼짐')}
     </button>
   )
 }

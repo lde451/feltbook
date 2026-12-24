@@ -68,6 +68,7 @@
 /* The magnet button under a practice page. */
 .editor.help-magnet { min-height: 0; margin-top: 10px; background: none; display: grid; justify-items: center; }
 .help-key--magnet { padding: 1px 5px; }
+.help-key--magnet.is-off { background: #e9e1d3; }
 .help-key--magnet .magnet-icon { width: 17px; height: 17px; vertical-align: -3px; }
 /* The editor's layer list under its practice page. */
 .editor.help-layers { min-height: 0; margin-top: 14px; background: none; }

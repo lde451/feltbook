@@ -268,7 +268,8 @@
   flex-wrap: wrap;
   justify-content: center;
 }
-.editor .magnet-button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex: none; }
+.editor .magnet-button { display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.editor .magnet-button[aria-pressed='false'] { background: #e9e1d3; }
 .magnet-icon { flex: none; }
 .editor__page-count { min-width: 7em; text-align: center; }
 

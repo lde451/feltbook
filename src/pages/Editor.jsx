@@ -596,7 +596,7 @@ export default function Editor() {
     if (drawer === 'peek') setDrawer('half')
   }
 
-  const magnetButton = <MagnetButton on={magnet} onChange={setMagnet} iconOnly={compact} />
+  const magnetButton = <MagnetButton on={magnet} onChange={setMagnet} />
 
   const lockedCount = page.items.filter((it) => it.locked).length
 
