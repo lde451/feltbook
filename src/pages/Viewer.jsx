@@ -106,7 +106,7 @@ function MakeOwnLink({ className, children }) {
       {children}
     </Link>
   ) : (
-    <Link to="/login" state={{ ...state, from: '/books', signup: true }} className={className}>
+    <Link to="/login" state={{ ...state, from: '/books' }} className={className}>
       {children}
     </Link>
   )

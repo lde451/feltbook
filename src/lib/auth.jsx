@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { supabase } from './supabase.js'
+import Consent, { hasAgreed } from '../components/Consent.jsx'
 
 const AuthContext = createContext({ session: undefined })
 
@@ -20,10 +21,14 @@ export function AuthProvider({ children }) {
 
 export const useAuth = () => useContext(AuthContext)
 
+// Kakao gives no email address, only a nickname.
+export const accountName = (user) => user.email || user.user_metadata.name || '카카오 계정'
+
 export function RequireAuth({ children }) {
   const { session } = useAuth()
   const location = useLocation()
   if (session === undefined) return <div className="editor-loading felt-bg felt-bg--green">불러오는 중…</div>
   if (!session) return <Navigate to="/login" replace state={{ from: location.pathname }} />
+  if (!hasAgreed(session.user)) return <Consent user={session.user} />
   return children
 }

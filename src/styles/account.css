@@ -21,6 +21,25 @@
   text-decoration: underline;
   cursor: pointer;
 }
+.auth__social {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  font: inherit;
+  font-weight: 600;
+  border-radius: 12px;
+  border: 1.5px solid transparent;
+  cursor: pointer;
+}
+/* Colours set by Kakao's and Google's button rules. */
+.auth__social--kakao { background: #fee500; color: rgba(0, 0, 0, 0.85); }
+.auth__social--google { background: #fff; border-color: #747775; color: #1f1f1f; }
+.auth__social:disabled { opacity: 0.6; cursor: default; }
+.auth__hint { margin: 0; font-size: 0.8rem; line-height: 1.5; color: #7a675c; word-break: keep-all; }
+.auth__email summary { font-size: 0.85rem; color: var(--felt-green); text-decoration: underline; cursor: pointer; }
+.auth__email form { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
 .auth__error { margin: 0; color: var(--felt-red); font-size: 0.9rem; }
 
 /* My books */
