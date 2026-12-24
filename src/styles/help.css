@@ -90,8 +90,9 @@
 
 /* Editor: the "?" button and the short guide */
 .editor .editor__help {
-  flex: none; width: 32px; height: 32px; padding: 0; border-radius: 50%;
-  border: 2px dashed rgba(255, 255, 255, 0.8); background: none; color: #fff;
+  flex: none; width: 38px; height: 38px; padding: 0; border-radius: 50%;
+  /* A ring of photographed stitches (those of assets/stitch-line.webp). */
+  border: none; background: url('/patches/help-ring.png') center / contain no-repeat; color: #fff;
   font-family: var(--font-display); font-size: 1.1rem; line-height: 1;
 }
 .chooser__box.guide { width: min(400px, 100%); word-break: keep-all; }
