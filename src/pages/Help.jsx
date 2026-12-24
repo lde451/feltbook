@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ShareChat } from '../components/Intro.jsx'
 import LayerList from '../components/LayerList.jsx'
+import LockIcon from '../components/LockIcon.jsx'
 import Page from '../components/Page.jsx'
 import StoryFrame from '../components/StoryFrame.jsx'
 import { useAuth } from '../lib/auth.jsx'
@@ -154,7 +155,7 @@ const HELP = [
     picture: (
       <>
         <LayersPractice />
-        <p className="help__try">화살표를 눌러 순서를 바꿔 보세요.</p>
+        <p className="help__try">화살표와 자물쇠를 눌러 보세요.</p>
       </>
     ),
     body: (
@@ -163,7 +164,7 @@ const HELP = [
         <ul>
           <li><b>순서 바꾸기</b> <Key>▲</Key>를 누르면 한 칸 앞으로, <Key>▼</Key>를 누르면 한 칸 뒤로 가요.</li>
           <li><b>가려진 것 고르기</b> 다른 것에 가려 눌리지 않으면 목록에서 이름을 누르세요.</li>
-          <li><b>움직이지 않게 하기</b> 자리를 다 잡은 것은 <Key>잠금</Key>을 누르세요. 실수로 건드려도 움직이지 않아요. 풀려면 <Key>잠김</Key>을 다시 누르세요.</li>
+          <li><b>움직이지 않게 하기</b> 자리를 다 잡은 것은 열린 자물쇠 <Key><LockIcon /></Key>를 눌러 잠그세요. 실수로 건드려도 움직이지 않아요. 닫힌 자물쇠 <Key><LockIcon locked /></Key>를 다시 누르면 풀려요.</li>
         </ul>
         <p>한 번에 맨 앞이나 맨 뒤로 보내려면, 페이지에서 고른 다음 <Key>맨 앞으로</Key>나 <Key>맨 뒤로</Key>를 누르세요. 모바일에서는 <Key>맨 앞</Key>, <Key>맨 뒤</Key>라고 적혀 있어요.</p>
       </>
@@ -228,7 +229,7 @@ const HELP = [
     body: (
       <dl>
         <dt>저장 실패라고 나와요</dt>
-        <dd>인터넷 연결을 확인하고 스티커를 살짝 움직여 보세요. 그러면 다시 저장돼요. <b>저장됨</b>이 보일 때까지 창을 닫지 마세요.</dd>
+        <dd>인터넷 연결을 확인하고 스티커를 움직여 보세요. 그러면 다시 저장돼요. <b>저장됨</b>이 보일 때까지 창을 닫지 마세요.</dd>
         <dt>공유 기간이 끝나면 펠트북이 사라지나요?</dt>
         <dd>아니요. 링크만 닫히고, 펠트북은 내 계정에 그대로 있어요.</dd>
         <dt>하트와 조회 수는 어디서 봐요?</dt>

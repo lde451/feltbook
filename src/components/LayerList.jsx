@@ -1,4 +1,5 @@
 import { FRAMES } from '../lib/frames.js'
+import LockIcon from './LockIcon.jsx'
 import Sticker, { STICKERS } from './Sticker.jsx'
 
 // Stickers and labels of the page, front-most first. Tapping a row selects the
@@ -24,8 +25,14 @@ export default function LayerList({ items, selectedId, onSelect, onMove, onToggl
           </button>
           <button type="button" aria-label="앞으로" onClick={() => onMove(it.id, 1)} disabled={i === items.length - 1}>▲</button>
           <button type="button" aria-label="뒤로" onClick={() => onMove(it.id, -1)} disabled={i === 0}>▼</button>
-          <button type="button" className={it.locked ? 'is-active' : ''} onClick={() => onToggleLock(it)}>
-            {it.locked ? '잠김' : '잠금'}
+          <button
+            type="button"
+            className={it.locked ? 'is-active' : ''}
+            onClick={() => onToggleLock(it)}
+            aria-label={it.locked ? '잠금 풀기' : '잠그기'}
+            title={it.locked ? '잠금 풀기' : '잠그기'}
+          >
+            <LockIcon locked={it.locked} />
           </button>
         </li>
       ))}
