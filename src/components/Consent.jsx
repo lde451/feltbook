@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { deleteAccount } from '../lib/api.js'
 import { PRIVACY_VERSION, TERMS_VERSION } from '../lib/legal.js'
 import { supabase } from '../lib/supabase.js'
@@ -19,11 +19,24 @@ export const hasAgreed = (user) =>
 // Google and Kakao create the account on the first login, so consent is asked right after it,
 // before anything else opens. Also shown when a new version of the texts needs fresh consent.
 export default function Consent({ user }) {
+  const [checked, setChecked] = useState(false)
   const [agreed, setAgreed] = useState(NONE_AGREED)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const allAgreed = AGREEMENTS.every((a) => agreed[a.key])
   const isNew = !user.user_metadata.terms_version
+
+  // This browser's copy of the account can be older than a consent given on another device.
+  // Refreshing brings the current one, and then this page is not shown at all.
+  // A login ended from another device is refused here: forget it, so the login page opens.
+  useEffect(() => {
+    supabase.auth.refreshSession().then(({ error: err }) => {
+      if (err?.status >= 400 && err.status < 500 && err.status !== 429) supabase.auth.signOut({ scope: 'local' })
+      else setChecked(true)
+    })
+  }, [])
+
+  if (!checked) return <div className="editor-loading felt-bg felt-bg--green">불러오는 중…</div>
 
   async function submit(e) {
     e.preventDefault()
