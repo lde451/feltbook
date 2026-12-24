@@ -22,7 +22,10 @@
   font-size: 1.5rem;
 }
 .viewer__edit {
-  font-size: 0.9rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  -webkit-text-stroke: var(--font-display-stroke);
+  font-size: 0.96rem;
   padding: 6px 12px;
   border-radius: 10px;
   text-decoration: none;
@@ -148,7 +151,7 @@
 .viewer__bar h1 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .viewer__actions { flex: none; display: flex; gap: 8px; }
 .viewer__actions .viewer__edit { white-space: nowrap; }
-.viewer__actions button { font: inherit; background: none; cursor: pointer; }
+.viewer__actions button { background: none; cursor: pointer; }
 
 /* "스토리로 저장" sheet */
 .story-saver {
@@ -169,7 +172,7 @@
   color: var(--felt-ink);
 }
 .story-saver__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.story-saver__head h2 { margin: 0; font-family: 'Jua', sans-serif; font-weight: normal; font-size: 1.35rem; }
+.story-saver__head h2 { margin: 0; font-family: var(--font-display); font-weight: 400; -webkit-text-stroke: var(--font-display-stroke); font-size: 1.35rem; }
 .story-saver__close {
   font: inherit;
   width: 36px;
@@ -190,7 +193,9 @@
 .story-saver__modes button {
   flex: 1;
   font: inherit;
-  font-family: 'Jua', sans-serif;
+  font-family: var(--font-display);
+  font-weight: 400;
+  -webkit-text-stroke: var(--font-display-stroke);
   padding: 8px 6px;
   border: none;
   border-radius: 10px;
@@ -219,7 +224,9 @@
   justify-content: center;
   border-radius: 12px;
   background: #e9dfcd;
-  font-family: 'Jua', sans-serif;
+  font-family: var(--font-display);
+  font-weight: 400;
+  -webkit-text-stroke: var(--font-display-stroke);
   color: #7a6a5c;
   text-align: center;
   padding: 10px;

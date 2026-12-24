@@ -292,13 +292,26 @@
 
 .editor button {
   font: inherit;
-  font-size: 0.9rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  -webkit-text-stroke: var(--font-display-stroke);
+  font-size: 0.95rem;
   padding: 6px 10px;
   border-radius: 10px;
   border: 1.5px solid #d8c7ae;
   background: #fff;
   color: inherit;
   cursor: pointer;
+}
+/* Tiles that pick a thing (frame, colour, page, layer) carry its name, not an action: body font. */
+.editor .frame-thumb,
+.editor .layout-thumb,
+.editor .bg-swatch,
+.editor .template-card__pick,
+.editor .page-thumb:not(.page-thumb--add),
+.editor .layer__pick {
+  font-family: inherit;
+  -webkit-text-stroke: 0;
 }
 .editor button:disabled { opacity: 0.45; cursor: default; }
 .editor button.is-active { border-color: #c8403f; box-shadow: 0 0 0 2px #c8403f33; }
@@ -321,7 +334,7 @@
 .add-label { margin-top: 12px; width: 100%; }
 
 .tabs { display: flex; gap: 6px; }
-.tabs button { flex: 1; font-family: var(--font-display); font-weight: 400; -webkit-text-stroke: var(--font-display-stroke); font-size: 1rem; }
+.tabs button { flex: 1; font-size: 1rem; }
 
 .theme-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .editor .theme-chip {
@@ -330,7 +343,7 @@
   gap: 6px;
   padding: 5px 10px 5px 6px;
   border-radius: 999px;
-  font-size: 0.85rem;
+  font-size: 0.92rem;
 }
 .editor .theme-chip.is-active { background: #fff6dc; }
 .theme-chip__dots { display: inline-flex; }
@@ -377,7 +390,7 @@
 
 .template-hint { margin: 0 0 8px; font-size: 0.85rem; color: #7a6a5c; }
 .template-mode { display: flex; gap: 6px; margin-top: 10px; }
-.editor .template-mode button { flex: 1; font-size: 0.85rem; }
+.editor .template-mode button { flex: 1; font-size: 0.92rem; }
 .template-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
 .template-card { position: relative; min-width: 0; }
 .editor .template-card__pick {
@@ -484,7 +497,7 @@
 .editor--compact .editor__title { font-size: 1rem; padding: 5px 8px; }
 .editor--compact .editor__save { font-size: 0.75rem; }
 .editor.editor--compact .editor__share,
-.editor.editor--compact .editor__preview { padding: 5px 9px; font-size: 0.85rem; }
+.editor.editor--compact .editor__preview { padding: 5px 9px; font-size: 0.92rem; }
 
 .editor--compact .editor__stage {
   flex: 1;
@@ -532,7 +545,7 @@
   max-width: 100%;
   overflow-x: auto;
 }
-.editor--compact .quickbar button { min-height: 40px; padding: 6px 7px; font-size: 0.85rem; white-space: nowrap; }
+.editor--compact .quickbar button { min-height: 40px; padding: 6px 7px; font-size: 0.92rem; white-space: nowrap; }
 .quickbar__count { font-size: 0.9rem; color: #7a6a58; white-space: nowrap; padding: 0 6px; }
 
 .drawer {
@@ -570,7 +583,9 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 12px 8px;
-  font-family: 'Jua', sans-serif;
+  font-family: var(--font-display);
+  font-weight: 400;
+  -webkit-text-stroke: var(--font-display-stroke);
 }
 .drawer__body {
   flex: 1;
@@ -617,7 +632,7 @@
 .layer__thumb { flex: none; width: 34px; height: 34px; display: grid; place-items: center; }
 .layer__label {
   width: 30px; height: 20px; border-radius: 5px; display: grid; place-items: center;
-  font-family: 'Jua', sans-serif; font-size: 0.75rem; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  font-family: var(--font-display); font-weight: 400; -webkit-text-stroke: var(--font-display-stroke); font-size: 0.75rem; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
 }
 .layer__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .editor .layer > button:not(.layer__pick) { min-width: 44px; min-height: 48px; padding: 4px 8px; }
