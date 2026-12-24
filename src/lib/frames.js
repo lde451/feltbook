@@ -489,10 +489,10 @@ FRAMES['heart-navy'] = {
 FRAMES['heart-lightpink'] = {
   name: '하트 연핑크',
   src: heartLightPink,
-  w: 681,
-  h: 619,
+  w: 682,
+  h: 620,
   holes: [
-    { x: 81, y: 81, w: 520, h: 447, mask: heartLightPinkMask },
+    { x: 81, y: 82, w: 520, h: 448, mask: heartLightPinkMask },
   ],
 }
 FRAMES['heart-lightyellow'] = {
@@ -553,9 +553,9 @@ FRAMES['circle-lightpink'] = {
   name: '원형 연핑크',
   src: circleLightPink,
   w: 684,
-  h: 686,
+  h: 687,
   holes: [
-    { x: 77, y: 71, w: 529, h: 535, mask: circleLightPinkMask },
+    { x: 78, y: 72, w: 528, h: 535, mask: circleLightPinkMask },
   ],
 }
 FRAMES['circle-lightyellow'] = {
@@ -663,7 +663,7 @@ FRAMES['portrait-lightpink'] = {
   w: 685,
   h: 843,
   holes: [
-    { x: 81, y: 82, w: 524, h: 681 },
+    { x: 81, y: 81, w: 524, h: 681 },
   ],
 }
 FRAMES['portrait-pink'] = {
@@ -726,7 +726,7 @@ FRAMES['landscape-lightpink'] = {
   w: 843,
   h: 685,
   holes: [
-    { x: 82, y: 80, w: 681, h: 524 },
+    { x: 81, y: 80, w: 681, h: 524 },
   ],
 }
 FRAMES['landscape-pink'] = {
