@@ -380,9 +380,6 @@
 }
 .editor .bg-swatch.is-active { box-shadow: none; }
 .bg-swatch.is-active .bg-swatch__chip { border-color: #3b2f2a; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #3b2f2a; }
-.editor .color--none {
-  background: repeating-linear-gradient(45deg, #fff 0 4px, #eee 4px 8px);
-}
 
 .template-hint { margin: 0 0 8px; font-size: 0.85rem; color: #7a6a5c; }
 .template-mode { display: flex; gap: 6px; margin-top: 10px; }

@@ -7,7 +7,7 @@ import LayerList from '../components/LayerList.jsx'
 import Page from '../components/Page.jsx'
 import PanZoom from '../components/PanZoom.jsx'
 import { DEFAULT_CROP, MAX_ZOOM } from '../components/Slot.jsx'
-import Sticker, { BUTTON_PATTERNS, STICKER_GROUPS, STICKERS, STICKER_KEYS, fixedColor, stickerGroup } from '../components/Sticker.jsx'
+import Sticker, { STICKER_GROUPS, STICKERS, STICKER_KEYS, fixedColor, stickerGroup } from '../components/Sticker.jsx'
 import { LAYOUTS } from '../lib/layouts.js'
 import { FRAMES, FRAME_KEYS } from '../lib/frames.js'
 import { FELT_COLORS, PATTERNS } from '../lib/colors.js'
@@ -40,7 +40,6 @@ export default function Editor() {
   const [sel, setSel] = useState(null)
   const [tab, setTab] = useState('template')
   const [saveState, setSaveState] = useState('saved')
-  const [stickerColor, setStickerColor] = useState(null)
   const [stickerTab, setStickerTab] = useState(STICKER_GROUPS[0].key)
   const [labelText, setLabelText] = useState('1월 3일 롯데월드!')
   const [labelColor, setLabelColor] = useState('#fffdf8')
@@ -373,22 +372,16 @@ export default function Editor() {
           )}
                   {selItem.type !== 'photo' && !fixedColor(selItem.kind) && (
             <ColorPicker
-              colors={FELT_COLORS}
+              colors={STICKERS[selItem.kind]?.colors ?? FELT_COLORS}
               value={selItem.color}
               onChange={(color) => updateItem(selItem.id, { color })}
             />
           )}
-          {STICKERS[selItem.kind]?.thread && (
+          {STICKERS[selItem.kind]?.patterns && (
             <>
-              <h3>실 색</h3>
-              <ColorPicker
-                colors={FELT_COLORS}
-                value={selItem.thread ?? STICKERS[selItem.kind].thread}
-                onChange={(thread) => updateItem(selItem.id, { thread })}
-              />
               <h3>무늬</h3>
               <div className="row">
-                {BUTTON_PATTERNS.map((pt) => (
+                {STICKERS[selItem.kind].patterns.map((pt) => (
                   <button
                     key={pt.key}
                     type="button"
@@ -396,26 +389,6 @@ export default function Editor() {
                     onClick={() => updateItem(selItem.id, { pattern: pt.key })}
                   >
                     {pt.name}
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
-          {STICKERS[selItem.kind]?.group === 'letters' && (
-            <>
-              <h3>흰 테두리</h3>
-              <div className="row">
-                {[
-                  [false, '없음'],
-                  [true, '있음'],
-                ].map(([on, name]) => (
-                  <button
-                    key={name}
-                    type="button"
-                    className={Boolean(selItem.border) === on ? 'is-active' : ''}
-                    onClick={() => updateItem(selItem.id, { border: on })}
-                  >
-                    {name}
                   </button>
                 ))}
               </div>
@@ -484,12 +457,6 @@ export default function Editor() {
 
       {tab === 'sticker' && (
         <>
-          {stickerTab !== 'christmas' && stickerTab !== 'stitch' && (
-            <>
-              <h3>스티커 색 (고르지 않으면 기본 색)</h3>
-              <ColorPicker colors={FELT_COLORS} value={stickerColor} onChange={setStickerColor} allowNone />
-            </>
-          )}
           <div className="sticker-groups">
             {STICKER_GROUPS.map((g) => (
               <button
@@ -508,9 +475,9 @@ export default function Editor() {
                 key={k}
                 type="button"
                 title={STICKERS[k].name}
-                onClick={() => addItem(newSticker(k, (fixedColor(k) ? null : stickerColor) ?? STICKERS[k].color))}
+                onClick={() => addItem(newSticker(k, STICKERS[k].color))}
               >
-                <Sticker kind={k} color={stickerColor ?? STICKERS[k].color} />
+                <Sticker kind={k} color={STICKERS[k].color} />
               </button>
             ))}
           </div>
@@ -1092,18 +1059,10 @@ function BgPicker({ value, onChange }) {
   )
 }
 
-function ColorPicker({ colors, value, onChange, allowNone = false }) {
+function ColorPicker({ colors, value, onChange }) {
   const shown = value && !colors.includes(value) ? [value, ...colors] : colors
   return (
     <div className="colors">
-      {allowNone && (
-        <button
-          type="button"
-          className={`color color--none${value == null ? ' is-active' : ''}`}
-          onClick={() => onChange(null)}
-          title="기본 색"
-        />
-      )}
       {shown.map((c) => (
         <button
           key={c}

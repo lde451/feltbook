@@ -18,7 +18,7 @@ export default function LayerList({ items, selectedId, onSelect, onMove, onToggl
               ) : it.type === 'photo' ? (
                 <img className="layer__frame" src={FRAMES[it.frame]?.src} alt="" />
               ) : (
-                <Sticker kind={it.kind} color={it.color} thread={it.thread} pattern={it.pattern} border={it.border} />
+                <Sticker kind={it.kind} color={it.color} thread={it.thread} pattern={it.pattern} />
               )}
             </span>
             <span className="layer__name">{it.type === 'label' ? it.text || '글씨' : it.type === 'photo' ? FRAMES[it.frame]?.name ?? '사진 틀' : STICKERS[it.kind]?.name ?? '스티커'}</span>
