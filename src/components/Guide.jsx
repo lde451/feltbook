@@ -7,7 +7,7 @@ const STEPS = [
   {
     title: '사진을 넣어요',
     picture: <Still page={PLAIN_PAGE} />,
-    text: <><Key>사진</Key> 탭에서 틀을 고르면 바로 사진을 넣을 수 있어요.</>,
+    text: <><Key>사진</Key> 탭에서 프레임을 고르면 바로 사진을 넣을 수 있어요.</>,
   },
   {
     title: '펠트로 꾸며요',

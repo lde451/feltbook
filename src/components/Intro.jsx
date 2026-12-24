@@ -33,7 +33,7 @@ export default function Intro() {
       </section>
 
       <section className="intro__steps">
-        <Step title="사진을 고르고" text="폴라로이드, 네컷, 필름 틀에 사진을 넣어요.">
+        <Step title="사진을 고르고" text="폴라로이드, 4컷, 필름 프레임에 사진을 넣어요.">
           <Page page={PLAIN_PAGE} />
         </Step>
         <Step title="펠트로 꾸미고" text="스티커와 단추, 글자를 원하는 자리에 붙여요.">

@@ -23,7 +23,7 @@ export default function LayerList({ items, selectedId, onSelect, onMove, onToggl
                 <Sticker kind={it.kind} color={it.color} thread={it.thread} pattern={it.pattern} />
               )}
             </span>
-            <span className="layer__name">{it.type === 'label' ? it.text || '글씨' : it.type === 'photo' ? FRAMES[it.frame]?.name ?? '사진 틀' : STICKERS[it.kind]?.name ?? '스티커'}</span>
+            <span className="layer__name">{it.type === 'label' ? it.text || '글씨' : it.type === 'photo' ? FRAMES[it.frame]?.name ?? '사진 프레임' : STICKERS[it.kind]?.name ?? '스티커'}</span>
           </button>
           <button type="button" aria-label="앞으로" onClick={() => onMove(it.id, 1)} disabled={i === items.length - 1}>▲</button>
           <button type="button" aria-label="뒤로" onClick={() => onMove(it.id, -1)} disabled={i === 0}>▼</button>
