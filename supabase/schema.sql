@@ -166,60 +166,86 @@ create policy "users see own admin row" on public.template_admins
 --   select id from auth.users where email = 'you@example.com'
 -- on conflict do nothing;
 
--- Likes and views on shared books. Anyone who opens a share link counts as one view and can
--- like it once, logged in or not. "Once" means once per visit: the page remembers it for the
--- tab (a reload keeps it), and opening the link again later is a new visit. The owner's own
--- preview and closed links do not count. The numbers live in their own table so they do not touch
--- books.updated_at. Nobody reads or writes the table directly; only the functions below do.
+-- Likes on shared books. Anyone who opens a share link can like it once, logged in or not.
+-- "Once" means once per visit: the page remembers it for the tab (a reload keeps it), and opening
+-- the link again later is a new visit. Closed links do not count. likes_public is the owner's
+-- choice for each book: when false, only the owner gets the number (others can still like).
+-- The numbers live in their own table so they do not touch books.updated_at. Nobody reads or
+-- writes the table directly; only the functions below do.
 create table if not exists public.book_stats (
   book_id uuid primary key references public.books (id) on delete cascade,
-  likes bigint not null default 0 check (likes >= 0),
-  views bigint not null default 0 check (views >= 0)
+  likes bigint not null default 0 check (likes >= 0)
 );
+
+alter table public.book_stats add column if not exists likes_public boolean not null default true;
+
+-- Views are no longer counted: this deletes the numbers counted before.
+alter table public.book_stats drop column if exists views;
 
 alter table public.book_stats enable row level security;
 
--- Numbers of a shared book (zeros when nobody has come yet, no row when the link is wrong).
-create or replace function public.get_book_stats(p_share_id text)
-returns table (likes bigint, views bigint)
+-- The functions are dropped first because what they return has changed.
+drop function if exists public.get_book_stats(text);
+drop function if exists public.count_book(text, text);
+drop function if exists public.my_book_stats();
+
+-- Likes of a shared book (zero when nobody has liked it yet, no row when the link is wrong).
+-- likes is null when the owner keeps the number private and someone else asks.
+create function public.get_book_stats(p_share_id text)
+returns table (likes bigint, likes_public boolean)
 language sql stable security definer set search_path = public as $$
-  select coalesce(s.likes, 0), coalesce(s.views, 0)
+  select
+    case when coalesce(s.likes_public, true) or b.owner = auth.uid() then coalesce(s.likes, 0) end,
+    coalesce(s.likes_public, true)
   from public.books b
   left join public.book_stats s on s.book_id = b.id
   where b.share_id = p_share_id;
 $$;
 
--- p_what = 'like' or 'view': adds one and returns the new numbers.
+-- p_what = 'like': adds one and returns the same as get_book_stats.
 -- A closed link (a year after the book was made, see get_shared_book) counts nothing.
-create or replace function public.count_book(p_share_id text, p_what text)
-returns table (likes bigint, views bigint)
+create function public.count_book(p_share_id text, p_what text)
+returns table (likes bigint, likes_public boolean)
 language sql volatile security definer set search_path = public as $$
-  insert into public.book_stats as s (book_id, likes, views)
-  select b.id, (p_what = 'like')::int, (p_what = 'view')::int
+  insert into public.book_stats as s (book_id, likes)
+  select b.id, 1
   from public.books b
-  where b.share_id = p_share_id and p_what in ('like', 'view')
+  where b.share_id = p_share_id and p_what = 'like'
     and b.created_at > now() - interval '1 year'
-  on conflict (book_id) do update
-    set likes = s.likes + excluded.likes, views = s.views + excluded.views
-  returning s.likes, s.views;
+  on conflict (book_id) do update set likes = s.likes + 1
+  returning
+    case when s.likes_public or auth.uid() = (select owner from public.books where id = s.book_id) then s.likes end,
+    s.likes_public;
 $$;
 
--- Numbers of the caller's own books, for the book list.
-create or replace function public.my_book_stats()
-returns table (book_id uuid, likes bigint, views bigint)
+-- Likes of the caller's own books, for the book list.
+create function public.my_book_stats()
+returns table (book_id uuid, likes bigint, likes_public boolean)
 language sql stable security definer set search_path = public as $$
-  select s.book_id, s.likes, s.views
+  select s.book_id, s.likes, s.likes_public
   from public.book_stats s
   join public.books b on b.id = s.book_id
   where b.owner = auth.uid();
 $$;
 
+-- Shows or hides the number of likes of one of the caller's own books.
+-- Returns the choice as saved (null when the book is not theirs).
+create or replace function public.set_likes_public(p_book_id uuid, p_public boolean) returns boolean
+language sql volatile security definer set search_path = public as $$
+  insert into public.book_stats (book_id, likes_public)
+  select b.id, p_public from public.books b where b.id = p_book_id and b.owner = auth.uid()
+  on conflict (book_id) do update set likes_public = excluded.likes_public
+  returning likes_public;
+$$;
+
 revoke execute on function public.get_book_stats(text) from public;
 revoke execute on function public.count_book(text, text) from public;
 revoke execute on function public.my_book_stats() from public;
+revoke execute on function public.set_likes_public(uuid, boolean) from public, anon;
 grant execute on function public.get_book_stats(text) to anon, authenticated;
 grant execute on function public.count_book(text, text) to anon, authenticated;
 grant execute on function public.my_book_stats() to authenticated;
+grant execute on function public.set_likes_public(uuid, boolean) to authenticated;
 
 -- Deleting one's own account ("탈퇴하기" on the book list). Books, likes and logins go with it
 -- (on delete cascade). Files are deleted through the Storage API, not SQL, so while the user still has photo files

@@ -8,7 +8,7 @@ import { templateToPage, useTemplates } from '../lib/templates.js'
 import { clearLocalBooks, loadBook as loadLocalBook, saveBook as saveLocalBook } from '../lib/storage.js'
 import { dataUrlToBlob } from '../lib/image.js'
 import { supabase } from '../lib/supabase.js'
-import { myBookStats } from '../lib/stats.js'
+import { myBookStats, setLikesPublic } from '../lib/stats.js'
 import { accountName, useAuth } from '../lib/auth.jsx'
 import { LegalLinks, LegalNotice } from './Legal.jsx'
 
@@ -21,7 +21,7 @@ export default function Books() {
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
   const [copied, setCopied] = useState(null)
-  const [stats, setStats] = useState({}) // { [bookId]: { likes, views } } from the shared links
+  const [stats, setStats] = useState({}) // { [bookId]: { likes, likesPublic } } from the shared links
   // Arriving from "나도 펠트북 만들기" on a shared book opens the chooser right away.
   const [choosing, setChoosing] = useState(Boolean(location.state?.startNew))
   const [leaving, setLeaving] = useState(false)
@@ -91,6 +91,19 @@ export default function Books() {
     }
   }
 
+  async function toggleLikes(book) {
+    const isPublic = !(stats[book.id]?.likesPublic ?? true)
+    const show = (value) => setStats((s) => ({ ...s, [book.id]: { likes: 0, ...s[book.id], likesPublic: value } }))
+    setError('')
+    show(isPublic)
+    try {
+      await setLikesPublic(book.id, isPublic)
+    } catch {
+      show(!isPublic)
+      setError('좋아요 공개 설정을 바꾸지 못했습니다. 잠시 뒤 다시 눌러 주세요.')
+    }
+  }
+
   async function copyLink(book) {
     const url = shareUrl(book.shareId)
     try {
@@ -131,11 +144,11 @@ export default function Books() {
               {b.pages[0] && <Page page={b.pages[0]} />}
             </Link>
             <h2>{b.title}</h2>
-            <p className="book-card__stats">
+            <div className="book-card__stats">
               <FeltHeart filled className="book-card__heart" />
               {(stats[b.id]?.likes ?? 0).toLocaleString('ko-KR')}
-              <span>조회 {(stats[b.id]?.views ?? 0).toLocaleString('ko-KR')}</span>
-            </p>
+              <LikesSwitch on={stats[b.id]?.likesPublic ?? true} onToggle={() => toggleLikes(b)} />
+            </div>
             <p className={`book-card__share${shareOpen(b) ? '' : ' book-card__share--closed'}`}>
               {shareOpen(b) ? `공유 링크 ${formatDate(b.shareEndsAt)}까지` : '공유 기간이 끝났습니다'}
             </p>
@@ -168,6 +181,24 @@ export default function Books() {
       </footer>
       {leaving && <LeaveDialog name={accountName(session.user)} onClose={() => setLeaving(false)} />}
     </main>
+  )
+}
+
+// Whether people with the link see the number of likes. The owner always does.
+function LikesSwitch({ on, onToggle }) {
+  return (
+    <button
+      type="button"
+      className="likes-switch"
+      role="switch"
+      aria-checked={on}
+      aria-label="좋아요 수 공개"
+      title={on ? '링크를 받은 사람도 좋아요 수를 볼 수 있어요' : '좋아요 수가 나에게만 보여요'}
+      onClick={onToggle}
+    >
+      {on ? '좋아요 공개' : '좋아요 비공개'}
+      <span className="likes-switch__track" />
+    </button>
   )
 }
 

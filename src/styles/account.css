@@ -110,7 +110,40 @@
   font-size: 0.85rem;
   color: #7a675c;
 }
-.book-card__stats span { margin-left: 10px; }
+.likes-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  padding: 6px 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.likes-switch__track {
+  position: relative;
+  width: 32px;
+  height: 18px;
+  border-radius: 999px;
+  background: #cbbba3;
+  transition: background 0.15s;
+}
+.likes-switch__track::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  transition: transform 0.15s;
+}
+.likes-switch[aria-checked='true'] .likes-switch__track { background: var(--felt-red); }
+.likes-switch[aria-checked='true'] .likes-switch__track::after { transform: translateX(14px); }
 .book-card__heart { width: 16px; height: 16px; }
 .book-card__share { margin: 0 2px 8px; font-size: 0.78rem; color: #8a7a6a; }
 .book-card__share--closed { color: var(--felt-red); }
