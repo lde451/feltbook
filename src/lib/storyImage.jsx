@@ -3,6 +3,7 @@ import FeltDefs from '../components/FeltDefs.jsx'
 import StoryFrame from '../components/StoryFrame.jsx'
 import { loadImageSize } from '../components/Slot.jsx'
 import { pagePhotos } from './book.js'
+import { tagSrgb } from './pngColor.js'
 import feltCss from '../styles/felt.css?inline'
 import pageCss from '../styles/editor.css?inline'
 import storyCss from '../styles/story.css?inline'
@@ -56,9 +57,10 @@ export async function makeStoryImage(page, { felt, clear = false } = {}) {
   await new Promise((r) => setTimeout(r, 150))
   ctx.clearRect(0, 0, w, h)
   ctx.drawImage(img, 0, 0)
-  return new Promise((resolve, reject) =>
+  const png = await new Promise((resolve, reject) =>
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('이미지를 만들지 못했습니다.'))), 'image/png'),
   )
+  return tagSrgb(png)
 }
 
 // Swaps every image the markup points at (SVG <image>, <img>, and url(...)
