@@ -27,7 +27,7 @@ export default function Intro() {
     <div className="intro" id="intro">
       <section className="intro__book">
         <h2>펠트 위에 사진을 붙이고 꾸미는 포토북이에요</h2>
-        <p>연인, 친구, 가족과 보낸 날들을 한{'\u00a0'}권으로 엮어 링크로 선물하세요.</p>
+        <p>연인, 친구, 가족과 보낸 날들을 한{'\u00a0'}권으로 엮어 링크로 보여 주세요.</p>
         <FlipBook pages={SAMPLE_BOOK} mode={phone ? 'single' : 'spread'} />
         <p className="intro__hint">책장을 눌러서 넘겨 보세요</p>
       </section>
@@ -39,13 +39,13 @@ export default function Intro() {
         <Step title="펠트로 꾸미고" text="스티커와 단추, 글자를 원하는 자리에 붙여요.">
           <Page page={DECORATED_PAGE} />
         </Step>
-        <Step title="링크로 선물해요" text="받는 사람은 가입하지 않아도 바로 넘겨 볼 수 있어요.">
+        <Step title="링크로 공유해요" text="받는 사람은 가입하지 않아도 바로 넘겨 볼 수 있어요.">
           <ShareChat />
         </Step>
       </section>
 
       <section className="intro__end">
-        <h2>누구에게 만들어 줄까요?</h2>
+        <h2>어떤 추억을 담아 볼까요?</h2>
         <Link className="felt-button stitched" to={session ? '/books' : '/login'}>
           펠트북 만들기
         </Link>

@@ -208,7 +208,7 @@ const HELP = [
   },
   {
     id: 'share',
-    title: '링크로 선물하기',
+    title: '링크로 공유하기',
     felt: '#f6c8d0',
     picture: <div aria-hidden="true"><ShareChat /></div>,
     body: (
