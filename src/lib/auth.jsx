@@ -3,6 +3,10 @@ import { Navigate, useLocation } from 'react-router-dom'
 import { supabase } from './supabase.js'
 import Consent, { hasAgreed } from '../components/Consent.jsx'
 
+// Set while this browser is logged out after having been logged in: the next Kakao login then
+// asks which account to use instead of silently taking the last one.
+export const LOGGED_OUT_KEY = 'feltbook-logged-out'
+
 const AuthContext = createContext({ session: undefined })
 
 export function AuthProvider({ children }) {
@@ -12,7 +16,11 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     if (!supabase) return
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
-    const { data } = supabase.auth.onAuthStateChange((_event, s) => setSession(s))
+    const { data } = supabase.auth.onAuthStateChange((event, s) => {
+      if (event === 'SIGNED_OUT') localStorage.setItem(LOGGED_OUT_KEY, '1')
+      else if (s) localStorage.removeItem(LOGGED_OUT_KEY)
+      setSession(s)
+    })
     return () => data.subscription.unsubscribe()
   }, [])
 

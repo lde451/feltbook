@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { supabase, supabaseReady } from '../lib/supabase.js'
-import { useAuth } from '../lib/auth.jsx'
+import { LOGGED_OUT_KEY, useAuth } from '../lib/auth.jsx'
 import FeltLogo from '../components/FeltLogo.jsx'
 import { LegalLinks } from './Legal.jsx'
 import googleG from '../assets/google-g.png'
@@ -20,6 +20,19 @@ const refused = !answer.has('error')
   : answer.get('error') === 'access_denied'
     ? '로그인을 취소했습니다.'
     : '로그인하지 못했습니다. 잠시 뒤 다시 눌러 주세요.'
+
+// Extra words for the provider's login page.
+function askFor(provider) {
+  // Google always shows its list of accounts.
+  if (provider === 'google') return { prompt: 'select_account' }
+  // Supabase asks Kakao for the email address too, which only business apps may ask for:
+  // Kakao then refuses the login. This replaces its list.
+  const params = { scope: 'profile_nickname' }
+  // Kakao has no such list for a browser with one account (select_account logs in by itself), so
+  // after a logout ask for its login form. KakaoTalk's own browser does not offer that.
+  if (localStorage.getItem(LOGGED_OUT_KEY) && !IN_KAKAOTALK) params.prompt = 'login'
+  return params
+}
 
 export default function Login() {
   const { session } = useAuth()
@@ -42,9 +55,7 @@ export default function Login() {
       provider,
       options: {
         redirectTo: `${window.location.origin}/login`,
-        // Supabase asks Kakao for the email address too, which only business apps may ask for:
-        // Kakao then refuses the login. This replaces its list.
-        ...(provider === 'kakao' && { queryParams: { scope: 'profile_nickname' } }),
+        queryParams: askFor(provider),
       },
     })
     if (err) setError('로그인 화면을 열지 못했습니다. 잠시 뒤 다시 눌러 주세요.')
