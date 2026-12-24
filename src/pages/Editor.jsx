@@ -759,9 +759,9 @@ export default function Editor() {
         <section className="editor__stage">
           {pageView}
           <div className="editor__page-tools">
-            <button type="button" onClick={() => goToPage(pageIdx - 1)} disabled={pageIdx === 0}>◀ 이전 페이지</button>
+            <button type="button" onClick={() => goToPage(pageIdx - 1)} disabled={pageIdx === 0}>◀ 이전</button>
             <span className="editor__page-count">{pageCount}</span>
-            <button type="button" onClick={() => goToPage(pageIdx + 1)} disabled={pageIdx === book.pages.length - 1}>다음 페이지 ▶</button>
+            <button type="button" onClick={() => goToPage(pageIdx + 1)} disabled={pageIdx === book.pages.length - 1}>다음 ▶</button>
             {magnetButton}
             {deleteButton}
             {lockedCount > 0 && (
