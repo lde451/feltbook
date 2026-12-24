@@ -1,5 +1,6 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import BarMenu from '../components/BarMenu.jsx'
 import Guide from '../components/Guide.jsx'
 import LayerList from '../components/LayerList.jsx'
 import Page from '../components/Page.jsx'
@@ -641,11 +642,25 @@ export default function Editor() {
               ? '저장 실패'
               : '저장됨'}
       </span>
-      <button type="button" className="editor__help" onClick={() => setGuide(true)} aria-label="사용법 보기" title="사용법">?</button>
-      <button type="button" className="editor__share" onClick={copyShareLink}>
-        {copied ? '복사됨!' : compact ? '공유' : '공유 링크'}
-      </button>
-      <Link to={`/view/${book.id}`} className="editor__preview">미리보기</Link>
+      {compact ? (
+        <BarMenu>
+          {(close) => (
+            <>
+              <button type="button" onClick={copyShareLink}>{copied ? '링크 복사됨!' : '공유'}</button>
+              <Link to={`/view/${book.id}`}>미리보기</Link>
+              <button type="button" onClick={() => { close(); setGuide(true) }}>도움말</button>
+            </>
+          )}
+        </BarMenu>
+      ) : (
+        <>
+          <button type="button" className="editor__help" onClick={() => setGuide(true)} aria-label="사용법 보기" title="사용법">?</button>
+          <button type="button" className="editor__share" onClick={copyShareLink}>
+            {copied ? '복사됨!' : '공유 링크'}
+          </button>
+          <Link to={`/view/${book.id}`} className="editor__preview">미리보기</Link>
+        </>
+      )}
     </header>
   )
 
@@ -771,7 +786,7 @@ export default function Editor() {
         </div>
 
         <input ref={fileRef} type="file" accept="image/*" hidden onChange={onFile} />
-        {guide && <Guide onClose={closeGuide} />}
+        {guide && <Guide compact onClose={closeGuide} />}
       </div>
     )
   }

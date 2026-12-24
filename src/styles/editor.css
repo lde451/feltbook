@@ -479,7 +479,7 @@
   min-height: 0;
   overflow: hidden;
 }
-.editor--compact .editor__bar { gap: 8px; padding: 8px 10px; }
+.editor--compact .editor__bar { position: relative; z-index: 40; gap: 10px; padding: 8px 10px; }
 .editor--compact .editor__home { font-size: 1.15rem; }
 .editor--compact .editor__title { font-size: 1rem; padding: 5px 8px; }
 .editor--compact .editor__save { font-size: 0.75rem; }
@@ -501,6 +501,43 @@
   min-width: 0;
   padding-top: calc(26px * var(--size, 1));
 }
+
+.editor--compact .editor__title { text-overflow: ellipsis; }
+
+/* The "≡" menu in the phone editor's bar: share, preview, help. */
+.bar-menu { flex: none; }
+.editor .bar-menu__toggle { display: grid; place-items: center; width: 44px; height: 44px; margin: -4px -6px -4px 0; padding: 0; border: none; background: none; color: #fff; -webkit-tap-highlight-color: transparent; }
+.menu-icon { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+.help-key .menu-icon { width: 1.2em; height: 1.2em; vertical-align: -0.25em; }
+.bar-menu__away { position: fixed; inset: 0; z-index: 40; }
+.bar-menu__list {
+  position: absolute;
+  z-index: 41;
+  top: calc(100% + 6px);
+  right: 10px;
+  min-width: 148px;
+  padding: 6px;
+  border: 2px dashed #d8c7ae;
+  border-radius: 16px;
+  background: #f6efe2;
+  box-shadow: 0 6px 18px rgba(59, 47, 42, 0.28);
+}
+.editor .bar-menu__list > * {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 11px 14px;
+  border: none;
+  background: none;
+  color: var(--felt-ink);
+  font-family: var(--font-display);
+  font-weight: 400;
+  -webkit-text-stroke: var(--font-display-stroke);
+  font-size: 1.05rem;
+  text-align: left;
+  text-decoration: none;
+}
+.editor .bar-menu__list > * + * { border-top: 1.5px dashed #d8c7ae; border-radius: 0; }
 
 /* The room the book moves in, out to the sides of the screen. */
 .panzoom {

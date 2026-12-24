@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { DECORATED_PAGE, PLAIN_PAGE } from '../lib/sampleBook.js'
-import { Key, Practice, SizeDot, Still, TurnDot } from '../pages/Help.jsx'
+import { Key, MenuKey, Practice, SizeDot, Still, TurnDot } from '../pages/Help.jsx'
 import { ShareChat } from './Intro.jsx'
 
 const STEPS = [
@@ -22,14 +22,15 @@ const STEPS = [
   {
     title: '링크로 선물해요',
     picture: <ShareChat />,
-    text: <>다 꾸몄다면 위쪽 <Key>공유</Key> 버튼을 눌러 링크를 복사해 보내세요. 저장은 자동으로 돼요.</>,
+    text: <>다 꾸몄다면 위쪽 <Key>공유 링크</Key>를 눌러 링크를 복사해 보내세요. 저장은 자동으로 돼요.</>,
+    compactText: <>다 꾸몄다면 위쪽 <MenuKey />에서 <Key>공유</Key>를 눌러 링크를 복사해 보내세요. 저장은 자동으로 돼요.</>,
   },
 ]
 
-// The short guide over the editor: opens by itself with the first book, later from the "?" button.
-export default function Guide({ onClose }) {
+// The short guide over the editor: opens by itself with the first book, later from the "?" button (phones: 도움말 in the menu).
+export default function Guide({ compact, onClose }) {
   const [step, setStep] = useState(0)
-  const { title, picture, text } = STEPS[step]
+  const { title, picture, text, compactText } = STEPS[step]
   const last = step === STEPS.length - 1
 
   useEffect(() => {
@@ -46,7 +47,7 @@ export default function Guide({ onClose }) {
           <button type="button" className="chooser__close" onClick={onClose} aria-label="닫기">✕</button>
         </header>
         <div className="guide__picture">{picture}</div>
-        <p className="guide__text" aria-live="polite">{text}</p>
+        <p className="guide__text" aria-live="polite">{(compact && compactText) || text}</p>
         <div className="guide__nav">
           <button type="button" onClick={() => setStep(step - 1)} disabled={step === 0}>이전</button>
           <span>{step + 1} / {STEPS.length}</span>
