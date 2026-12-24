@@ -158,27 +158,23 @@
   height: 100%;
   display: grid;
   place-items: center;
-  padding: 0 0.8em;
-  border-radius: 0.5em;
-  background-color: var(--label-bg);
-  background-image: var(--felt-noise);
-  background-size: calc(160px * var(--size, 1));
-  box-shadow: 0 0.3cqw 0.4cqw rgba(0, 0, 0, 0.22);
   font-family: var(--font-display);
   font-weight: 400;
   -webkit-text-stroke: var(--font-display-stroke);
   line-height: 1;
   white-space: nowrap;
-  overflow: hidden;
 }
-.felt-label::after {
-  content: '';
+.felt-label > span { position: relative; }
+/* The pictures carry their soft shadow, so they reach past the label by 10/132 of its height. */
+.felt-label__felt { position: absolute; inset: -0.18em; }
+.felt-label__felt img { position: absolute; right: 0; top: 0; height: 100%; max-width: none; }
+/* The strip stops under the right end and fades out where that end is fully there, so the join does not show. */
+.felt-label__felt div {
   position: absolute;
-  inset: 0.18em;
-  border: 0.06em dashed currentColor;
-  opacity: 0.55;
-  border-radius: 0.38em;
-  pointer-events: none;
+  inset: 0 1.66em 0 0;
+  background: left / auto 100% no-repeat;
+  -webkit-mask-image: linear-gradient(to left, transparent, #000 0.235em);
+  mask-image: linear-gradient(to left, transparent, #000 0.235em);
 }
 
 /* ---------- Editor layout ---------- */

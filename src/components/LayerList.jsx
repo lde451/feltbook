@@ -1,4 +1,6 @@
+import { inkOn } from '../lib/colors.js'
 import { FRAMES } from '../lib/frames.js'
+import { labelColor } from '../lib/labels.js'
 import LockIcon from './LockIcon.jsx'
 import Sticker, { STICKERS } from './Sticker.jsx'
 
@@ -14,7 +16,7 @@ export default function LayerList({ items, selectedId, onSelect, onMove, onToggl
           <button type="button" className="layer__pick" onClick={() => onSelect(it.id)}>
             <span className="layer__thumb">
               {it.type === 'label' ? (
-                <span className="layer__label" style={{ background: it.color }}>가</span>
+                <span className="layer__label" style={{ background: labelColor(it.color), color: inkOn(labelColor(it.color)) }}>가</span>
               ) : it.type === 'photo' ? (
                 <img className="layer__frame" src={FRAMES[it.frame]?.src} alt="" />
               ) : (
