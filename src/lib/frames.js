@@ -52,6 +52,14 @@ import circleSky from '../assets/frames/circle-sky.webp'
 import circleSkyMask from '../assets/frames/circle-sky-mask.png'
 import circleWhite from '../assets/frames/circle-white.webp'
 import circleWhiteMask from '../assets/frames/circle-white-mask.png'
+import circlePink from '../assets/frames/circle-pink.webp'
+import circlePinkMask from '../assets/frames/circle-pink-mask.png'
+import circleBlack from '../assets/frames/circle-black.webp'
+import circleBlackMask from '../assets/frames/circle-black-mask.png'
+import circleNavy from '../assets/frames/circle-navy.webp'
+import circleNavyMask from '../assets/frames/circle-navy-mask.png'
+import circleLightPink from '../assets/frames/circle-lightpink.webp'
+import circleLightPinkMask from '../assets/frames/circle-lightpink-mask.png'
 import circleLightYellow from '../assets/frames/circle-lightyellow.webp'
 import circleLightYellowMask from '../assets/frames/circle-lightyellow-mask.png'
 
@@ -415,91 +423,127 @@ FRAMES['film-lightyellow'] = {
 FRAMES['heart-sky'] = {
   name: '하트 연하늘',
   src: heartSky,
-  w: 650,
-  h: 610,
+  w: 680,
+  h: 617,
   holes: [
-    { x: 110, y: 108, w: 430, h: 382, mask: heartSkyMask },
+    { x: 80, y: 80, w: 521, h: 449, mask: heartSkyMask },
   ],
 }
 FRAMES['heart-white'] = {
   name: '하트 하양',
   src: heartWhite,
-  w: 652,
-  h: 612,
+  w: 682,
+  h: 619,
   holes: [
-    { x: 111, y: 109, w: 429, h: 381, mask: heartWhiteMask },
+    { x: 81, y: 81, w: 520, h: 449, mask: heartWhiteMask },
   ],
 }
 FRAMES['heart-pink'] = {
   name: '하트 진분홍',
   src: heartPink,
-  w: 655,
-  h: 615,
+  w: 683,
+  h: 620,
   holes: [
-    { x: 115, y: 113, w: 426, h: 376, mask: heartPinkMask },
+    { x: 83, y: 82, w: 518, h: 447, mask: heartPinkMask },
   ],
 }
 FRAMES['heart-black'] = {
   name: '하트 검정',
   src: heartBlack,
-  w: 652,
-  h: 612,
+  w: 680,
+  h: 619,
   holes: [
-    { x: 112, y: 110, w: 428, h: 379, mask: heartBlackMask },
+    { x: 80, y: 81, w: 520, h: 449, mask: heartBlackMask },
   ],
 }
 FRAMES['heart-navy'] = {
   name: '하트 네이비',
   src: heartNavy,
-  w: 652,
-  h: 612,
+  w: 680,
+  h: 619,
   holes: [
-    { x: 112, y: 110, w: 428, h: 379, mask: heartNavyMask },
+    { x: 80, y: 81, w: 520, h: 449, mask: heartNavyMask },
   ],
 }
 FRAMES['heart-lightpink'] = {
   name: '하트 연핑크',
   src: heartLightPink,
-  w: 653,
-  h: 613,
+  w: 682,
+  h: 620,
   holes: [
-    { x: 113, y: 111, w: 427, h: 377, mask: heartLightPinkMask },
+    { x: 81, y: 82, w: 520, h: 448, mask: heartLightPinkMask },
   ],
 }
 FRAMES['heart-lightyellow'] = {
   name: '하트 연노랑',
   src: heartLightYellow,
-  w: 652,
-  h: 612,
+  w: 682,
+  h: 619,
   holes: [
-    { x: 111, y: 110, w: 429, h: 379, mask: heartLightYellowMask },
+    { x: 81, y: 82, w: 520, h: 448, mask: heartLightYellowMask },
   ],
 }
 FRAMES['circle-sky'] = {
   name: '원형 연하늘',
   src: circleSky,
-  w: 605,
-  h: 609,
+  w: 684,
+  h: 686,
   holes: [
-    { x: 109, y: 110, w: 387, h: 390, mask: circleSkyMask },
+    { x: 77, y: 70, w: 530, h: 536, mask: circleSkyMask },
   ],
 }
 FRAMES['circle-white'] = {
   name: '원형 하양',
   src: circleWhite,
-  w: 605,
-  h: 609,
+  w: 684,
+  h: 686,
   holes: [
-    { x: 110, y: 111, w: 385, h: 389, mask: circleWhiteMask },
+    { x: 78, y: 71, w: 528, h: 535, mask: circleWhiteMask },
+  ],
+}
+FRAMES['circle-pink'] = {
+  name: '원형 진분홍',
+  src: circlePink,
+  w: 686,
+  h: 687,
+  holes: [
+    { x: 80, y: 72, w: 526, h: 534, mask: circlePinkMask },
+  ],
+}
+FRAMES['circle-black'] = {
+  name: '원형 검정',
+  src: circleBlack,
+  w: 684,
+  h: 686,
+  holes: [
+    { x: 78, y: 71, w: 528, h: 535, mask: circleBlackMask },
+  ],
+}
+FRAMES['circle-navy'] = {
+  name: '원형 네이비',
+  src: circleNavy,
+  w: 684,
+  h: 686,
+  holes: [
+    { x: 78, y: 71, w: 528, h: 535, mask: circleNavyMask },
+  ],
+}
+FRAMES['circle-lightpink'] = {
+  name: '원형 연핑크',
+  src: circleLightPink,
+  w: 684,
+  h: 687,
+  holes: [
+    { x: 78, y: 72, w: 528, h: 535, mask: circleLightPinkMask },
   ],
 }
 FRAMES['circle-lightyellow'] = {
   name: '원형 연노랑',
   src: circleLightYellow,
-  w: 607,
-  h: 610,
+  w: 684,
+  h: 686,
   holes: [
-    { x: 111, y: 111, w: 385, h: 389, mask: circleLightYellowMask },
+    { x: 78, y: 71, w: 528, h: 535, mask: circleLightYellowMask },
   ],
 }
 
