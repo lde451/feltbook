@@ -51,7 +51,8 @@ export default function Books() {
     try {
       const { title, pages } = group ? { title: group.theme, pages: group.templates.map(templateToPage) } : newBook()
       const book = await createBook({ title, pages })
-      navigate(`/edit/${book.id}`)
+      // The very first book opens with the short guide.
+      navigate(`/edit/${book.id}`, { state: { guide: books?.length === 0 } })
     } catch {
       setError('새 펠트북을 만들지 못했습니다.')
       setBusy('')
@@ -106,6 +107,7 @@ export default function Books() {
       <header className="books__bar">
         <h1>내 펠트북</h1>
         <span className="books__who">{session.user.email}</span>
+        <Link to="/help" className="books__logout">도움말</Link>
         <button type="button" className="books__logout" onClick={() => supabase.auth.signOut()}>
           로그아웃
         </button>

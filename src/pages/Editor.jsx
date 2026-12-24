@@ -1,5 +1,6 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import Guide from '../components/Guide.jsx'
 import Page from '../components/Page.jsx'
 import PanZoom from '../components/PanZoom.jsx'
 import { DEFAULT_CROP, MAX_ZOOM } from '../components/Slot.jsx'
@@ -24,6 +25,10 @@ const TABS = [
 
 export default function Editor() {
   const { id } = useParams()
+  const location = useLocation()
+  const navigate = useNavigate()
+  const [guide, setGuide] = useState(Boolean(location.state?.guide))
+  const closeGuide = useCallback(() => setGuide(false), [])
   const [book, setBook] = useState(null)
   const [loadError, setLoadError] = useState(false)
   const [uploading, setUploading] = useState(0)
@@ -41,6 +46,11 @@ export default function Editor() {
   // Where the next picked photo goes: { slot: index } for an old fixed frame, { item: id, hole } for a window of a placed one.
   const pendingPhoto = useRef(null)
   const loaded = useRef(false)
+
+  // Forget the arrival with a first book so a reload does not open the guide again.
+  useEffect(() => {
+    if (location.state?.guide) navigate('.', { replace: true, state: null })
+  }, [location.state, navigate])
 
   useEffect(() => {
     loaded.current = false
@@ -630,6 +640,7 @@ export default function Editor() {
               ? '저장 실패'
               : '저장됨'}
       </span>
+      <button type="button" className="editor__help" onClick={() => setGuide(true)} aria-label="사용법 보기" title="사용법">?</button>
       <button type="button" className="editor__share" onClick={copyShareLink}>
         {copied ? '복사됨!' : compact ? '공유' : '공유 링크'}
       </button>
@@ -759,6 +770,7 @@ export default function Editor() {
         </div>
 
         <input ref={fileRef} type="file" accept="image/*" hidden onChange={onFile} />
+        {guide && <Guide onClose={closeGuide} />}
       </div>
     )
   }
@@ -796,6 +808,7 @@ export default function Editor() {
       <footer className="editor__pages">{pageThumbs}</footer>
 
       <input ref={fileRef} type="file" accept="image/*" hidden onChange={onFile} />
+      {guide && <Guide onClose={closeGuide} />}
     </div>
   )
 }

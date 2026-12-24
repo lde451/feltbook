@@ -6,6 +6,7 @@ import Editor from './pages/Editor.jsx'
 import Viewer from './pages/Viewer.jsx'
 import Login from './pages/Login.jsx'
 import Books from './pages/Books.jsx'
+import Help from './pages/Help.jsx'
 import { LegalLinks, Privacy, Terms } from './pages/Legal.jsx'
 import { AuthProvider, RequireAuth, useAuth } from './lib/auth.jsx'
 
@@ -36,6 +37,7 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/b/:shareId" element={<Viewer />} />
+          <Route path="/help" element={<Help />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/books" element={<RequireAuth><Books /></RequireAuth>} />
