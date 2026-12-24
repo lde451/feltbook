@@ -5,6 +5,7 @@ import LayerList from '../components/LayerList.jsx'
 import LockIcon from '../components/LockIcon.jsx'
 import Page from '../components/Page.jsx'
 import StoryFrame from '../components/StoryFrame.jsx'
+import MenuIcon from '../components/MenuIcon.jsx'
 import { useAuth } from '../lib/auth.jsx'
 import { bgTexture } from '../lib/backgrounds.js'
 import { LEGAL } from '../lib/legal.js'
@@ -15,6 +16,7 @@ import '../styles/story.css'
 
 // Name of a button on the screen, drawn like one so it is easy to spot there.
 export const Key = ({ children }) => <span className="help-key">{children}</span>
+export const MenuKey = () => <span className="help-key help-key--menu" role="img" aria-label="메뉴 버튼"><MenuIcon /></span>
 // The handles around a picked item, as they look in the editor.
 export const TurnDot = () => <span className="help-dot help-dot--turn" aria-hidden="true" />
 export const SizeDot = () => <span className="help-dot" aria-hidden="true" />
@@ -195,7 +197,7 @@ const HELP = [
       <>
         <ol>
           <li>보내기 전에 <Key>미리보기</Key>에서 한 장씩 넘겨 보세요.</li>
-          <li><Key>공유 링크</Key>를 누르면 링크가 복사돼요. 모바일에서는 <Key>공유</Key>라고 적혀 있어요.</li>
+          <li><Key>공유 링크</Key>를 누르면 링크가 복사돼요. 모바일에서는 위쪽 <MenuKey />를 누르면 <Key>공유</Key>와 <Key>미리보기</Key>가 나와요.</li>
           <li>카카오톡이나 문자에 붙여 넣어 보내세요.</li>
         </ol>
         <p>받는 사람은 가입하지 않아도 볼 수 있고, 고칠 수는 없어요. 보낸 뒤에 내용을 고치면 같은 링크에 그대로 반영되니 다시 보내지 않아도 돼요.</p>

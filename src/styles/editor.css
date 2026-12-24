@@ -207,14 +207,7 @@
   padding: 10px 16px;
   color: #fff;
 }
-.editor__home {
-  font-family: var(--font-display);
-  font-weight: 400;
-  -webkit-text-stroke: var(--font-display-stroke);
-  font-size: 1.4rem;
-  color: #fff;
-  text-decoration: none;
-}
+.editor__home { flex: none; width: 136px; }
 .editor__title {
   flex: 1;
   min-width: 0;
@@ -223,11 +216,14 @@
   font-weight: 400;
   -webkit-text-stroke: var(--font-display-stroke);
   font-size: 1.05rem;
-  padding: 6px 10px;
-  border: 2px dashed rgba(255, 255, 255, 0.6);
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
+  padding: 7px 16px;
+  /* A cream felt name tag: the home card's felt and stitched edge (see patches.css), smaller. */
+  border: 1px solid transparent;
+  border-radius: 15px;
+  border-image: url('/patches/card.webp') 126 / 20px round;
+  background: url('/patches/card-felt.webp') center / 150px;
+  filter: drop-shadow(0 2px 1.5px rgba(0, 0, 0, 0.25));
+  color: var(--felt-ink);
 }
 .editor__save { font-size: 0.85rem; opacity: 0.9; white-space: nowrap; }
 .editor__preview {
@@ -492,9 +488,8 @@
   min-height: 0;
   overflow: hidden;
 }
-.editor--compact .editor__bar { gap: 8px; padding: 8px 10px; }
-.editor--compact .editor__home { font-size: 1.15rem; }
-.editor--compact .editor__title { font-size: 1rem; padding: 5px 8px; }
+.editor--compact .editor__bar { position: relative; z-index: 40; gap: 10px; padding: 8px 10px; }
+.editor--compact .editor__title { font-size: 1rem; }
 .editor--compact .editor__save { font-size: 0.75rem; }
 .editor.editor--compact .editor__share,
 .editor.editor--compact .editor__preview { padding: 5px 9px; font-size: 0.92rem; }
@@ -514,6 +509,45 @@
   min-width: 0;
   padding-top: calc(26px * var(--size, 1));
 }
+
+.editor--compact .editor__title { text-overflow: ellipsis; }
+
+/* The "≡" menu in the phone editor's bar: logo, my books, share, preview, help. */
+.bar-menu { flex: none; }
+.editor .bar-menu__toggle { display: grid; place-items: center; width: 44px; height: 44px; margin: -4px 0 -4px -6px; padding: 0; border: none; background: none; color: #fff; -webkit-tap-highlight-color: transparent; }
+.menu-icon { display: block; width: 26px; height: 26px; }
+.help-key--menu { background: var(--felt-green); }
+.help-key .menu-icon { display: inline-block; width: 1.5em; height: 1.5em; vertical-align: -0.4em; }
+.bar-menu__away { position: fixed; inset: 0; z-index: 40; }
+.bar-menu__list {
+  position: absolute;
+  z-index: 41;
+  top: calc(100% + 6px);
+  left: 10px;
+  width: 184px;
+  padding: 6px;
+  border: 2px dashed #d8c7ae;
+  border-radius: 16px;
+  background: #f6efe2;
+  box-shadow: 0 6px 18px rgba(59, 47, 42, 0.28);
+}
+.editor .bar-menu__list > * {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 11px 14px;
+  border: none;
+  background: none;
+  color: var(--felt-ink);
+  font-family: var(--font-display);
+  font-weight: 400;
+  -webkit-text-stroke: var(--font-display-stroke);
+  font-size: 1.05rem;
+  text-align: left;
+  text-decoration: none;
+}
+.editor .bar-menu__list > * + * { border-top: 1.5px dashed #d8c7ae; border-radius: 0; }
+.editor .bar-menu__list > .bar-menu__logo { padding: 10px 12px 12px; }
 
 /* The room the book moves in, out to the sides of the screen. */
 .panzoom {
