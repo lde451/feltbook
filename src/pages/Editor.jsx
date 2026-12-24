@@ -5,6 +5,7 @@ import FeltLogo from '../components/FeltLogo.jsx'
 import Guide from '../components/Guide.jsx'
 import LayerList from '../components/LayerList.jsx'
 import Page from '../components/Page.jsx'
+import PageStrip from '../components/PageStrip.jsx'
 import PanZoom from '../components/PanZoom.jsx'
 import { DEFAULT_CROP, MAX_ZOOM } from '../components/Slot.jsx'
 import Sticker, { STICKER_GROUPS, STICKERS, STICKER_KEYS, fixedColor, stickerGroup } from '../components/Sticker.jsx'
@@ -25,6 +26,7 @@ const TABS = [
   { key: 'sticker', name: '스티커' },
   { key: 'text', name: '글씨' },
   { key: 'layers', name: '레이어' },
+  { key: 'pages', name: '페이지' },
 ]
 
 export default function Editor() {
@@ -119,6 +121,7 @@ export default function Editor() {
   // Phones and portrait tablets get the page on top and the tools in a drawer
   // that slides up from the bottom (peek = tab bar only, half, full).
   const compact = useMediaQuery('(max-width: 820px)')
+  const touch = useMediaQuery('(pointer: coarse)')
   const [drawer, setDrawer] = useState('peek')
   const [drawerView, setDrawerView] = useState('tabs') // 'tabs' or 'sel' (options of the selection)
   const [drawerDrag, setDrawerDrag] = useState(null) // live height in px while the grip is dragged
@@ -260,15 +263,15 @@ export default function Editor() {
     goToPage(Math.max(0, pageIdx - 1))
   }
 
-  function movePage(dir) {
-    const j = pageIdx + dir
-    if (j < 0 || j >= book.pages.length) return
-    setBook((b) => {
-      const pages = [...b.pages]
-      ;[pages[pageIdx], pages[j]] = [pages[j], pages[pageIdx]]
-      return { ...b, pages }
-    })
-    goToPage(j)
+  // Puts a page in another place in the book; the page being edited stays open.
+  function movePage(from, to) {
+    const reorder = (pages) => {
+      const next = [...pages]
+      next.splice(to, 0, ...next.splice(from, 1))
+      return next
+    }
+    setBook((b) => ({ ...b, pages: reorder(b.pages) }))
+    setPageIdx(reorder(book.pages).indexOf(page))
   }
 
   // How far (in % of the page) the middle of the screen is from the middle of the page
@@ -407,6 +410,10 @@ export default function Editor() {
     </div>
   )
 
+  const deleteButton = (
+    <button type="button" onClick={deletePage} disabled={book.pages.length <= 1}>페이지 지우기</button>
+  )
+
   const tabPanel = (
     <div className="panel-box">
       {tab === 'template' && (
@@ -495,6 +502,21 @@ export default function Editor() {
         />
       )}
 
+      {tab === 'pages' && (
+        <>
+          <p className="pages-hint">{touch ? '꾹 눌러서 끌면 순서가 바뀌어요' : '페이지를 끌면 순서가 바뀌어요'}</p>
+          <PageStrip
+            className={compact ? 'drawer__pages' : 'panel-pages'}
+            pages={book.pages}
+            pageIdx={pageIdx}
+            onOpen={goToPage}
+            onMove={movePage}
+            onAdd={addPage}
+          />
+          {compact && <div className="editor__page-tools">{deleteButton}</div>}
+        </>
+      )}
+
       {tab === 'text' && (
         <>
           <h3>라벨에 쓸 글</h3>
@@ -517,25 +539,6 @@ export default function Editor() {
         </>
       )}
     </div>
-  )
-
-  const pageThumbs = (
-    <>
-      {book.pages.map((p, i) => (
-        <button
-          key={p.id}
-          type="button"
-          className={`page-thumb${i === pageIdx ? ' is-active' : ''}`}
-          onClick={() => goToPage(i)}
-        >
-          <Page page={p} />
-          <span>{i === 0 ? '표지' : i}</span>
-        </button>
-      ))}
-      <button type="button" className="page-thumb page-thumb--add" onClick={addPage}>
-        + 페이지
-      </button>
-    </>
   )
 
   const drawerHeight =
@@ -652,20 +655,7 @@ export default function Editor() {
     </div>
   )
 
-  const pageOrderTools = (
-    <div className="editor__page-tools">
-      <button type="button" onClick={() => movePage(-1)} disabled={pageIdx === 0}>◀ 앞으로</button>
-      <span>
-        {pageIdx + 1} / {book.pages.length}
-      </span>
-      <button type="button" onClick={() => movePage(1)} disabled={pageIdx === book.pages.length - 1}>뒤로 ▶</button>
-      <button type="button" onClick={deletePage} disabled={book.pages.length <= 1}>페이지 지우기</button>
-      {!compact && lockedCount > 0 && (
-        <button type="button" onClick={unlockAll}>잠긴 것 {lockedCount}개 풀기</button>
-      )}
-    </div>
-  )
-
+  const pageCount = `${pageIdx === 0 ? '표지' : `${pageIdx}쪽`} · ${pageIdx + 1} / ${book.pages.length}`
   if (compact) {
     const showSel = drawerView === 'sel' && selPanel
     return (
@@ -701,7 +691,7 @@ export default function Editor() {
               <>
                 <button type="button" aria-label="이전 페이지" onClick={() => goToPage(pageIdx - 1)} disabled={pageIdx === 0}>◀</button>
                 <span className="quickbar__count">
-                  {pageIdx === 0 ? '표지' : `${pageIdx}쪽`} · {pageIdx + 1} / {book.pages.length}
+                  {pageCount}
                 </span>
                 <button type="button" aria-label="다음 페이지" onClick={() => goToPage(pageIdx + 1)} disabled={pageIdx === book.pages.length - 1}>▶</button>
                 {lockedCount > 0 && (
@@ -732,7 +722,7 @@ export default function Editor() {
             </div>
           ) : (
             <nav className="tabs drawer__tabs">
-              {[...TABS, { key: 'pages', name: '페이지' }].map((t) => (
+              {TABS.map((t) => (
                 <button
                   key={t.key}
                   type="button"
@@ -745,16 +735,7 @@ export default function Editor() {
             </nav>
           )}
           <div className="drawer__body">
-            {showSel
-              ? selPanel
-              : tab === 'pages'
-                ? (
-                  <div className="panel-box">
-                    <div className="drawer__pages">{pageThumbs}</div>
-                    {pageOrderTools}
-                  </div>
-                  )
-                : tabPanel}
+            {showSel ? selPanel : tabPanel}
           </div>
         </div>
 
@@ -771,7 +752,15 @@ export default function Editor() {
       <div className="editor__body">
         <section className="editor__stage">
           {pageView}
-          {pageOrderTools}
+          <div className="editor__page-tools">
+            <button type="button" onClick={() => goToPage(pageIdx - 1)} disabled={pageIdx === 0}>◀ 이전 페이지</button>
+            <span className="editor__page-count">{pageCount}</span>
+            <button type="button" onClick={() => goToPage(pageIdx + 1)} disabled={pageIdx === book.pages.length - 1}>다음 페이지 ▶</button>
+            {deleteButton}
+            {lockedCount > 0 && (
+              <button type="button" onClick={unlockAll}>잠긴 것 {lockedCount}개 풀기</button>
+            )}
+          </div>
         </section>
 
         <aside className="editor__panel">
@@ -793,8 +782,6 @@ export default function Editor() {
           {tabPanel}
         </aside>
       </div>
-
-      <footer className="editor__pages">{pageThumbs}</footer>
 
       <input ref={fileRef} type="file" accept="image/*" hidden onChange={onFile} />
       {guide && <Guide onClose={closeGuide} />}
