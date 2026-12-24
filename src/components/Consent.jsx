@@ -28,8 +28,12 @@ export default function Consent({ user }) {
 
   // This browser's copy of the account can be older than a consent given on another device.
   // Refreshing brings the current one, and then this page is not shown at all.
+  // A login ended from another device is refused here: forget it, so the login page opens.
   useEffect(() => {
-    supabase.auth.refreshSession().finally(() => setChecked(true))
+    supabase.auth.refreshSession().then(({ error: err }) => {
+      if (err?.status >= 400 && err.status < 500 && err.status !== 429) supabase.auth.signOut({ scope: 'local' })
+      else setChecked(true)
+    })
   }, [])
 
   if (!checked) return <div className="editor-loading felt-bg felt-bg--green">불러오는 중…</div>
