@@ -1,27 +1,20 @@
-// One felt palette for every colour picker, grouped by colour family.
-// It merges the former colour themes; colours that looked almost the same
-// were kept only once. Ready-made theme looks live in templates.js.
+// Colours offered for the one-colour buttons, picked by the user (12/24) from the
+// former 62. A button saved in another colour keeps it.
 export const FELT_COLORS = [
   // reds
-  '#c8403f', '#b8283c', '#a8323a', '#6e2430',
-  // pinks
-  '#f7d6da', '#f4b6c2', '#f2a5a5', '#e88fa3', '#d98880', '#ecc0b6',
-  // corals and oranges
-  '#ef8a7a', '#f28c6b', '#e08a6b', '#a9553b', '#f9c9a4', '#ffd6a5',
-  // yellows and golds
-  '#fff1b8', '#f8e08e', '#f7c873', '#e9b949', '#d6a23f', '#c9a063', '#d9b77a',
-  // beiges
-  '#ead2a8', '#e6d6bc', '#d8bfa5', '#c4a283', '#b7a99a',
-  // browns
-  '#a47e5f', '#8b5a3c', '#6b4a3a', '#5a3a3a', '#4f3a2e',
+  '#b8283c', '#6e2430',
+  // pink, orange, yellow
+  '#f4b6c2', '#f28c6b', '#fff1b8',
+  // beiges and brown
+  '#e6d6bc', '#b7a99a', '#8b5a3c',
   // greens
-  '#e2f0cb', '#a8dcc5', '#7fc8a9', '#9cc5a1', '#a9bc9f', '#9fb3a5', '#9db27a', '#556b3a', '#3c8d7a', '#48685a', '#2f6b4f', '#3d5a45',
+  '#a8dcc5', '#2f6b4f',
   // blues
-  '#c6def1', '#c9d3dc', '#a9cfea', '#6cb4d9', '#8fa8bd', '#7d93ab', '#2f7fb5', '#4f7b96', '#1f4e79', '#2c3e66', '#2b3a55',
+  '#a9cfea', '#2f7fb5', '#2c3e66',
   // purples
-  '#f6c6ea', '#dcc8e6', '#cdb8e8',
-  // white, cream, charcoal
-  '#fffdf8', '#f7f0e1', '#4a4a52',
+  '#f6c6ea', '#cdb8e8',
+  // white, charcoal
+  '#fffdf8', '#4a4a52',
 ]
 
 // Page patterns. Older pages may still carry a removed one (dots, gingham,
