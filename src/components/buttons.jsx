@@ -20,8 +20,18 @@ const BUTTON_PATTERNS = [
   { key: 'stripe', name: '줄무늬' },
 ]
 
+// Stripe colours the user picked for some of the button colours; the rest follow paintOn.
+const PICKED_PAINT = {
+  '#e6d6bc': '#b7a99a', // beige: greige
+  '#f6c6ea': '#cdb8e8', // pink-lilac: lavender
+  '#cdb8e8': '#f6c6ea', // lavender: pink-lilac
+  '#fffdf8': '#fff1b8', // white: pale yellow
+  '#4a4a52': '#b7a99a', // charcoal: greige
+}
+
 // Paint that sits well on the button's colour, for the brushed stripes.
 function paintOn(hex) {
+  if (PICKED_PAINT[hex]) return PICKED_PAINT[hex]
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
   const max = Math.max(r, g, b)
   const d = max - Math.min(r, g, b)
