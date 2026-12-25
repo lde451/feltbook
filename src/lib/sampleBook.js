@@ -21,7 +21,7 @@ const photo = (frame, photos, x, y, w, rot = 0, crops = []) => {
 }
 const page = (color, items) => ({ id: id(), layout: 'none', bg: { color, pattern: 'none' }, photos: [], items })
 
-export const COVER = page('#bcdcf0', [
+export const COVER = page('#45598a', [
   sticker('snowHouse', 2.7, 58.8, 39.5),
   sticker('tree', 67.1, 62.9, 36.5),
   sticker('snowman', 33.9, 74.7, 23.9),
