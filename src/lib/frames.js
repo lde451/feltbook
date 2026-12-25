@@ -766,55 +766,55 @@ FRAMES['landscape-navy'] = {
 FRAMES['star-sky-black'] = {
   name: '별 하늘 검정별',
   src: starSkyBlack,
-  w: 1080,
-  h: 1720,
+  w: 1160,
+  h: 1800,
   holes: [
-    { x: 80, y: 140, w: 920, h: 1240 },
+    { x: 120, y: 180, w: 920, h: 1240 },
   ],
 }
 FRAMES['star-lemon-brown'] = {
   name: '별 레몬 갈색별',
   src: starLemonBrown,
-  w: 1080,
-  h: 1720,
+  w: 1160,
+  h: 1800,
   holes: [
-    { x: 80, y: 140, w: 920, h: 1240 },
+    { x: 120, y: 180, w: 920, h: 1240 },
   ],
 }
 FRAMES['star-lightpink-brown'] = {
   name: '별 연핑크 갈색별',
   src: starLightPinkBrown,
-  w: 1080,
-  h: 1720,
+  w: 1160,
+  h: 1800,
   holes: [
-    { x: 80, y: 140, w: 920, h: 1240 },
+    { x: 120, y: 180, w: 920, h: 1240 },
   ],
 }
 FRAMES['star-mint-brown'] = {
   name: '별 민트 갈색별',
   src: starMintBrown,
-  w: 1080,
-  h: 1720,
+  w: 1160,
+  h: 1800,
   holes: [
-    { x: 80, y: 140, w: 920, h: 1240 },
+    { x: 120, y: 180, w: 920, h: 1240 },
   ],
 }
 FRAMES['star-lavender-navy'] = {
   name: '별 라벤더 네이비별',
   src: starLavenderNavy,
-  w: 1080,
-  h: 1720,
+  w: 1160,
+  h: 1800,
   holes: [
-    { x: 80, y: 140, w: 920, h: 1240 },
+    { x: 120, y: 180, w: 920, h: 1240 },
   ],
 }
 FRAMES['star-cream-red'] = {
   name: '별 크림 빨강별',
   src: starCreamRed,
-  w: 1080,
-  h: 1720,
+  w: 1160,
+  h: 1800,
   holes: [
-    { x: 80, y: 140, w: 920, h: 1240 },
+    { x: 120, y: 180, w: 920, h: 1240 },
   ],
 }
 
