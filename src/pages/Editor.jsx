@@ -381,6 +381,7 @@ export default function Editor() {
               colors={selItem.type === 'label' ? LABEL_COLORS : STICKERS[selItem.kind]?.colors ?? FELT_COLORS}
               value={selItem.type === 'label' ? toLabelColor(selItem.color) : selItem.color}
               onChange={(color) => updateItem(selItem.id, { color })}
+              free={Boolean(STICKERS[selItem.kind]?.patterns) && (selItem.pattern ?? 'none') === 'none'}
             />
           )}
           {shades && (
@@ -1062,7 +1063,8 @@ function BgPicker({ value, onChange }) {
   )
 }
 
-function ColorPicker({ colors, value, onChange }) {
+// `free` adds a last swatch that opens the device's own colour chooser.
+function ColorPicker({ colors, value, onChange, free = false }) {
   return (
     <div className="colors">
       {colors.map((c) => (
@@ -1075,6 +1077,11 @@ function ColorPicker({ colors, value, onChange }) {
           aria-label={c}
         />
       ))}
+      {free && (
+        <label className={`color color--free${colors.includes(value) ? '' : ' is-active'}`} title="색 직접 고르기">
+          <input type="color" value={value} onChange={(e) => onChange(e.target.value)} aria-label="색 직접 고르기" />
+        </label>
+      )}
     </div>
   )
 }
