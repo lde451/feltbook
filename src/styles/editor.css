@@ -369,6 +369,14 @@
   border-radius: 50%;
   border: 2px solid rgba(0, 0, 0, 0.12);
 }
+.editor .color--free {
+  position: relative;
+  overflow: hidden;
+  background: conic-gradient(#e8505b, #f6a04d, #f7e06e, #7cc98a, #5fb3e6, #8f7be0, #e37fc0, #e8505b);
+  cursor: pointer;
+}
+.editor .color--free:focus-within { outline: 2px solid #3b2f2a; outline-offset: 2px; }
+.editor .color--free input { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; opacity: 0; cursor: pointer; }
 .editor .color.is-active { border-color: #3b2f2a; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #3b2f2a; }
 .bg-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 8px; }
 .editor .bg-swatch {
