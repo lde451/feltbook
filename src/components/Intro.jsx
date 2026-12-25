@@ -62,7 +62,7 @@ export function ShareChat() {
       <p>내가 만든 거야, 열어 봐!</p>
       <div className="intro__card">
         <Page page={COVER} />
-        <span>올해도 고마웠어</span>
+        <span>메리 크리스마스</span>
       </div>
     </div>
   )
