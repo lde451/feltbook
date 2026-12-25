@@ -21,7 +21,7 @@ const photo = (frame, photos, x, y, w, rot = 0, crops = []) => {
 }
 const page = (color, items) => ({ id: id(), layout: 'none', bg: { color, pattern: 'none' }, photos: [], items })
 
-export const COVER = page('#2f6b4f', [
+export const COVER = page('#bcdcf0', [
   sticker('snowHouse', 2.7, 58.8, 39.5),
   sticker('tree', 67.1, 62.9, 36.5),
   sticker('snowman', 33.9, 74.7, 23.9),
@@ -52,8 +52,8 @@ const framed = [
   photo('fourcut-white', [booth1, booth2, booth3, booth4], 12.6, 6.5, 30.1, -3),
   photo('square-black', [heart], 53.7, 51.2, 40),
 ]
-export const PLAIN_PAGE = page('#2f6b4f', framed)
-export const DECORATED_PAGE = page('#2f6b4f', [
+export const PLAIN_PAGE = page('#c8403f', framed)
+export const DECORATED_PAGE = page('#c8403f', [
   ...framed,
   sticker('gift', 51.9, 29.9, 15.5, 16),
   sticker('gingerbread', 34.9, 55.7, 11.8, 9),
