@@ -110,6 +110,8 @@
   padding: 8px 6px 6px;
 }
 .frame-thumb img { height: 64px; max-width: 80%; object-fit: contain; filter: drop-shadow(0 1px 2px rgba(60, 40, 20, 0.3)); }
+.tape-thumb { display: block; width: 90%; height: 18px; margin: 23px 0; }
+.layer__thumb .tape-thumb { width: 100%; height: 10px; margin: 0; }
 .frame-thumb__name { font-size: 0.72rem; line-height: 1.2; }
 .item--editable { cursor: grab; }
 .item--editable:active { cursor: grabbing; }
@@ -136,6 +138,14 @@
 .item__handle--resize {
   cursor: nwse-resize;
 }
+.item__handle--stretch {
+  width: 14px;
+  height: 26px;
+  margin: -13px 0 0 -7px;
+  border-radius: 7px;
+  cursor: ew-resize;
+  background: #9fcbe8;
+}
 .item__handle--rotate {
   cursor: grab;
   background: #e9b949;
@@ -149,6 +159,12 @@
   height: 14px;
   margin-left: -1px;
   background: #3b2f2a;
+}
+
+.tape {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0.15cqw 0.2cqw rgba(60, 40, 20, 0.22));
 }
 
 .sticker {

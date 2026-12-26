@@ -5,6 +5,7 @@ import Sticker, { STICKERS } from './Sticker.jsx'
 import FeltLabel from './FeltLabel.jsx'
 import PhotoFrame from './PhotoFrame.jsx'
 import Transformable from './Transformable.jsx'
+import Tape from './Tape.jsx'
 import { onPicked } from './PanZoom.jsx'
 import { bgPattern, bgStitch, bgTexture } from '../lib/backgrounds.js'
 import { withIndex } from '../lib/book.js'
@@ -123,6 +124,8 @@ export default memo(function Page({ page, texture, editable = false, tapSelect =
           >
             {item.type === 'label' ? (
               <FeltLabel item={item} />
+            ) : item.type === 'tape' ? (
+              <Tape item={item} />
             ) : item.type === 'photo' ? (
               <PhotoFrame
                 item={item}
