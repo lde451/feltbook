@@ -83,6 +83,12 @@ import circleLightPink from '../assets/frames/circle-lightpink.webp'
 import circleLightPinkMask from '../assets/frames/circle-lightpink-mask.png'
 import circleLightYellow from '../assets/frames/circle-lightyellow.webp'
 import circleLightYellowMask from '../assets/frames/circle-lightyellow-mask.png'
+import starSkyBlack from '../assets/frames/star-sky-black.webp'
+import starLemonBrown from '../assets/frames/star-lemon-brown.webp'
+import starLightPinkBrown from '../assets/frames/star-lightpink-brown.webp'
+import starMintBrown from '../assets/frames/star-mint-brown.webp'
+import starLavenderNavy from '../assets/frames/star-lavender-navy.webp'
+import starCreamRed from '../assets/frames/star-cream-red.webp'
 
 // Photo frames the user places on a page like a sticker, with photos inside.
 // Each frame is a picture with see-through windows; w/h are the picture's
@@ -754,6 +760,61 @@ FRAMES['landscape-navy'] = {
   h: 685,
   holes: [
     { x: 81, y: 80, w: 681, h: 525 },
+  ],
+}
+
+FRAMES['star-sky-black'] = {
+  name: '별 하늘 검정별',
+  src: starSkyBlack,
+  w: 674,
+  h: 1082,
+  holes: [
+    { x: 59, y: 102, w: 557, h: 769 },
+  ],
+}
+FRAMES['star-lemon-brown'] = {
+  name: '별 레몬 갈색별',
+  src: starLemonBrown,
+  w: 674,
+  h: 1082,
+  holes: [
+    { x: 59, y: 102, w: 557, h: 769 },
+  ],
+}
+FRAMES['star-lightpink-brown'] = {
+  name: '별 연핑크 갈색별',
+  src: starLightPinkBrown,
+  w: 674,
+  h: 1082,
+  holes: [
+    { x: 59, y: 102, w: 557, h: 769 },
+  ],
+}
+FRAMES['star-mint-brown'] = {
+  name: '별 민트 갈색별',
+  src: starMintBrown,
+  w: 674,
+  h: 1082,
+  holes: [
+    { x: 59, y: 102, w: 557, h: 769 },
+  ],
+}
+FRAMES['star-lavender-navy'] = {
+  name: '별 라벤더 네이비별',
+  src: starLavenderNavy,
+  w: 674,
+  h: 1082,
+  holes: [
+    { x: 59, y: 102, w: 557, h: 769 },
+  ],
+}
+FRAMES['star-cream-red'] = {
+  name: '별 크림 빨강별',
+  src: starCreamRed,
+  w: 674,
+  h: 1082,
+  holes: [
+    { x: 59, y: 102, w: 557, h: 769 },
   ],
 }
 
