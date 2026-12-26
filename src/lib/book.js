@@ -23,7 +23,7 @@ export function newSticker(kind, color) {
 }
 
 // A strip of tape (lace trim) to lay along a frame's edge; its length is changed on its own.
-export function newTape(kind = 'laceWhite') {
+export function newTape(kind = 'laceScallop') {
   const h = 23 * (TAPES[kind]?.thick ?? 0.13)
   return { id: newId(), type: 'tape', kind, x: 30, y: 50 - h / 2, w: 40, h, rot: 0 }
 }
@@ -31,7 +31,7 @@ export function newTape(kind = 'laceWhite') {
 // Four tapes laid straight under the edges of a placed photo frame, most of each showing
 // outside the frame; each runs on a little past the corners so they cross there. Each is
 // turned so the trim's outer edge faces away from the frame.
-export function tapesAround(frame, kind = 'laceWhite') {
+export function tapesAround(frame, kind = 'laceScallop') {
   const t = Math.min(frame.w, frame.h) * (TAPES[kind]?.thick ?? 0.13)
   const o = t * 0.2 // how far each tape's middle lies outside the frame's edge
   const a = ((frame.rot || 0) * Math.PI) / 180
