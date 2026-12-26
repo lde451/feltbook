@@ -7,6 +7,7 @@ const SLOP = 6 // px the pointer may wander and still count as a tap
 const ABOVE = 15 // px a handle may stick out above the page, where there is room for it
 
 // Wraps a page item so it can be dragged, resized (keeping its ratio) and rotated.
+// A tape also gets a handle at one end that changes only its length.
 // Positions are stored as percentages of the page, so the page can be any size.
 // part="body" draws the item inside the clipped page; part="overlay" draws only the
 // outline (cut off at the page edge, like the item) and the handles. A handle that would
@@ -27,7 +28,7 @@ export default function Transformable({ item, pageRef, pinchRef, tapSelect, edit
     if (part === 'overlay' && !spots.current) setPlaced(true)
   }, [part])
 
-  function begin(mode) {
+  function begin(mode, tip = 1) {
     return (e) => {
       if (!editable) return
       downAt.current = { x: e.clientX, y: e.clientY }
@@ -45,6 +46,7 @@ export default function Transformable({ item, pageRef, pinchRef, tapSelect, edit
       const cy = rect.top + ((item.y + item.h / 2) / 100) * rect.height
       drag.current = {
         mode,
+        tip,
         rect,
         cx,
         cy,
@@ -86,6 +88,15 @@ export default function Transformable({ item, pageRef, pinchRef, tapSelect, edit
       const centerX = start.x + start.w / 2
       const centerY = start.y + start.h / 2
       onChange({ w, h, x: centerX - w / 2, y: centerY - h / 2 })
+    } else if (d.mode === 'stretch') {
+      // Only the dragged end moves, along the tape; the page is square, so % work both ways.
+      const a = ((start.rot || 0) * Math.PI) / 180
+      const along = (((e.clientX - d.px) * Math.cos(a) + (e.clientY - d.py) * Math.sin(a)) / rect.width) * 100
+      const w = clamp(start.w + d.tip * along, MIN, 140)
+      const shift = (d.tip * (w - start.w)) / 2
+      const centerX = start.x + start.w / 2 + shift * Math.cos(a)
+      const centerY = start.y + start.h / 2 + shift * Math.sin(a)
+      onChange({ w, x: centerX - w / 2, y: centerY - start.h / 2 })
     } else if (d.mode === 'rotate') {
       const turned = ((Math.atan2(e.clientY - d.cy, e.clientX - d.cx) - d.angle0) * 180) / Math.PI
       const deg = (((start.rot || 0) + turned + 900) % 360) - 180
@@ -108,8 +119,8 @@ export default function Transformable({ item, pageRef, pinchRef, tapSelect, edit
     if (el && e.currentTarget.contains(el)) onTap(el)
   }
 
-  const handlers = (mode) => ({
-    onPointerDown: begin(mode),
+  const handlers = (mode, tip) => ({
+    onPointerDown: begin(mode, tip),
     onPointerMove: move,
     onPointerUp: end,
     onPointerCancel: end,
@@ -125,7 +136,7 @@ export default function Transformable({ item, pageRef, pinchRef, tapSelect, edit
 
   if (part === 'overlay') {
     if (pageRef.current && (!drag.current || !spots.current)) spots.current = pickSpots(item, pageRef.current)
-    const { corner, side } = spots.current ?? { corner: CORNERS[0], side: SIDES[0] }
+    const { corner, side, tip } = spots.current ?? { corner: CORNERS[0], side: SIDES[0], tip: TIPS[0] }
     return (
       <>
         <div className="page__clip">
@@ -140,6 +151,14 @@ export default function Transformable({ item, pageRef, pinchRef, tapSelect, edit
           {...handlers('rotate')}
         />
         <span className="item__handle item__handle--resize" title="크기" style={handleStyle(item, corner)} {...handlers('resize')} />
+        {item.type === 'tape' && (
+          <span
+            className="item__handle item__handle--stretch"
+            title="길이"
+            style={{ ...handleStyle(item, tip), transform: `rotate(${item.rot || 0}deg)` }}
+            {...handlers('stretch', tip.sx)}
+          />
+        )}
       </>
     )
   }
@@ -175,6 +194,13 @@ const SIDES = [
   { sx: -1, sy: 0, out: STICK, turn: -90 },
 ]
 
+// The two ends of a tape, for its length handle; far enough out to stay clear of the
+// size handle on the corner of a thin tape.
+const TIPS = [
+  { sx: 1, sy: 0, out: 24 },
+  { sx: -1, sy: 0, out: 24 },
+]
+
 // Middle of a handle on the page: x/y in % of the page plus dx/dy in px.
 function spotAt(item, { sx, sy, out }) {
   const a = ((item.rot || 0) * Math.PI) / 180
@@ -192,7 +218,7 @@ function pickSpots(item, pageEl) {
     const y = (p.y / 100) * size + p.dy
     return x >= 0 && x <= size && y >= -ABOVE && y <= size
   }
-  return { corner: CORNERS.find(fits) ?? CORNERS[0], side: SIDES.find(fits) ?? SIDES[0] }
+  return { corner: CORNERS.find(fits) ?? CORNERS[0], side: SIDES.find(fits) ?? SIDES[0], tip: TIPS.find(fits) ?? TIPS[0] }
 }
 
 // The clamp only matters for an item so big that none of its spots is on the page.

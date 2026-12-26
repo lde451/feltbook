@@ -16,7 +16,9 @@ import { FRAMES, FRAME_KEYS } from '../lib/frames.js'
 import { FELT_COLORS, PATTERNS } from '../lib/colors.js'
 import { BACKGROUNDS, bgPattern, bgTexture } from '../lib/backgrounds.js'
 import { pageToTemplate, templateToPage, useTemplates } from '../lib/templates.js'
-import { labelWidth, newLabel, newPage, newPhotoFrame, newSticker, withIndex } from '../lib/book.js'
+import { labelWidth, newLabel, newPage, newPhotoFrame, newSticker, newTape, tapesAround, withIndex } from '../lib/book.js'
+import { TAPES, TAPE_KEYS } from '../lib/tapes.js'
+import Tape from '../components/Tape.jsx'
 import { getBook, saveBook, saveTemplates, shareUrl, uploadPhoto } from '../lib/api.js'
 import { fileToJpegBlob } from '../lib/image.js'
 
@@ -288,10 +290,11 @@ export default function Editor() {
     return d.some((v) => Math.abs(v) > 10) ? d : [0, 0]
   }
 
-  function addItem(newItem) {
+  // back: put it behind everything already on the page (a tape goes under the frames).
+  function addItem(newItem, back = false) {
     const [dx, dy] = viewOffset()
     const item = { ...newItem, x: newItem.x + dx, y: newItem.y + dy }
-    updatePage((p) => ({ ...p, items: [...p.items, item] }))
+    updatePage((p) => ({ ...p, items: back ? [item, ...p.items] : [...p.items, item] }))
     setSel({ kind: 'item', id: item.id })
     if (compact) setDrawer('peek')
   }
@@ -307,6 +310,14 @@ export default function Editor() {
       const it = p.items.find((x) => x.id === id)
       const rest = p.items.filter((x) => x.id !== id)
       return { ...p, items: toFront ? [...rest, it] : [it, ...rest] }
+    })
+  }
+
+  // Lace tape under the four edges of a frame, just behind it.
+  function laceUnder(id, kind) {
+    updatePage((p) => {
+      const i = p.items.findIndex((x) => x.id === id)
+      return { ...p, items: [...p.items.slice(0, i), ...tapesAround(p.items[i], kind), ...p.items.slice(i)] }
     })
   }
 
@@ -365,8 +376,17 @@ export default function Editor() {
                       ? '글씨 라벨'
                       : selItem.type === 'photo'
                         ? FRAMES[selItem.frame]?.name
-                        : STICKERS[selItem.kind]?.name}
+                        : selItem.type === 'tape'
+                          ? TAPES[selItem.kind]?.name
+                          : STICKERS[selItem.kind]?.name}
                   </h3>
+                  {selItem.type === 'photo' && (
+                    <div className="row">
+                      {TAPE_KEYS.map((key) => (
+                        <button key={key} type="button" onClick={() => laceUnder(selItem.id, key)}>{TAPES[key].name} 두르기</button>
+                      ))}
+                    </div>
+                  )}
                   {selItem.type === 'photo' && (
                     <PhotoFramePanel
                       item={selItem}
@@ -376,7 +396,7 @@ export default function Editor() {
                       onChange={(patch) => updateItem(selItem.id, patch)}
             />
           )}
-                  {selItem.type !== 'photo' && !fixedColor(selItem.kind) && (
+                  {selItem.type !== 'photo' && selItem.type !== 'tape' && !fixedColor(selItem.kind) && (
             <ColorPicker
               colors={selItem.type === 'label' ? LABEL_COLORS : STICKERS[selItem.kind]?.colors ?? FELT_COLORS}
               value={selItem.type === 'label' ? toLabelColor(selItem.color) : selItem.color}
@@ -444,6 +464,15 @@ export default function Editor() {
                     <button key={key} type="button" className="frame-thumb" onClick={() => addItem(newPhotoFrame(key))}>
                       <img src={FRAMES[key].src} alt="" />
                       <span className="frame-thumb__name">{FRAMES[key].name}</span>
+                    </button>
+                  ))}
+                </div>
+                <h3>레이스 띠 (틀 밑에 깔려요, 끝 손잡이로 길이를 맞춰요)</h3>
+                <div className="frame-grid">
+                  {TAPE_KEYS.map((key) => (
+                    <button key={key} type="button" className="frame-thumb" onClick={() => addItem(newTape(key), true)}>
+                      <span className="tape-thumb"><Tape item={{ kind: key }} /></span>
+                      <span className="frame-thumb__name">{TAPES[key].name}</span>
                     </button>
                   ))}
                 </div>
@@ -682,7 +711,7 @@ export default function Editor() {
             {selItem ? (
               <>
                 <button type="button" onClick={() => openSelPanel()}>
-                  {selItem.type === 'photo' ? '사진' : fixedColor(selItem.kind) && !shades && selItem.type !== 'label' ? '꾸미기' : '색·꾸미기'}
+                  {selItem.type === 'photo' ? '사진' : (selItem.type === 'tape' || fixedColor(selItem.kind)) && !shades && selItem.type !== 'label' ? '꾸미기' : '색·꾸미기'}
                 </button>
                 <button type="button" onClick={() => reorderItem(selItem.id, true)}>맨 앞</button>
                 <button type="button" onClick={() => reorderItem(selItem.id, false)}>맨 뒤</button>

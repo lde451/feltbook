@@ -21,6 +21,32 @@ export function newSticker(kind, color) {
   return { id: newId(), type: 'sticker', kind, color, x: 41, y: 41, w: 18, h: 18, rot: 0 }
 }
 
+// A strip of tape (lace trim) to lay along a frame's edge; its length is changed on its own.
+export function newTape(kind = 'laceWhite') {
+  return { id: newId(), type: 'tape', kind, x: 30, y: 48.5, w: 40, h: 3, rot: 0 }
+}
+
+// Four tapes laid straight under the edges of a placed photo frame, most of each showing
+// outside the frame; each runs on a little past the corners so they cross there.
+export function tapesAround(frame, kind = 'laceWhite') {
+  const t = Math.min(frame.w, frame.h) * 0.13
+  const o = t * 0.2 // how far each tape's middle lies outside the frame's edge
+  const a = ((frame.rot || 0) * Math.PI) / 180
+  const cx = frame.x + frame.w / 2
+  const cy = frame.y + frame.h / 2
+  const tape = (ox, oy, len, turn) => {
+    const x = cx + ox * Math.cos(a) - oy * Math.sin(a)
+    const y = cy + ox * Math.sin(a) + oy * Math.cos(a)
+    return { ...newTape(kind), x: x - len / 2, y: y - t / 2, w: len, h: t, rot: (frame.rot || 0) + turn }
+  }
+  return [
+    tape(0, -frame.h / 2 - o, frame.w + t + 2 * o, 0),
+    tape(0, frame.h / 2 + o, frame.w + t + 2 * o, 0),
+    tape(-frame.w / 2 - o, 0, frame.h + t + 2 * o, 90),
+    tape(frame.w / 2 + o, 0, frame.h + t + 2 * o, 90),
+  ]
+}
+
 // A photo frame placed like a sticker; the photo goes in afterwards.
 export function newPhotoFrame(frame = 'polaroid') {
   const f = FRAMES[frame]
